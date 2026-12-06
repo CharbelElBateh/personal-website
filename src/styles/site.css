@@ -1119,3 +1119,169 @@ main:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) {
   .rise, .line-reveal.hero-line > span { animation: none; }
 }
+
+/* ==========================================================================
+   Antikythera Engine (home): the ASCII gear train whose dial is the navigation.
+   It sits over the reliquary stage; its dial aperture opens onto the glass.
+   ========================================================================== */
+.engine {
+  position: absolute; z-index: 1;
+  inset: var(--head-b, 30%) var(--gutter) var(--marks-h, 8%) var(--gutter);
+  background: radial-gradient(70% 90% at 62% 50%, #100e0a 0%, #050403 60%, #000 100%);
+  -webkit-mask: radial-gradient(circle at var(--ax, 60%) var(--ay, 50%), transparent var(--ar, 0px), #000 calc(var(--ar, 0px) + 1.5px));
+          mask: radial-gradient(circle at var(--ax, 60%) var(--ay, 50%), transparent var(--ar, 0px), #000 calc(var(--ar, 0px) + 1.5px));
+  touch-action: pan-y;
+}
+.engine-canvas { position: absolute; inset: 0; display: block; cursor: grab; }
+.engine.is-cranking .engine-canvas { cursor: grabbing; }
+.intro-name, .intro-cta { z-index: 3; }
+/* Dial labels: real links on the ring. 44px hit area (Fitts); only the active one is cream (Von Restorff). */
+.engine-dial a {
+  position: absolute; transform: translate(-50%, -50%);
+  min-width: 44px; min-height: 44px; padding: 6px 10px;
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  color: var(--accent); text-decoration: none; border-radius: 999px;
+  transition: color 150ms var(--ease-out, ease-out), background-color 150ms var(--ease-out, ease-out);
+}
+.engine-dial b { font: italic 400 1.45rem/1 "Cormorant Garamond", Georgia, serif; }
+.engine-dial span { font: 400 0.7rem/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.85; }
+.engine-dial a.is-on, .engine-dial a:hover, .engine-dial a:focus-visible { color: var(--fg); }
+.engine-dial a.is-on span { opacity: 1; }
+.engine-dial a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.engine-dial a:active { transform: translate(-50%, -50%) scale(0.97); }
+.engine-readout {
+  position: absolute; right: clamp(18px, 2.4vw, 40px); top: clamp(16px, 2vw, 28px);
+  max-width: 34ch; display: grid; gap: 6px; text-align: right; pointer-events: none;
+}
+.engine-readout [data-v] { font-size: 0.9rem; line-height: 1.45; color: var(--fg-dim, #9e9887); }
+@media (max-width: 820px) {
+  .engine-readout { display: none; }
+  .engine-dial span { display: none; }
+}
+
+/* Cybersigil corners: the gold brackets grow fine barbed thorns (stroke only, never filled). */
+.stage::before {
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40' fill='none' stroke='%23c9a96e' stroke-linecap='round'><path d='M.5 30V.5H30' stroke-width='1'/><path d='M.5 .5C7 7 12 9.5 19 10.8M.5 .5C7 7 9.5 12 10.8 19' stroke-width='.8'/><path d='M10 .5c.4 3.6 2 6 5.2 7.6M.5 10c3.6.4 6 2 7.6 5.2' stroke-width='.7'/><path d='M30 .5c3 0 5.4.8 8 2.6M.5 30c0 3 .8 5.4 2.6 8' stroke-width='.6' stroke-opacity='.7'/></svg>") top left / 40px 40px no-repeat,
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40' fill='none' stroke='%23c9a96e' stroke-linecap='round'><g transform='translate(40 0) scale(-1 1)'><path d='M.5 30V.5H30' stroke-width='1'/><path d='M.5 .5C7 7 12 9.5 19 10.8M.5 .5C7 7 9.5 12 10.8 19' stroke-width='.8'/><path d='M10 .5c.4 3.6 2 6 5.2 7.6M.5 10c3.6.4 6 2 7.6 5.2' stroke-width='.7'/><path d='M30 .5c3 0 5.4.8 8 2.6M.5 30c0 3 .8 5.4 2.6 8' stroke-width='.6' stroke-opacity='.7'/></g></svg>") top right / 40px 40px no-repeat,
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40' fill='none' stroke='%23c9a96e' stroke-linecap='round'><g transform='translate(0 40) scale(1 -1)'><path d='M.5 30V.5H30' stroke-width='1'/><path d='M.5 .5C7 7 12 9.5 19 10.8M.5 .5C7 7 9.5 12 10.8 19' stroke-width='.8'/><path d='M10 .5c.4 3.6 2 6 5.2 7.6M.5 10c3.6.4 6 2 7.6 5.2' stroke-width='.7'/><path d='M30 .5c3 0 5.4.8 8 2.6M.5 30c0 3 .8 5.4 2.6 8' stroke-width='.6' stroke-opacity='.7'/></g></svg>") bottom left / 40px 40px no-repeat,
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40' fill='none' stroke='%23c9a96e' stroke-linecap='round'><g transform='translate(40 40) scale(-1 -1)'><path d='M.5 30V.5H30' stroke-width='1'/><path d='M.5 .5C7 7 12 9.5 19 10.8M.5 .5C7 7 9.5 12 10.8 19' stroke-width='.8'/><path d='M10 .5c.4 3.6 2 6 5.2 7.6M.5 10c3.6.4 6 2 7.6 5.2' stroke-width='.7'/><path d='M30 .5c3 0 5.4.8 8 2.6M.5 30c0 3 .8 5.4 2.6 8' stroke-width='.6' stroke-opacity='.7'/></g></svg>") bottom right / 40px 40px no-repeat;
+}
+
+/* Hero with the Engine: one frame under the header. Copy column on the left
+   (statement, name, action), the mechanism filling the right. */
+.intro.has-engine.is-live .intro-head {
+  position: absolute; z-index: 3; left: 0; top: var(--head-b, 92px);
+  width: min(46vw, 760px); padding: clamp(28px, 3.4vw, 56px) calc(var(--gutter) + clamp(18px, 2.4vw, 40px)) 0;
+}
+.intro.has-engine .intro-head .statement { font-size: clamp(1.35rem, 2.3vw, 2.5rem); max-width: 26ch; }
+.intro.has-engine .intro-name { font-size: clamp(3rem, 8.4vw, 10rem); }
+.intro.has-engine.is-live .engine { left: 44%; }
+.intro.has-engine.is-live .intro-cta { right: auto; left: calc(var(--gutter) + clamp(18px, 2.4vw, 40px)); bottom: calc(var(--marks-h, 60px) + clamp(18px, 2.4vw, 36px) + clamp(3rem, 8.4vw, 10rem) * 1.75); }
+@media (max-width: 820px) {
+  .intro.has-engine.is-live .intro-head { width: auto; right: 0; }
+  .intro.has-engine.is-live .engine { left: var(--gutter); top: 46%; }
+}
+.intro.has-engine.is-live .intro-head { left: var(--gutter); padding-left: clamp(24px, 3vw, 56px); }
+.intro.has-engine.is-live .intro-name { left: calc(var(--gutter) + clamp(24px, 3vw, 56px)); }
+.intro.has-engine.is-live .intro-cta { left: calc(var(--gutter) + clamp(24px, 3vw, 56px)); }
+/* The engine covers the whole framed window; the reliquary beneath only shows through the dial aperture. */
+.intro.has-engine.is-live .engine { left: var(--gutter); }
+.intro.has-engine .engine { background: radial-gradient(60% 80% at 71% 50%, #100e0a 0%, #050403 58%, #000 100%); }
+.intro.has-engine .intro-stage::after { display: none; }
+
+/* ==========================================================================
+   Shell, Antikythera edition
+   ========================================================================== */
+/* Header crank: one glyph that turns with scroll (secondary action) */
+.wordmark .crank { display: inline-block; width: 1ch; margin-right: 0.45em; font: 400 0.8em/1 var(--f-mono, "JetBrains Mono", monospace); color: var(--accent); }
+
+/* Footer: rack and pinion replaces the meander */
+.site-footer::before { display: none; }
+.footer-rack { position: relative; height: clamp(110px, 12vw, 150px); border-bottom: 1px solid var(--line); }
+
+/* Recently: a ruled ledger beside a calendar dial */
+.ledger { display: grid; grid-template-columns: 1.35fr 1fr; gap: clamp(24px, 4vw, 72px); align-items: start; }
+.ledger-rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-strong); }
+.ledger-row {
+  display: grid; grid-template-columns: 64px 1fr auto; gap: 18px; align-items: baseline;
+  padding: clamp(22px, 2.6vw, 34px) 8px; border-bottom: 1px solid var(--line-strong);
+  color: var(--fg); text-decoration: none; position: relative;
+  transition: background-color 200ms var(--ease-out, ease-out);
+}
+.ledger-row:hover, .ledger-row:focus-visible, .ledger-row.is-on { background: #0b0a08; }
+.ledger-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
+.ledger-no { font: italic 400 1.5rem/1 var(--f-display); color: var(--accent); }
+.ledger-main { display: grid; gap: 8px; }
+.ledger-main .chip { justify-self: start; font: 400 0.7rem/1 var(--f-mono, monospace); letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); box-shadow: none; padding: 0; height: auto; background: none; }
+.ledger-title { font: 400 clamp(1.5rem, 2.4vw, 2.4rem)/1.04 var(--f-display); letter-spacing: -0.012em; transition: transform 240ms var(--ease-out, ease-out); }
+.ledger-row:hover .ledger-title, .ledger-row.is-on .ledger-title { transform: translateX(10px); }
+.ledger-sub { color: var(--fg-dim); font-size: 0.95rem; }
+.ledger-date { font: 400 0.8rem/1 var(--f-mono, monospace); color: var(--fg-muted); white-space: nowrap; }
+.ledger-plate { position: sticky; top: 110px; aspect-ratio: 1; }
+@media (max-width: 900px) {
+  .ledger { grid-template-columns: 1fr; }
+  .ledger-plate { position: relative; top: 0; max-width: 420px; width: 100%; justify-self: center; order: -1; }
+  .ledger-row { grid-template-columns: 40px 1fr; }
+  .ledger-date { grid-column: 2; }
+}
+
+/* Odometer figures: each numeral sits in a wheel window and rolls into place */
+.figures .k.odo { display: inline-flex; gap: 2px; line-height: 1; }
+.odo-wheel { display: inline-block; height: 1em; overflow: hidden; padding: 0 0.06em; box-shadow: inset 0 1px 0 var(--line-strong), inset 0 -1px 0 var(--line-strong); }
+.odo-strip { display: block; width: 1ch; white-space: normal; word-break: break-all; line-height: 1; transition: transform 1100ms cubic-bezier(0.16, 1, 0.3, 1); }
+.footer-rack { height: clamp(130px, 13vw, 170px); }
+/* Listing rows carry their ordinal like the dials; the hovered/focused row's ordinal lights (Von Restorff) */
+.listing-row { grid-template-columns: 64px 1.6fr 1fr 160px 56px; }
+.listing-row .idx { display: block; font: italic 400 1.4rem/1 var(--f-display); color: var(--accent); transition: color 150ms var(--ease-out, ease-out); }
+.listing-row:hover .idx, .listing-row:focus-visible .idx, .listing-item.is-on .idx { color: var(--fg); }
+@media (max-width: 820px) {
+  .listing-row { grid-template-columns: 36px 1fr 44px; }
+  .listing-row .idx { font-size: 1.1rem; }
+  .listing-row .idx { grid-row: 1 / span 2; }
+}
+
+/* ==========================================================================
+   home engine (agent A)
+   The home head and its inscription are one grid: copy, then the tagline, in
+   the left column; the Engine panel sticks in the right column across both
+   rows while scroll cranks it (scroll.js → engine3d setCrank). Phones: stacked.
+   ========================================================================== */
+@media (min-width: 901px) {
+  .ihead.ihead--home {
+    grid-template-areas: "copy panel" "ins panel";
+    grid-template-rows: minmax(calc(100svh - var(--ro) - 2 * var(--inset)), auto) auto;
+    min-height: 0;
+  }
+  .ihead--home > .ihead-copy { grid-area: copy; }
+  .ihead--home > .ihead-panel {
+    grid-area: panel; align-self: start; position: sticky; top: calc(var(--inset) + var(--ro));
+    height: calc(100vh - var(--ro) - 2 * var(--inset)); height: calc(100svh - var(--ro) - 2 * var(--inset));
+  }
+  .ihead--home > .inscription--head {
+    grid-area: ins; display: flex; align-items: center; min-height: 64svh;
+    border-bottom: 0; border-top: 1px solid var(--hair); border-right: 1px solid var(--hair);
+    padding: clamp(48px, 7vh, 96px) clamp(24px, 3vw, 52px);
+  }
+  .ihead--home .inscription--head .inscription-line { font-size: clamp(2.2rem, 3.7vw, 4.6rem); max-width: 14ch; }
+}
+@media (max-width: 900px) {
+  .ihead--home > .inscription--head { border-bottom: 0; border-top: 1px solid var(--hair); }
+}
+/* dial labels sit outside the ring: engine3d anchors each on the ring's circle and
+   pushes its box outward along the radius (--tx/--ty) */
+.ihead--home .engine-dial a { transform: translate(var(--tx, -50%), var(--ty, -50%)); }
+.ihead--home .engine-dial a:active { transform: translate(var(--tx, -50%), var(--ty, -50%)) scale(0.97); }
+.ihead--home .engine-readout [data-v] { max-width: 30ch; }
+
+/* one gold primary in the first viewport: the hero's. The readout's letter key reads as a plain key here. */
+body.is-home .readout .key-gold { background: transparent !important; color: var(--fg) !important; box-shadow: inset 0 0 0 1px var(--hair2) !important; }
+body.is-home .readout .key-gold:hover { background: rgba(201, 169, 110, 0.08) !important; }
+body.is-home .readout .key-gold::before, body.is-home .readout .key-gold::after { border-color: var(--gold); }
+
+/* the preprints figure is a link to the publications page; it keeps the figure's look */
+.ihead--home .figures > .figure-link { display: block; padding: 16px 0 0; color: inherit; text-decoration: none; transition: color 150ms var(--ease-out, ease-out); }
+.ihead--home .figures > * + * { padding-left: 18px; border-left: 1px solid var(--hair); }
+.ihead--home .figures > .figure-link .v { text-decoration: underline; text-decoration-color: var(--hair2); text-underline-offset: 4px; }
+.ihead--home .figures > .figure-link:hover .k, .ihead--home .figures > .figure-link:focus-visible .k { color: var(--gold); }
+.ihead--home .figures > .figure-link:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }

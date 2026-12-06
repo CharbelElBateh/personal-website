@@ -1,0 +1,80 @@
+/* ==========================================================================
+   Publications (Δ) — the calendar ring (3D, mech-publications.js) and its key.
+   The dial fills the head's mechanism panel; its month labels and readout are
+   projected DOM text laid over the glyphs. The key, a real ordered list of the
+   papers, sits in the copy pane (docked there by a tiny inline script; without
+   scripts it stays below the head). Named entries, not icons (recognition over
+   recall), each a ≥44px target (Fitts) that deep-links to the paper.
+   ========================================================================== */
+.pd, .pd-dial { position: absolute; inset: 0; }
+.pd-dial { overflow: hidden; }
+
+/* projected labels: mono, tracked, on a soft black halo so they read over the glyphs */
+.pd-labels { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.pd-labels > span {
+  position: absolute; left: 0; top: 0; white-space: nowrap; will-change: transform;
+  font: 500 0.6875rem/1 var(--f-mono); letter-spacing: 0.18em; color: var(--accent);
+  text-shadow: 0 0 6px #000, 0 0 2px #000;
+  transition: color 150ms ease, opacity 150ms ease;   /* hover response in 150 ms (motion §1) */
+}
+.pd-mon { opacity: 0.78; }
+.pd-mon.is-year { opacity: 1; }
+.pd-mon.is-prep { color: var(--fg-muted); }
+.pd-mon.is-lit { color: var(--fg); opacity: 1; }
+.pd-index { color: var(--fg) !important; opacity: 0; }
+.pd-index.is-on { opacity: 1; }
+
+/* readout, like the Engine's: what the index points at */
+.pd-readout {
+  position: absolute; left: 28px; bottom: 22px; width: min(30%, 34ch); z-index: 2; margin: 0;
+  display: grid; gap: 6px; pointer-events: none;
+}
+.pd-readout-k { font: 400 0.6875rem/1.3 var(--f-mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
+.pd-readout-v { font: 400 clamp(1rem, 1.3vw, 1.2rem)/1.2 var(--f-display); color: var(--fg); max-width: 40ch; text-shadow: 0 0 8px #000; }
+
+/* ---- the key */
+.pd-key { margin: 0; }
+.pd-key.rise { animation-delay: 440ms; }
+.pd-key:not(.is-docked) { padding: clamp(28px, 4vw, 48px) clamp(24px, 3vw, 52px); border-bottom: 1px solid var(--hair, var(--line)); }
+.pd-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.pd-list li { border-bottom: 1px solid var(--line); }
+.pd-entry {
+  display: grid; grid-template-columns: 18px 1fr; column-gap: 12px; row-gap: 3px; align-items: baseline;
+  min-height: 44px; padding: 6px 8px 6px 0; color: var(--fg);
+  transition: color 150ms ease;
+}
+.pd-tick { grid-row: 1 / span 2; align-self: center; width: 18px; height: 0; border-top: 1px solid var(--accent); transition: border-color 150ms ease; }
+.pd-tick[data-status="inprep"] { border-top-style: dotted; border-top-width: 2px; }
+.pd-meta { font-family: var(--f-mono); font-size: 0.6875rem; letter-spacing: 0.06em; color: var(--fg-muted); transition: color 150ms ease; }
+.pd-title {
+  font-family: var(--f-display); font-weight: 400; font-size: clamp(1rem, 1.2vw, 1.18rem); line-height: 1.15; letter-spacing: -0.01em;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-wrap: balance;
+  color: var(--fg-dim); transition: color 150ms ease;
+}
+/* one lit entry, mirroring the one lit (cream) arm — hover response in 150 ms (motion §1) */
+.pd-entry.is-lit .pd-title, .pd-entry:focus-visible .pd-title { color: var(--fg); }
+.pd-entry.is-lit .pd-meta { color: var(--accent); }
+.pd-entry.is-lit .pd-tick { border-color: var(--fg); }
+.pd-entry:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.pd-legend { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 12px 0 0; font-size: 0.74rem; line-height: 1.35; color: var(--fg-muted); }
+.pd-legend span { display: flex; align-items: center; gap: 10px; }
+.pd-swatch { display: inline-block; flex: none; width: 18px; height: 0; border-top: 1px solid var(--accent); }
+.pd-swatch[data-status="inprep"] { border-top: 2px dotted var(--accent); }
+
+/* Phones and narrow tablets (the head stacks): the listing rows below carry the index, so the
+   key keeps only its legend and the dial follows the copy without a long list between. */
+@media (max-width: 900px) {
+  .pd-list { display: none; }
+  .pd-legend { gap: 6px 16px; margin: 0; font-size: 0.7rem; }
+  .pd-labels > span { font-size: 0.6875rem; letter-spacing: 0.12em; }
+  .pd-readout { left: 16px; bottom: 10px; width: auto; right: 16px; }
+  .pd-readout-v { display: none; }   /* the lit key/row already names the paper; keep the dial clear */
+}
+@media (max-width: 560px) {
+  .pd-readout { display: none; }   /* the lit label at the index says it; the dial keeps its room */
+  .pd-mon:not(.is-year):not(.is-prep):not(.is-lit) { opacity: 0.55; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pd-labels > span { transition: none; }
+}

@@ -1,0 +1,43 @@
+/* ==========================================================================
+   Ζ · Look at this — "The cabinet"
+   One 3D scene in the head's mechanism panel (public/assets/mech-curiosities.js):
+   an armillary sphere and Ptolemy's deferent and epicycle on one shelf, drawn
+   in glyphs. Its labels are mono gold text pinned to the parts they name.
+   Scoped to body.pg-curiosities; loaded only by src/pages/curiosities.astro.
+   ========================================================================== */
+
+/* the panel stretches with the head (site.css gives stages a fixed height); the scene host fills it
+   (instrument.css: .ihead-panel > *) */
+.pg-curiosities .page-stage--mech { height: auto; }
+.cabinet { overflow: hidden; }
+
+.cabinet-mark {
+  position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none;
+  display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+  font: 400 0.6875rem/1 var(--mono, "JetBrains Mono", monospace); letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--gold, #c9a96e);
+  /* a black halo, so a label stays legible where it must cross glyphs */
+  text-shadow: 0 0 4px #000, 0 0 10px #000, 0 0 18px #000;
+  /* placed by the script with translate3d at a point just outside its ring; data-side says which way
+     the text runs from there (left of a left edge, right of a right edge, or centred) */
+  translate: -50% -50%;
+  opacity: 0; transition: opacity 150ms var(--ease-out, ease-out);
+}
+.cabinet-mark[data-side="l"] { translate: -100% -50%; }
+.cabinet-mark[data-side="r"] { translate: 0 -50%; }
+.cabinet.is-live .cabinet-mark { opacity: 0.86; }
+.cabinet.is-live .cabinet-mark.is-hidden { opacity: 0; }
+/* plates: the instruments' captions, a step brighter and wider-set than the part labels */
+.cabinet-mark--plate { font-size: 0.75rem; letter-spacing: 0.18em; }
+.cabinet.is-live .cabinet-mark--plate { opacity: 1; }
+.cabinet-mark svg { width: 10px; height: 10px; flex: none; filter: drop-shadow(0 0 3px #000); }
+
+/* phones: a short, wide panel; the part labels would crowd the rings, so only the plates stay
+   (cognitive load: the captions carry the meaning) */
+@media (max-width: 560px) {
+  .pg-curiosities .ihead-panel { min-height: 82vw; }
+  .cabinet-mark--part { display: none; }
+  /* two plates side by side would collide on a phone: each wraps to two centred lines */
+  .cabinet-mark--plate { font-size: 0.6875rem; letter-spacing: 0.12em; white-space: normal; width: 13em; justify-content: center; text-align: center; line-height: 1.5; }
+  .cabinet-mark--plate svg { display: none; }
+}

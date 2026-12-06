@@ -4,10 +4,25 @@ import PageHero from "../components/PageHero.astro";
 import Listing from "../components/Listing.astro";
 import ListingModals from "../components/ListingModals.astro";
 import { projects } from "../lib/content";
+import "../styles/pages/projects.css";
 // Edit content/projects.yaml
+// The back dial (public/assets/mech-projects.js, a 3D scene drawn in ASCII by mech3d.js) places
+// one station per item, in file order, from the centre of the spiral outwards; it reads only id,
+// title and org.
+const dialData = JSON.stringify(projects.items.map(({ id, title, org }) => ({ id, title, org })));
 ---
 <Base title={projects.title} description={projects.description} pageKey="projects" listing>
-  <PageHero pageKey="projects" hero={projects.hero} />
+  <PageHero pageKey="projects" hero={projects.hero}>
+    <div slot="stage" class="mech mech-projects" data-mech-projects>
+      <div class="mech-readout" data-mech-readout aria-hidden="true">
+        <span class="mech-readout-s" data-k></span>
+        <span class="mech-readout-v" data-v></span>
+        <span class="mech-readout-n">Five turns, one project a turn, centre outwards. Hover a project; the pointer winds to it.</span>
+      </div>
+    </div>
+  </PageHero>
   <Listing items={projects.items} />
+  <script type="application/json" id="mech-projects-data" set:html={dialData} />
   <ListingModals slot="after" items={projects.items} />
+  <script is:inline type="module" src="assets/mech-projects.js"></script>
 </Base>

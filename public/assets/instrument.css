@@ -1,0 +1,211 @@
+/* ==========================================================================
+   THE INSTRUMENT — the site as one engraved panel.
+   A fixed bezel with ruler scales and four thorned sigil corners; a left rail
+   where the pages are a dial scale; a readout strip on top; every page opens in
+   two panes (copy | mechanism). Keys replace pills.
+   Loaded after site.css: these rules replace the old shell and hero.
+   ========================================================================== */
+:root {
+  --inset: 14px;
+  --rail: 104px;
+  --ro: 52px;
+  --hair: rgba(232, 226, 209, 0.12);
+  --hair2: rgba(232, 226, 209, 0.26);
+  --gold: #c9a96e;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* ---------- frame ------------------------------------------------------- */
+body { padding: calc(var(--inset) + var(--ro)) var(--inset) var(--inset) calc(var(--inset) + var(--rail)); }
+.bezel { position: fixed; inset: var(--inset); z-index: 60; pointer-events: none; box-shadow: inset 0 0 0 1px var(--hair2); }
+.scale-x, .scale-y { position: fixed; z-index: 63; pointer-events: none; opacity: 0.5; }
+.scale-x {
+  left: calc(var(--inset) + var(--rail)); right: calc(var(--inset) + 40px); top: var(--inset); height: 8px;
+  background:
+    linear-gradient(90deg, var(--gold) 1px, transparent 1px) 0 0 / 12px 4px repeat-x,
+    linear-gradient(90deg, var(--gold) 1px, transparent 1px) 0 0 / 60px 8px repeat-x;
+}
+.scale-y {
+  top: calc(var(--inset) + 40px); bottom: calc(var(--inset) + 40px); right: var(--inset); width: 8px;
+  background:
+    linear-gradient(var(--gold) 1px, transparent 1px) 100% 0 / 4px 12px repeat-y,
+    linear-gradient(var(--gold) 1px, transparent 1px) 100% 0 / 8px 60px repeat-y;
+}
+/* Cybersigil corners: thorned, barbed gold strokes on the four corners of the instrument */
+.sigil { position: absolute; width: 64px; height: 64px; color: var(--gold); }
+.sigil svg { width: 100%; height: 100%; display: block; }
+.sigil-tl { left: -1px; top: -1px; }
+.sigil-tr { right: -1px; top: -1px; transform: scaleX(-1); }
+.sigil-bl { left: -1px; bottom: -1px; transform: scaleY(-1); }
+.sigil-br { right: -1px; bottom: -1px; transform: scale(-1, -1); }
+
+/* ---------- rail: the pages as a dial scale ------------------------------ */
+.rail {
+  position: fixed; z-index: 61; left: var(--inset); top: var(--inset); bottom: var(--inset); width: var(--rail);
+  display: grid; grid-template-rows: auto 1fr auto; justify-items: center; padding: 22px 0;
+  border-right: 1px solid var(--hair2); background: #000;
+}
+.rail-mark { display: inline-flex; align-items: center; gap: 6px; color: var(--gold); text-decoration: none; font: 500 1.25rem/1 "Cormorant Garamond", serif; letter-spacing: 0.08em; margin-top: 18px; }
+.rail-scale { list-style: none; margin: 0; padding: 0; align-self: center; display: grid; gap: 22px; position: relative; }
+.rail-scale::before { content: ""; position: absolute; left: 50%; top: -18px; bottom: -18px; width: 1px; background: var(--hair2); }
+.rail-scale a {
+  position: relative; display: grid; justify-items: center; gap: 4px; padding: 6px 8px; min-width: 64px; min-height: 44px;
+  background: #000; color: var(--fg-dim, #9e9887); text-decoration: none; transition: color 150ms var(--ease-out, ease-out);
+}
+.rail-scale b { font: italic 400 1.4rem/1 "Cormorant Garamond", serif; color: var(--gold); transition: color 150ms ease-out; }
+.rail-scale span { font: 400 0.7rem/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; }
+.rail-scale a:hover, .rail-scale a:focus-visible, .rail-scale a[aria-current="page"] { color: var(--fg); }
+.rail-scale a[aria-current="page"] b { color: var(--fg); }
+.rail-scale a:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+/* the pointer: a thorn that slides along the scale (spring in mech-shell.js) */
+.rail-pointer {
+  position: absolute; right: -1px; top: 0; width: 22px; height: 30px; pointer-events: none;
+  transform: translateY(var(--py, -100px));
+  /* one barbed thorn grown from the rail's edge: a long spike with two barbs leaning back */
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 30' fill='%23c9a96e'><path d='M22 13.2L1 15 22 16.8Z'/><path d='M12.5 14.1L17.5 6.5 16.4 14.5Z'/><path d='M12.5 15.9L17.5 23.5 16.4 15.5Z'/><path d='M18 13.6L21.5 9.5 21.5 13.4Z' opacity='.8'/><path d='M18 16.4L21.5 20.5 21.5 16.6Z' opacity='.8'/></svg>") center / contain no-repeat;
+}
+.rail-foot { font: 400 0.7rem/1 var(--mono); letter-spacing: 0.18em; color: var(--fg-muted, #8c8676); margin-bottom: 18px; }
+
+/* ---------- readout strip ------------------------------------------------ */
+.readout {
+  position: fixed; z-index: 61; top: var(--inset); left: calc(var(--inset) + var(--rail)); right: var(--inset); height: var(--ro);
+  display: flex; align-items: center; padding: 0 28px; border-bottom: 1px solid var(--hair2); background: #000;
+  font: 400 0.7rem/1 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--fg-dim, #9e9887);
+}
+.readout > span { height: 100%; display: flex; align-items: center; padding: 0 22px; border-left: 1px solid var(--hair); white-space: nowrap; }
+.readout > span:first-child { padding-left: 0; border-left: 0; }
+.readout .ro-page { color: var(--fg); }
+.readout .ro-page b { color: var(--gold); font-weight: 400; margin-right: 10px; }
+.readout .ro-grow { flex: 1; border-left: 0; }
+.readout .key + .key { margin-left: 12px; }
+
+/* ---------- keys (replace pills everywhere) ------------------------------ */
+.key, .pill {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  height: 40px; padding: 0 18px; border-radius: 0 !important;
+  background: transparent; color: var(--fg); text-decoration: none; cursor: pointer;
+  box-shadow: inset 0 0 0 1px var(--hair2) !important;
+  font: 500 0.7rem/1 var(--mono) !important; letter-spacing: 0.18em !important; text-transform: uppercase;
+  transition: background-color 150ms var(--ease-out, ease-out), color 150ms var(--ease-out, ease-out);
+}
+.key::before, .key::after, .pill::before, .pill::after {
+  content: ""; position: absolute; width: 8px; height: 8px; border: 1px solid var(--gold); background: none !important;
+  opacity: 1 !important; inset: auto; transform: none; border-radius: 0; pointer-events: none;
+}
+.key::before, .pill::before { left: -1px; top: -1px; border-right: 0; border-bottom: 0; }
+.key::after, .pill::after { right: -1px; bottom: -1px; border-left: 0; border-top: 0; }
+.key:hover, .pill:hover { background: rgba(201, 169, 110, 0.08); }
+.key:active, .pill:active { transform: scale(0.97); }
+.key:focus-visible, .pill:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.key-gold, .pill-ink, .pill-accent { background: var(--gold) !important; color: #000 !important; box-shadow: none !important; }
+.key-gold:hover, .pill-ink:hover, .pill-accent:hover { background: var(--fg) !important; }
+.key-gold::before, .key-gold::after, .pill-ink::before, .pill-ink::after { border-color: var(--fg); }
+.pill .dot, .pill .dots, .pill .arrow { display: none; }
+
+/* ---------- the instrument head: copy | mechanism ------------------------ */
+.ihead {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  min-height: calc(100vh - var(--ro) - 2 * var(--inset)); min-height: calc(100svh - var(--ro) - 2 * var(--inset));
+  border-bottom: 1px solid var(--hair2); padding: 0; margin: 0;
+}
+.ihead-copy {
+  display: grid; align-content: space-between; gap: 40px;
+  padding: clamp(36px, 5vh, 64px) clamp(24px, 3vw, 52px) clamp(28px, 4vh, 44px);
+  border-right: 1px solid var(--hair);
+}
+.ihead .page-num { color: var(--gold); margin: 0 0 22px; }
+.ihead-title { font-size: clamp(3rem, 5.4vw, 6.4rem) !important; line-height: 0.92 !important; letter-spacing: -0.03em; }
+.ihead-sub { margin-top: 26px; max-width: 34ch; color: var(--fg-dim, #9e9887); font-size: 1rem; line-height: 1.55; text-align: left !important; }
+.ihead-caption { display: flex; gap: 12px; align-items: center; font: 400 0.7rem/1 var(--mono); letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); border-top: 1px solid var(--hair2); padding-top: 16px; }
+.ihead-panel { position: relative; min-height: 420px; border-radius: 0 !important; background: #000 !important; }
+.ihead-panel.stage::before { display: none; }          /* the bezel carries the sigils now */
+.ihead-panel > * { position: absolute; inset: 0; }
+
+/* home */
+.home-name { font: 400 clamp(3.6rem, 7.4vw, 8.6rem)/0.86 var(--f-display, "Cormorant Garamond", serif); letter-spacing: -0.035em; color: var(--fg); }
+.home-name em { font-style: italic; color: var(--gold); }
+.home-stmt { margin-top: 26px; max-width: 30ch; font: 400 clamp(1.15rem, 1.5vw, 1.5rem)/1.32 var(--f-display, serif); color: var(--fg); }
+.home-stmt em { font-style: italic; color: var(--gold); }
+.ihead .keys { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.ihead .figures { margin-top: 0 !important; border-top: 1px solid var(--hair2); display: grid; grid-template-columns: repeat(3, 1fr); }
+.ihead .figures > div { padding: 16px 0 0; }
+.ihead .figures > div + div { padding-left: 18px; border-left: 1px solid var(--hair); }
+.ihead .figures .k { font-size: clamp(2rem, 3vw, 2.8rem) !important; }
+.ihead .figures .v { font: 400 0.7rem/1.4 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--fg-dim, #9e9887); }
+.ihead-panel .engine { inset: 0 !important; left: 0 !important; -webkit-mask: none !important; mask: none !important; background: none !important; }
+.ihead-panel .engine-readout { top: auto !important; bottom: 24px; left: 28px; right: auto !important; text-align: left !important; }
+
+/* inscription bands: a line engraved across the instrument between two rules */
+.inscription { border-bottom: 1px solid var(--hair2); padding: clamp(48px, 8vw, 120px) clamp(24px, 4vw, 64px); position: relative; }
+.inscription::before, .inscription::after { content: "+"; position: absolute; top: 18px; color: var(--gold); font: 400 0.8rem/1 var(--mono); }
+.inscription::before { left: 22px; } .inscription::after { right: 22px; }
+.inscription-line { font: 400 clamp(2.2rem, 5.4vw, 6rem)/0.98 var(--f-display, serif); letter-spacing: -0.03em; max-width: 18ch; text-wrap: balance; }
+.inscription-line em { font-style: italic; color: var(--gold); }
+.inscription--close .inscription-line { margin-left: auto; text-align: right; }
+
+/* page structure under the head */
+main > .section { border-bottom: 1px solid var(--hair); }
+.wrap { padding-left: clamp(24px, 3vw, 52px); padding-right: clamp(24px, 3vw, 52px); }
+
+/* footer in the instrument */
+.site-footer { border-radius: 0 !important; border-top: 1px solid var(--hair2); margin: 0 !important; }
+.footer-cta { font-size: clamp(2.6rem, 7vw, 8rem) !important; }
+
+/* retired chrome */
+.site-header, .menu, .mobile-cta, .progress, .marks { display: none !important; }
+
+/* ---------- phones: the rail becomes a bottom scale ----------------------- */
+@media (max-width: 900px) {
+  :root { --rail: 0px; --ro: 48px; --inset: 8px; }
+  body { padding-bottom: calc(var(--inset) + 64px); }
+  .scale-x, .scale-y, .rail-foot, .rail-pointer { display: none; }
+  .rail { top: auto; bottom: var(--inset); left: var(--inset); right: var(--inset); width: auto; height: 64px;
+          grid-template-rows: none; grid-template-columns: auto 1fr; padding: 0 12px; border-right: 0; border-top: 1px solid var(--hair2); }
+  .rail-mark { margin: 0 10px 0 0; }
+  .rail-scale { grid-auto-flow: column; gap: 0; justify-content: space-between; align-self: center; width: 100%; }
+  .rail-scale::before { display: none; }
+  .rail-scale a { min-width: 40px; padding: 4px; }
+  .rail-scale span { display: none; }
+  .readout { padding: 0 14px; }
+  .readout .hide-md { display: none; }
+  .ihead { grid-template-columns: 1fr; min-height: 0; }
+  .ihead-copy { border-right: 0; border-bottom: 1px solid var(--hair); }
+  .ihead-panel { min-height: 62vw; }
+  .sigil { width: 40px; height: 40px; }
+}
+@media (max-width: 1100px) { .readout .hide-md { display: none; } }
+@media (max-width: 560px) { .readout .hide-sm, .ihead .hide-sm { display: none; } .readout > span { padding: 0 12px; } }
+
+/* the 3D mechanism panel */
+.ihead-panel .engine { cursor: grab; }
+.ihead-panel .engine.is-cranking { cursor: grabbing; }
+.ihead-panel .engine-dial a { z-index: 2; }
+.mech-fallback { background: radial-gradient(60% 60% at 50% 45%, #3a2f1c 0%, #000 70%); }
+/* sigils sit above the rail and readout, larger, so the thorns read */
+.bezel { z-index: 62; }
+.sigil { width: 84px; height: 84px; }
+
+/* ledger dial labels (projected from 3D) */
+.ledger-plate { position: sticky; }
+.ledger-label { position: absolute; z-index: 2; transform: translate(-50%, -50%); font: italic 400 1.3rem/1 "Cormorant Garamond", serif; color: var(--gold); pointer-events: none; transition: color 150ms ease-out; }
+.ledger-label.is-on { color: var(--fg); }
+.ledger-plate.stage::before { display: none; }
+.ledger-plate { background: #000; border-radius: 0; box-shadow: inset 0 0 0 1px var(--hair2); }
+
+/* phones, last so they win: small sigils, and the strips keep clear of them */
+@media (max-width: 900px) {
+  .sigil { width: 48px; height: 48px; }
+  .readout { padding: 0 12px 0 40px; }
+  .rail { padding: 0 34px; }
+  .ihead-panel { min-height: min(112vw, 520px); }
+  .ledger-plate { min-height: min(92vw, 420px); }
+}
+.readout .key { white-space: nowrap; }
+@media (max-width: 420px) { .readout .key { padding-inline: 12px; letter-spacing: 0.1em; } .readout .ro-page { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; } }
+/* labels laid over the glyph field: a black halo lifts them off the texture (legibility over ornament) */
+.engine-dial a, .ledger-label { text-shadow: 0 0 4px #000, 0 0 10px #000, 0 0 18px #000; }
+.engine-dial span { background: rgba(0, 0, 0, 0.72); padding: 2px 4px; }
+/* retired from the old site: the coloured ambient blobs (one was violet, one blue: off-palette)
+   and the top scroll-progress bar that sat outside the bezel */
+body::before { display: none !important; }
+.scroll-prog { display: none !important; }

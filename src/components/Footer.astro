@@ -7,7 +7,7 @@ const group = (keys: string[]) => keys.map(page).filter((p) => p !== undefined);
 const read = group(footer.read);
 const wander = group(footer.wander);
 ---
-<footer class="site-footer"><div class="wrap">
+<footer class="site-footer"><div class="footer-rack" aria-hidden="true"></div><div class="wrap">
   <a class="footer-cta" href={contact ? contact.href : `mailto:${person.email}`}><Fragment set:html={md(footer.cta)} /> <svg class="arrow-big" width="0.62em" height="0.62em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 19L19 5M8 5h11v11"/></svg></a>
   <div class="footer-grid">
     <div>
