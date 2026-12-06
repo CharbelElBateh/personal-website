@@ -100,6 +100,7 @@ const listingItem = z.strictObject({
   embed: text.optional(),
   close: text.optional(),
   hidden: z.boolean().default(false),
+  placeholder: z.boolean().default(false),
 });
 const listingSchema = z.strictObject({ ...pageMeta, hero, items: z.array(listingItem) });
 

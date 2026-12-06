@@ -191,7 +191,7 @@ function boot() {
   function show(i) {
     if (!readout || i === shown || i < 0) return;
     shown = i;
-    readout.querySelector("[data-k]").textContent = `${ord(i)} · ${String(projects[i].org).toUpperCase()}`;
+    readout.querySelector("[data-k]").textContent = `${ord(i)} · ${String(projects[i].org).toUpperCase()}${projects[i].placeholder ? " · PLACEHOLDER" : ""}`;
     readout.querySelector("[data-v]").textContent = projects[i].title;
   }
   function apply() {

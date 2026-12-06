@@ -294,8 +294,8 @@ A rack and pinion rolled by scroll above a large Cormorant call to action and fo
 
 ## Open Items
 
-- Every project in `content/projects.yaml` is still an owner placeholder.
+- Every project in `content/projects.yaml` is still an owner placeholder; each carries `placeholder: true`, which shows a gold mono "Placeholder" tag on its row, in its dialog and in the dial readout. Remove the flag when real projects replace them.
 - The home Engine centre is dense at about 5px glyph cells.
 - The About inscription plate's thickness shows only as a thin band.
 - `public/assets/instrument.css` still layers about 20 `!important` overrides over `site.css` (19 in that file); folding them in is pending.
-- Retired old-site rules (intro, relic stage, dropdown menu, glass layer) remain in `site.css`, hidden rather than removed. Some glass still renders: the listing modal, the contact letter and fields, and the About ledger card; round chips and buttons remain on About (tool chips, door arrows) and the modal close.
+- Retired old-site rules (intro, relic stage, dropdown menu, glass layer) remain in `site.css`, hidden rather than removed. The surfaces that still render (listing modal, contact letter and fields, About ledger card, chips, arrow buttons) are re-cut in `instrument.css` as black panes with hairlines, square corners and gold corner ticks.
