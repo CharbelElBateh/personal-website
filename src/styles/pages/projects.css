@@ -1,0 +1,56 @@
+/* ==========================================================================
+   Projects (Ε): the back dial. The 3D scene is public/assets/mech-projects.js
+   (one WebGL canvas, drawn in ASCII by mech3d.js); this file styles the DOM
+   that rides on it: the readout and the projected station labels.
+   ========================================================================== */
+
+.mech-projects { overflow: hidden; }
+
+/* Readout: what the follower is on. Mono gold key, display title, quiet note (progressive
+   disclosure: the full account stays one click away in the row's modal). */
+.mech-readout {
+  position: absolute; z-index: 2; pointer-events: none;
+  left: clamp(20px, 2.4vw, 40px); bottom: clamp(22px, 2.6vw, 40px); top: clamp(18px, 2vw, 30px);
+  width: min(32ch, 30%);
+  display: grid; grid-template-rows: auto 1fr auto auto auto; gap: 10px; align-content: end;
+}
+.mech-readout-k { grid-row: 1; font: 400 0.7rem/1.4 var(--f-mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
+.mech-readout-s { grid-row: 3; font: 400 0.7rem/1.4 var(--f-mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--fg-muted); }
+.mech-readout-v {
+  grid-row: 4; min-height: 2.1em;
+  font: italic 400 clamp(1.3rem, 2vw, 2rem)/1.08 var(--f-display); letter-spacing: -0.01em; color: var(--fg);
+}
+.mech-readout-n { grid-row: 5; max-width: 30ch; font-size: 0.82rem; line-height: 1.45; color: var(--fg-muted); }
+
+/* Station labels: links placed beside each projected station (mech-projects.js sets the
+   transform). 28 px tall, over WCAG's 24 px minimum (Fitts: the rows below stay the main
+   targets); a dark backing keeps them legible over the glyphs;
+   only the station the follower sits on is cream (Von Restorff). */
+.dial-labels { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.dial-label {
+  position: absolute; left: 0; top: 0; pointer-events: auto;
+  min-height: 28px; padding: 0 8px;
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(0, 0, 0, 0.78); box-shadow: inset 0 0 0 1px rgba(201, 169, 110, 0.18);
+  white-space: nowrap; text-decoration: none; color: var(--accent);
+  font: 400 0.6875rem/1 var(--f-mono); letter-spacing: 0.16em; text-transform: uppercase;
+  text-shadow: 0 0 8px #000, 0 0 3px #000, 0 0 1px #000;
+  transition: color 150ms var(--ease-out, ease-out);
+}
+.dial-label b { font-weight: 500; }
+.dial-label span { color: var(--fg-muted); transition: color 150ms var(--ease-out, ease-out); }
+.dial-label.is-held span, .dial-label:hover span { color: var(--accent); }
+.dial-label.is-on, .dial-label.is-on span { color: var(--fg); }
+
+.listing-item.is-mech-lit { box-shadow: inset 2px 0 0 var(--accent); }
+
+/* Phones: the panel stacks under the copy (instrument.css); the dial takes its upper part and
+   the readout sits under it. */
+@media (max-width: 900px) {
+  .ihead-panel:has(.mech-projects) { min-height: min(122vw, 620px); }
+  .mech-readout { top: auto; right: 20px; left: 20px; bottom: 18px; width: auto; gap: 6px; grid-template-rows: none; }
+  .mech-readout > * { grid-row: auto; }
+  .mech-readout-k, .mech-readout-n { display: none; }
+  .dial-label { min-height: 26px; padding: 0 5px; }
+  .dial-label span { display: none; }
+}

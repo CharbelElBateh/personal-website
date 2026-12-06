@@ -8,13 +8,16 @@ export interface ListingEntry {
 }
 interface Props { items: ListingEntry[] }
 const { items } = Astro.props;
+// Ordinals in the Greek-capital style of the menu and the dials (Ι ΙΙ ΙΙΙ ΙV V …)
+const ord = (n: number) => ["Ι","ΙΙ","ΙΙΙ","ΙV","V","VΙ","VΙΙ","VΙΙΙ","ΙΧ","Χ","ΧΙ","ΧΙΙ","ΧΙΙΙ","ΧΙV","ΧV"][n] ?? String(n + 1);
 ---
 <section class="section">
   <div class="wrap">
     <div class="listing">
-      {items.map((item) => (
+      {items.map((item, i) => (
         <div class="listing-item reveal" id={item.id}>
           <button class="listing-row" type="button" data-id={item.id} aria-haspopup="dialog">
+            <span class="idx" aria-hidden="true">{ord(i)}</span>
             <span class="title">{item.title}</span>
             <span class="meta">{item.org}</span>
             <span class="date">{item.rowDate || item.date}</span>

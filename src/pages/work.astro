@@ -4,10 +4,27 @@ import PageHero from "../components/PageHero.astro";
 import Listing from "../components/Listing.astro";
 import ListingModals from "../components/ListingModals.astro";
 import { work } from "../lib/content";
+import "../styles/pages/work.css";
 // Edit content/work.yaml
+// The train of roles (public/assets/mech-work.js, a 3D scene drawn in ASCII by mech3d.js) reads
+// only id, title, org and date from the items; wheel sizes come from the dates, so editing the
+// YAML rebuilds the train.
+const trainData = JSON.stringify(work.items.map(({ id, title, org, date }) => ({ id, title, org, date })));
 ---
 <Base title={work.title} description={work.description} pageKey="work" listing>
-  <PageHero pageKey="work" hero={work.hero} />
+  <PageHero pageKey="work" hero={work.hero}>
+    <div slot="stage" class="mech mech-work" data-mech-work>
+      <p class="mech-key" aria-hidden="true">
+        <span>Left to right, oldest to newest · one wheel per role · teeth grow with months held</span>
+      </p>
+      <p class="mech-readout" data-readout aria-hidden="true">
+        <span class="mech-readout-k" data-k></span>
+        <span class="mech-readout-v" data-v></span>
+      </p>
+    </div>
+  </PageHero>
   <Listing items={work.items} />
+  <script type="application/json" id="mech-work-data" set:html={trainData} />
   <ListingModals slot="after" items={work.items} />
+  <script is:inline type="module" src="assets/mech-work.js"></script>
 </Base>

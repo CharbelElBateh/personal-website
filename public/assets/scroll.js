@@ -91,6 +91,25 @@
     }
   }
 
+  /* ---- Home head: scroll is the crank.
+     The engine panel is sticky across the head and its inscription row; progress
+     through that span (0 at the top, 1 when the panel unsticks) turns the train.
+     The engine module mounts later (boot.js), so wait for window.__engine. */
+  var homeHead = document.querySelector(".ihead--home");
+  if (homeHead) {
+    var homePanel = homeHead.querySelector(".ihead-panel");
+    (function crank() {
+      requestAnimationFrame(crank);
+      var eng = window.__engine;
+      if (!eng || !eng.setCrank) return;
+      var r = homeHead.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > window.innerHeight) return;
+      var top = parseFloat(getComputedStyle(homePanel).top) || 0;
+      var span = r.height - homePanel.offsetHeight;
+      eng.setCrank(span > 1 ? clamp01((top - r.top) / span) : clamp01(-r.top / Math.max(r.height, 1)));
+    })();
+  }
+
   /* ---- Home sequence */
   var intro = document.querySelector(".intro");
   if (!intro) return;
@@ -129,15 +148,19 @@
   var gutter = 0, headBottom = 0, marksH = 0;
   function measure() {
     gutter = parseFloat(getComputedStyle(head).paddingLeft) || 24;
-    headBottom = head.offsetTop + head.offsetHeight;
+    // with the Engine the statement sits inside the frame, so the window starts under the header
+    var hdr = document.querySelector(".site-header");
+    headBottom = intro.classList.contains("has-engine") ? (hdr ? hdr.offsetHeight : 80) + 12 : head.offsetTop + head.offsetHeight;
     marksH = marks.offsetHeight + 24;
     intro.style.setProperty("--marks-h", marksH + "px");
+    intro.style.setProperty("--head-b", headBottom + "px");
     // the marks row is pinned 14px above the bottom in CSS, so it never jumps when this runs
   }
   measure();
   window.addEventListener("resize", measure);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
 
+  var engineHost = intro.querySelector(".engine");
   function frame() {
     requestAnimationFrame(frame);
     var r = intro.getBoundingClientRect();
@@ -174,6 +197,18 @@
         // centre the cluster in the visible window while it is still framed
         focusY: ((headBottom - marksH) / 2) * (1 - open)
       });
+    }
+
+    // 2b. the Antikythera Engine: scroll is the crank, then its dial opens onto the reliquary
+    if (window.__engine) {
+      window.__engine.setScroll(p);
+      var ap = easeInOut(range(p, 0.06, 0.34));
+      var c = window.__engine.center();
+      engineHost.style.setProperty("--ax", c[0].toFixed(1) + "px");
+      engineHost.style.setProperty("--ay", c[1].toFixed(1) + "px");
+      engineHost.style.setProperty("--ar", (ap * Math.hypot(window.innerWidth, window.innerHeight) * 1.1).toFixed(1) + "px");
+      engineHost.style.opacity = String(1 - easeOut(range(p, 0.3, 0.38)));
+      engineHost.style.pointerEvents = p > 0.05 ? "none" : "";
     }
 
     // 3. the statement, word by word out of a blur

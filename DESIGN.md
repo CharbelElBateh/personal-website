@@ -1,55 +1,56 @@
 ---
-name: Charbel AL Bateh
-description: A research portfolio staged like a studio reel, set in black, cream and one gold, with lit classical fragments the visitor can push.
+name: Charbel Al Bateh
+description: A research site built as one engraved instrument in black, cream and one gold, where every page runs a lit bronze mechanism drawn in ASCII glyphs.
 colors:
   gold: "#c9a96e"
   gold-burnished: "#b3925a"
+  gold-deep: "#5e4a2b"
+  bronze: "#8c6a3c"
+  iron: "#2a2419"
   cream: "#e8e2d1"
   cream-dim: "#9e9887"
   cream-muted: "#8c8676"
   true-black: "#000000"
-  night: "#050506"
-  obsidian: "#0a0a0c"
-  raised-ink: "#111114"
+  ledger-ink: "#0b0a08"
   hairline: "rgba(232, 226, 209, 0.12)"
-  hairline-ink: "rgba(232, 226, 209, 0.14)"
-  hairline-strong: "rgba(232, 226, 209, 0.28)"
-  gold-glass-top: "rgba(222, 192, 132, 0.46)"
-  gold-glass-base: "rgba(201, 169, 110, 0.16)"
-  gold-ring: "rgba(230, 204, 150, 0.55)"
-  parchment: "#f6ead0"
+  hairline-strong: "rgba(232, 226, 209, 0.26)"
+  gold-wash: "rgba(201, 169, 110, 0.08)"
   error-rose: "#e7a98f"
 typography:
   display:
     fontFamily: "Cormorant Garamond, EB Garamond, Georgia, serif"
-    fontSize: "clamp(3.2rem, 11.5vw, 13.5rem)"
+    fontSize: "clamp(3.6rem, 7.4vw, 8.6rem)"
     fontWeight: 400
-    lineHeight: 0.82
-    letterSpacing: "-0.03em"
+    lineHeight: 0.86
+    letterSpacing: "-0.035em"
   headline:
     fontFamily: "Cormorant Garamond, EB Garamond, Georgia, serif"
-    fontSize: "clamp(3.2rem, 9.2vw, 10rem)"
+    fontSize: "clamp(3rem, 5.4vw, 6.4rem)"
     fontWeight: 400
-    lineHeight: 0.95
-    letterSpacing: "-0.015em"
-  statement:
-    fontFamily: "Cormorant Garamond, EB Garamond, Georgia, serif"
-    fontSize: "clamp(1.7rem, 3.3vw, 3.6rem)"
-    fontWeight: 400
-    lineHeight: 1.04
+    lineHeight: 0.92
     letterSpacing: "-0.03em"
-  lede:
+  inscription:
     fontFamily: "Cormorant Garamond, EB Garamond, Georgia, serif"
-    fontSize: "clamp(1.5rem, 2.6vw, 2.6rem)"
+    fontSize: "clamp(2.2rem, 5.4vw, 6rem)"
     fontWeight: 400
-    lineHeight: 1.3
-    letterSpacing: "-0.015em"
+    lineHeight: 0.98
+    letterSpacing: "-0.03em"
   title:
     fontFamily: "Cormorant Garamond, EB Garamond, Georgia, serif"
-    fontSize: "clamp(1.4rem, 2.6vw, 2.6rem)"
+    fontSize: "clamp(1.5rem, 2.4vw, 2.4rem)"
     fontWeight: 400
-    lineHeight: 1.02
-    letterSpacing: "-0.01em"
+    lineHeight: 1.04
+    letterSpacing: "-0.012em"
+  statement:
+    fontFamily: "Cormorant Garamond, EB Garamond, Georgia, serif"
+    fontSize: "clamp(1.15rem, 1.5vw, 1.5rem)"
+    fontWeight: 400
+    lineHeight: 1.32
+  ordinal:
+    fontFamily: "Cormorant Garamond, EB Garamond, Georgia, serif"
+    fontSize: "1.4rem"
+    fontWeight: 400
+    lineHeight: 1
   body:
     fontFamily: "Inter, system-ui, -apple-system, sans-serif"
     fontSize: "17px"
@@ -57,287 +58,244 @@ typography:
     lineHeight: 1.55
   label:
     fontFamily: "JetBrains Mono, ui-monospace, SF Mono, Menlo, monospace"
-    fontSize: "0.76rem"
+    fontSize: "0.7rem"
     fontWeight: 400
-    letterSpacing: "0.2em"
-  label-sans:
-    fontFamily: "Inter, system-ui, -apple-system, sans-serif"
-    fontSize: "0.8rem"
-    fontWeight: 600
-    letterSpacing: "0.06em"
-  button:
-    fontFamily: "Inter, system-ui, -apple-system, sans-serif"
-    fontSize: "0.74rem"
-    fontWeight: 500
-    letterSpacing: "0.14em"
-  data:
+    lineHeight: 1
+    letterSpacing: "0.16em"
+  label-key:
     fontFamily: "JetBrains Mono, ui-monospace, SF Mono, Menlo, monospace"
-    fontSize: "0.8rem"
+    fontSize: "0.7rem"
+    fontWeight: 500
+    lineHeight: 1
+    letterSpacing: "0.18em"
+  label-min:
+    fontFamily: "JetBrains Mono, ui-monospace, SF Mono, Menlo, monospace"
+    fontSize: "0.6875rem"
     fontWeight: 400
+    lineHeight: 1
+    letterSpacing: "0.16em"
 rounded:
-  sharp: "2px"
-  pill: "999px"
-  round: "50%"
+  square: "0px"
 spacing:
-  gutter: "clamp(16px, 2.6vw, 40px)"
-  section: "clamp(80px, 12vw, 180px)"
-  section-head: "clamp(36px, 5vw, 72px)"
-  card: "clamp(22px, 2.4vw, 34px)"
+  inset: "14px"
+  rail: "104px"
+  readout: "52px"
+  key-height: "40px"
+  target-min: "44px"
+  pane-x: "clamp(24px, 3vw, 52px)"
+  pane-y: "clamp(36px, 5vh, 64px)"
+  inscription-y: "clamp(48px, 8vw, 120px)"
 components:
-  button-primary:
+  key:
+    backgroundColor: "transparent"
+    textColor: "{colors.cream}"
+    typography: "{typography.label-key}"
+    rounded: "{rounded.square}"
+    height: "40px"
+    padding: "0 18px"
+  key-hover:
+    backgroundColor: "{colors.gold-wash}"
+  key-gold:
     backgroundColor: "{colors.gold}"
     textColor: "{colors.true-black}"
-    typography: "{typography.button}"
-    rounded: "{rounded.pill}"
-    height: "44px"
-    padding: "0 20px"
-  button-primary-hover:
+    typography: "{typography.label-key}"
+    rounded: "{rounded.square}"
+    height: "40px"
+    padding: "0 18px"
+  key-gold-hover:
     backgroundColor: "{colors.cream}"
     textColor: "{colors.true-black}"
-  button-ghost:
-    backgroundColor: "rgba(0, 0, 0, 0.6)"
-    textColor: "{colors.cream}"
-    typography: "{typography.button}"
-    rounded: "{rounded.pill}"
+  rail-ordinal:
+    backgroundColor: "{colors.true-black}"
+    textColor: "{colors.cream-dim}"
+    typography: "{typography.label}"
+    padding: "6px 8px"
     height: "44px"
-    padding: "0 20px"
-  button-ghost-hover:
-    backgroundColor: "rgba(232, 226, 209, 0.08)"
+  rail-ordinal-active:
     textColor: "{colors.cream}"
-  button-round:
-    backgroundColor: "{colors.gold}"
-    textColor: "{colors.true-black}"
-    rounded: "{rounded.round}"
-    size: "52px"
-  chip:
-    backgroundColor: "rgba(0, 0, 0, 0.75)"
-    textColor: "{colors.cream}"
-    rounded: "{rounded.pill}"
-    height: "32px"
-    padding: "0 14px"
-  tag:
+  readout:
     backgroundColor: "{colors.true-black}"
+    textColor: "{colors.cream-dim}"
+    typography: "{typography.label}"
+    height: "52px"
+    padding: "0 28px"
+  ledger-row-active:
+    backgroundColor: "{colors.ledger-ink}"
     textColor: "{colors.cream}"
-    rounded: "{rounded.pill}"
-    height: "30px"
-    padding: "0 12px"
-  input:
-    backgroundColor: "{colors.true-black}"
-    textColor: "{colors.cream}"
-    typography: "{typography.body}"
-    padding: "14px 16px"
-  input-focus:
-    backgroundColor: "{colors.night}"
-  card-door:
-    backgroundColor: "{colors.obsidian}"
-    textColor: "{colors.cream}"
-    rounded: "{rounded.sharp}"
-    padding: "22px"
-  card-door-hover:
-    backgroundColor: "{colors.raised-ink}"
-  card-curio:
-    backgroundColor: "{colors.obsidian}"
-    textColor: "{colors.cream}"
-    rounded: "{rounded.sharp}"
-    padding: "{spacing.card}"
-  card-curio-gold:
-    backgroundColor: "{colors.gold}"
-    textColor: "{colors.true-black}"
-    rounded: "{rounded.sharp}"
-  listing-row:
-    textColor: "{colors.cream}"
-    typography: "{typography.title}"
-    padding: "28px 0"
-  listing-row-hover:
-    backgroundColor: "{colors.raised-ink}"
-  menu:
-    backgroundColor: "{colors.obsidian}"
-    textColor: "{colors.cream}"
-    rounded: "{rounded.sharp}"
-    padding: "14px"
-    width: "min(440px, calc(100vw - 2 * var(--gutter)))"
-  modal:
-    backgroundColor: "{colors.obsidian}"
-    textColor: "{colors.cream}"
-    rounded: "{rounded.sharp}"
-    padding: "clamp(28px, 4vw, 52px)"
-    width: "760px"
 ---
 
-# Design System: Charbel AL Bateh
+# Design System: Charbel Al Bateh
 
 ## Overview
 
-**Creative North Star: "The Gilded Reliquary"**
+**Creative North Star: "The Instrument"**
 
-A true-black room in which a cluster of classical fragments hangs lit: fluted column drums, capitals, Greek-key tiles, tesserae, orbs and laurel rings in veined marble, gold metal, obsidian and night-stone, inside a faint gold star field. The visitor pushes it with the cursor and, on the home page, scrolls into it. Everything around the stage is quiet: cream type on black, hairline rules, one gold used for emphasis, labels and the single primary action.
+The first computer was Greek, and this site is built as one. Every page sits inside the same fixed, engraved instrument: a thin bezel with gold ruler scales along its top and right edges, four thorned gold sigils at its corners, a left rail where the pages are a dial scale of Greek ordinals with a thorn pointer, and a mono readout strip across the top. Under that shell each page opens in two panes: copy on the left, a working mechanism on the right. The mechanism is the page's identity: the Antikythera Engine on home, an inscription plate on About, an arch of role wheels on Work, a calendar ring on Publications, a spiral back dial on Projects, an armillary and epicycle on Look, a typing crank on Contact, a slipping wheel on 404, a pinion that drops in on Thanks, and a rack and pinion rolled by scroll in every footer.
 
-The page is dark and spacious, with large Cormorant display set tight and quiet Inter text between. Ornament is linear and gold, never filled: hairline frames with gold corner brackets, small gold "+" registration marks, Greek-key meander bands that open the lifted section and the footer, Greek capital ordinals in the menu. The 3D carries all of the colour and volume; the flat interface stays at hairline weight so the stage is the only lit object.
+Every mechanism is a lit three.js model (gold, bronze, dark iron and marble parts; warm key light from the upper left, gold rim, room reflections) drawn through one GPU ASCII pass: tone-mapped luminance picks a glyph from the ramp ` .:-=+*#%@`, strong edges switch to directional strokes `| / - \`, and the ink runs from deep burnished gold in shade through gold to cream in highlight. A loupe under the pointer shows the lit metal itself, ringed in gold. The result reads as engraving on black: solid, lit and mechanical, never flat ASCII art and never a raw 3D render.
 
-Motion is slow and inertial: Lenis smooth scrolling, lines that rise out of a mask, a gold italic counter on first arrival, and a pinned home sequence where the framed stage opens to full bleed, the camera falls into the cluster and the statement assembles word by word out of a blur. Reduced motion removes the smoothing, the pinning and the preloader and leaves a static stacked page.
+Density is low and deliberate: one gold primary per viewport, one lit (cream) entry per dial, scale or list, hairline rules instead of surfaces. The voice is Cormorant set large and tight with a gold italic phrase; the instrument speaks in small tracked JetBrains Mono. Motion is physical: springs with a small back-swing and under 4% overshoot, cranks with inertia, and still frames under reduced motion.
 
 **Key Characteristics:**
-- True black page, cream text, one gold; no second hue anywhere in the interface.
-- Cormorant Garamond display with gold italic emphasis; Inter for reading; JetBrains Mono for gold registration labels.
-- Sharp 2px rectangles framed by hairlines; full round only for pills, chips and circular action buttons.
-- Gold linework ornament: corner brackets, "+" marks, meander bands, Greek ordinals.
-- One lit physical 3D stage per page, with per-page presets of form and stone.
+- True black ground, cream text, one gold; no tinted grounds, no second accent.
+- A fixed instrument shell (bezel, ruler scales, rail, readout) on every page.
+- Two-pane page heads: copy left (5fr), mechanism right (7fr).
+- Every object is a lit bronze/gold/marble 3D model drawn as gold glyphs.
+- Square keys with gold corner ticks; 1px hairline panes; Greek ordinals as wayfinding.
+- Spring motion that answers on the next frame and can be interrupted.
+- Content is never invented: unconfirmed content stays a visible placeholder.
 
 ## Colors
 
-A near-monochrome warm night: black surfaces in four close steps, cream type in three strengths, and one burnished gold.
+Black, cream and one gold; the mechanisms add bronze and iron only as lit material, and only as glyph ink.
 
 ### Primary
-- **Laurel Gold** (`gold`): the only accent. Gold italic emphasis inside display, statement and lede lines; mono labels and registration captions; "+" marks, stage corner brackets and meander strokes; the primary pill, the circular "go" button on work cards, the hovered listing chevron; inline links; the scroll-progress bar, selection, focus outline and text caret; the preloader counter and bar. It also lights the 3D: gold metal, the rim light and the star field.
-- **Gold Glass** (`gold-glass-top` to `gold-glass-base`, ringed by `gold-ring`): the translucent gold of primary pills and the work-card "go" button, a 160deg gradient over the backdrop blur. Text on it is **Parchment** (`parchment`), a warm cream that holds contrast on gold.
-- **Burnished Gold** (`gold-burnished`): a darker gold used only as a 1px ring, around dark curiosity cards at rest and around a door card on hover. It is not the button hover; pills hover to cream.
+- **Antikythera Gold** (`gold`): the only accent. Ordinals, ruler scales, sigils, the rail thorn, key corner ticks, the one filled primary key, captions, italic emphasis, dial and part labels, focus outlines, and the mid-tone of the glyph ink.
+- **Burnished Gold** (`gold-burnished`): the darker gold step kept in the token set for pressed or secondary gold edges.
+- **Shadow Gold** (`gold-deep`): the glyph ink in shade, the low end of the ASCII ink ramp. Shader only.
+
+### Secondary
+- **Bronze** (`bronze`) and **Dark Iron** (`iron`): 3D material colours for mechanism parts. They tint the glyph ink slightly (a 35% mix); they never appear as interface fills.
 
 ### Neutral
-- **Bone Cream** (`cream`): all primary text, the giant name, display headings; also the hover fill of the gold pill.
-- **Weathered Cream** (`cream-dim`): secondary prose, sub-lines, page subtitles, modal body copy, door descriptions.
-- **Dust Cream** (`cream-muted`): dates, sans labels (field labels, fact keys), form status, the attribution under a quote.
-- **True Black** (`true-black`): the page, the lifted section, input fields, text on gold.
-- **Night** (`night`): the footer and the preloader; the focused input.
-- **Obsidian** (`obsidian`): resting containers: menu panel, modal, contact letter, door and curiosity cards, portrait well.
-- **Raised Ink** (`raised-ink`): the hover step: the fill that wipes up behind a listing row, a hovered door card.
-- **Hairline** (`hairline`), **Hairline Ink** (`hairline-ink`), **Hairline Strong** (`hairline-strong`): cream at 12%, 14% and 28%. The quiet one divides facts, figures, menu foot and card edges; the ink one rules the footer grid and the preloader and scroll-meter tracks; the strong one frames stages, listing rows, the ghost pill, chips and round outline buttons.
+- **Bone Cream** (`cream`): primary text, the active ordinal or label, the marble pointer and dial ticks, glyph highlights, and the gold key's hover fill.
+- **Cream Dim** (`cream-dim`): secondary text, readout facts, inactive rail words, subs and paragraphs.
+- **Cream Muted** (`cream-muted`): tertiary text, dates, the rail's year, inactive meta.
+- **True Black** (`true-black`): every ground, including the rail, readout and mechanism panels.
+- **Ledger Ink** (`ledger-ink`): the one raised step, the band behind a hovered or lit ledger row.
+- **Hairline** (`hairline`) and **Strong Hairline** (`hairline-strong`): the 1px rules that divide panes, figures, readout cells and rows, and the bezel ring itself.
+- **Gold Wash** (`gold-wash`): the hover fill of an outline key.
+- **Error Rose** (`error-rose`): form errors only (message and field ring).
 
 ### Named Rules
-**The One Gold Rule.** Gold is the only chromatic colour in the interface. Nothing else is tinted; cream, black and gold make every surface.
+**The One Gold Rule.** Gold is the only chromatic colour in the interface. Bronze and iron exist only as 3D material inside the glyph pass.
 
-**The Gold Emphasis Rule.** Emphasis in a Cormorant line is a gold italic `em`, one phrase at most per line. Bold is never the emphasis device in display type.
+**The True Black Rule.** Grounds are #000, never tinted or graded. Panes are separated by 1px cream hairlines, not by lighter surfaces.
 
-**The Error Exception.** Form errors use **Error Rose** (`error-rose`), a desaturated warm rose, for the message and the field ring. It is the one sanctioned non-gold hue, and it appears only when a field is invalid.
+**The Lit Word Rule.** In any scale, dial or list, inactive entries are gold (or dim cream) and exactly one entry, the current or hovered one, turns cream.
 
-**The Four Blacks Rule.** Depth on the page comes from four blacks (true black, night, obsidian, raised ink) and cream hairlines. Do not add lighter greys to separate surfaces.
+**The One Primary Rule.** One filled gold key per viewport. On home the readout's letter key drops to an outline key so the hero key is the only gold.
+
+**The Error Exception.** Error Rose is the one sanctioned non-gold hue and appears only when a field is invalid.
 
 ## Typography
 
-**Display Font:** Cormorant Garamond (with EB Garamond, Georgia, serif)
-**Body Font:** Inter (with system-ui, -apple-system, sans-serif)
-**Label/Mono Font:** JetBrains Mono (with ui-monospace, SF Mono, Menlo, monospace)
+**Display Font:** Cormorant Garamond (with EB Garamond, Georgia)
+**Body Font:** Inter (with system-ui)
+**Label/Mono Font:** JetBrains Mono (with ui-monospace)
 
-**Character:** A high-contrast classical serif at weight 400, set very large and tight, against a neutral grotesque for reading and a small tracked mono for gold labels. The serif carries the voice, Inter does the work, and the mono marks measurements.
+**Character:** a carved classical serif for everything that speaks, set large and tight with gold italic emphasis; a tracked uppercase mono for everything that measures, like the engraved legends on an instrument. Inter carries running text quietly between them. All three are self-hosted.
 
 ### Hierarchy
-- **Display** (400, clamp(3.2rem, 11.5vw, 13.5rem), 0.82): the giant name set into the lower left of the home stage. The same voice at stage scale runs the pinned statement (clamp(2.6rem, 8.4vw, 9.5rem), 0.95) and the footer call to action (clamp(3rem, 10.5vw, 12rem), 0.86).
-- **Headline** (400, clamp(3.2rem, 9.2vw, 10rem), 0.95): inner page titles, revealed line by line. Section titles use the same face at clamp(2.8rem, 8vw, 8.5rem).
-- **Statement** (400, clamp(1.7rem, 3.3vw, 3.6rem), 1.04, balanced, max 22ch): the one-line role at the top of home (up to 4rem there, max 30ch).
-- **Lede** (400, clamp(1.5rem, 2.6vw, 2.6rem), 1.12): the opening paragraph of a section, in the serif.
-- **Title** (400, clamp(1.4rem, 2.6vw, 2.6rem), 1.02): listing rows; work-card titles run slightly smaller (clamp(1.4rem, 2.2vw, 2.2rem)). Modal titles (clamp(1.8rem, 3.6vw, 2.8rem)), curiosity titles and door titles (1.9rem) share this register; key-value values are serif at 1.3rem.
-- **Body** (400, 17px, 1.55; 16px under 560px): paragraphs, capped at 60 to 62ch.
-- **Label** (JetBrains Mono 400, 0.76rem, 0.2em, uppercase, gold): registration captions under stages and side labels such as "Currently".
-- **Label Sans** (Inter 600, 0.8rem, 0.06em, uppercase, dust cream): form field labels, fact and contact keys, modal subheads, footer column heads.
-- **Button** (Inter 500, 0.74rem, 0.14em, uppercase): every pill.
-- **Data** (JetBrains Mono, 0.8rem, dust cream): dates in rows and cards, modal meta.
+- **Display** (400, line-height 0.86, -0.035em): the name on home; the second word in gold italic.
+- **Headline** (400, 0.92): inner page titles in the copy pane.
+- **Inscription** (400, 0.98, max 18ch, balanced): engraved lines across the instrument between rules (the home thesis line; the closing line, right-aligned).
+- **Title** (400, 1.04): ledger titles and readout values.
+- **Statement** (400, 1.32, max 30ch): the one-line role under the name.
+- **Ordinal** (italic 400): Greek ordinals on the rail, dials, ledger and listing rows (Α Β Γ Δ Ε Ζ Η; Ι ΙΙ ΙΙΙ ΙV in rows).
+- **Body** (Inter 400, 17px, 16px under 560px, 1.55): paragraphs and subs, 34 to 60ch.
+- **Label** (Mono 400, uppercase, tracked): readout, rail words, figure captions, mechanism keys, page captions.
+- **Key label** (Mono 500, uppercase, tracked wider): key text.
+- **Minimum label** (Mono, 0.6875rem): labels projected onto mechanisms; the floor for any mono text.
 
 ### Named Rules
-**The Serif Speaks Rule.** Anything that is a voice (name, statements, titles, ledes, values, quotes) is Cormorant at 400. Anything that is an instrument (buttons, labels, keys, dates) is Inter or mono, small and tracked.
+**The Gold Italic Rule.** Emphasis in a Cormorant line is a gold italic `em`, one phrase per line. Bold is never the emphasis device in display type.
 
-**The Tight Display Rule.** Display sizes run line-height 0.82 to 0.95 with negative tracking (-0.01em to -0.03em). Loose display leading breaks the carved look.
+**The Speaks / Measures Rule.** Voice (name, titles, statements, inscriptions, ordinals) is Cormorant. Instrument (keys, readout, labels, dates, captions) is uppercase tracked JetBrains Mono.
+
+**The Eleven Pixel Floor.** No mono text below 0.6875rem (11px), including labels projected onto mechanisms.
 
 ## Layout
 
-Full-width pages with a fluid gutter (`spacing.gutter`) rather than a centred container. Sections breathe on a large vertical rhythm (`spacing.section`), with headings separated from content by `spacing.section-head`. Section heads put a giant title on the left and a ghost pill on the right, bottom-aligned.
+The page is framed by a fixed shell. The body is padded by the inset plus the readout height on top and the inset plus the rail width on the left, so content never slides under the chrome. The rail runs the full height on the left: the C·B mark at top, seven ordinals (each a Greek letter over a mono word, at least 44px tall) centred on a vertical hairline, the thorn pointer riding its right edge, the year (MMXXVI) at the foot. The readout runs across the top: current page (gold ordinal + name), name and role as hairline-divided cells, then the two actions (Download CV, Write a letter) pinned right on every page.
 
-Each page opens with the same structure: a title paired with a right-aligned subtitle (1.4fr / 1fr), then a full-width stage (clamp(300px, 46vh, 560px) on inner pages, min(70vh, 760px) on home), then a row of four "+" marks with a gold caption. Home extends this into one pinned sequence 360vh tall: the stage is clipped to a framed window under the header and opens to full bleed on scroll while the camera dollies into the cluster and the statement assembles centre-screen over a soft dark scrim. The next section lifts over it, opened by a meander band.
+Page heads are a two-pane grid (5fr copy | 7fr mechanism), at least one viewport tall, divided by hairlines. The copy pane holds the title and sub at the top and a mono caption (a gold "+" then the caption) or the figures row at the bottom. On home the head and the thesis inscription share the left column while the Engine panel stays sticky on the right across both, and scrolling through that section turns its crank. Below the head come inscription bands (rules above and below, gold "+" registration marks at the top corners), the Recently ledger beside its calendar dial, listings, and the footer with its rack and pinion.
 
-Grids are asymmetric and few: 1fr / 2fr for the "Currently" block; a two-column work grid whose first card spans both columns at 21:9; listing rows at 1.6fr / 1fr / 160px / 56px; a 12-column curiosity grid with 8/4, 6/6, 12 and 4/4/4 spans; five doors in a row; contact at 1fr / 1.4fr; a four-column footer.
+Responsive: under 1100px the readout drops the role cell. Under 900px the rail becomes a 64px bottom bar of ordinals (words hidden), the ruler scales and the pointer are removed, panes stack (copy first, then the mechanism up to 112vw or 520px tall), the ledger dial moves above its rows, and the sigils shrink to 48px. Under 560px the readout keeps only the page and the letter key. Glyph cells are at least 6.5px wide on desktop and 4.4px under 600px.
 
-Responsive steps at 1100px (doors to two), 900px (curiosities to one column), 820px (most two-column grids stack; listing rows collapse to title, meta and a 44px chevron), 720px (the marks row drops to three) and 560px (16px body, smaller header, the "Get in touch" pill hides and the menu carries contact).
+### Named Rules
+**The Instrument Frame Rule.** The bezel, scales, rail and readout are fixed and identical on every page. Pages change what is inside the frame, never the frame.
+
+**The Two Pane Rule.** Every page head is copy on the left and its mechanism on the right (stacked on phones, copy first). The 404 and Thanks pages keep the pairing in a simpler grid: heading across, sub-line beside the mechanism, the way on beneath.
 
 ## Elevation & Depth
 
-Surfaces are frosted glass over a slow ambient glow. A fixed layer of three soft radial lights (gold, violet, cyan at 5 to 10%) drifts behind the page over 40s, and panels sit on it as glass: a faint cream gradient (8% to 2%), an 18px backdrop blur with 1.5 saturation, a 1px cream ring and a 12% white highlight on the top edge. The two floating layers, menu and modal, add a deep soft drop shadow, but on a black page the ring does the visible work; the shadow only darkens what is behind. The modal backdrop dims to 72% black with an 8px blur. All real volume lives in the 3D stage: clear iridescent glass (transmission, slight dispersion) with gold rims, a few solid gold and stone pieces, a warm key light, a gold rim light, a cool edge light, room-environment reflections, a soft gold glow behind the cluster for the glass to refract, Neutral tone mapping at 0.95 exposure and black fog.
+The interface is flat. Depth belongs to the mechanisms: real lighting on real geometry, translated into glyph density, so the only shading on the page is the shading of the metal. Surfaces are separated by 1px hairlines and one raised step (Ledger Ink), not by drop shadows. The bezel is itself an inset 1px strong-hairline ring.
 
 ### Shadow Vocabulary
-- **Glass panel** (`background: linear-gradient(160deg, rgba(232,226,209,.08), rgba(232,226,209,.02) 60%); backdrop-filter: blur(18px) saturate(1.5); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), inset 0 0 0 1px rgba(232,226,209,.12)`): ghost pills, doors, curiosity cards, the letter, chips and the portrait.
-- **Hairline ring** (`box-shadow: inset 0 0 0 1px rgba(232, 226, 209, 0.12)`, or `0.28` for the strong version): the edge of listing rows and outline buttons.
-- **Floating menu** (`box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(232, 226, 209, 0.28)`): the menu panel.
-- **Floating modal** (`box-shadow: 0 40px 100px -30px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(232, 226, 209, 0.28)`): the detail modal.
+- **Glyph halo** (`text-shadow: 0 0 4px #000, 0 0 10px #000, 0 0 18px #000`): on every label laid over a glyph field (dial, ledger and part labels) so text lifts off the texture. Small projected labels use the lighter `0 0 6px #000, 0 0 2px #000`.
+- **Hairline ring** (`box-shadow: inset 0 0 0 1px rgba(232, 226, 209, 0.26)`): outline keys, the bezel and framed plates.
 
 ### Named Rules
-**The Ring Not Shadow Rule.** A surface is separated by a 1px cream ring and one step of black, not by shadow. A drop shadow appears only under the two floating layers, and always with its ring.
+**The Lit Metal Rule.** Shading lives in the mechanism's light, not in the interface. No drop shadows, glows or blurs on interface elements.
 
-**The Glass Rule.** Panels are frosted glass with one top highlight and a cream ring, never opaque fills. Light comes from the ambient glow and the 3D stage; the glass only blurs and catches it. Gold surfaces (pills, the gold curiosity card) stay solid.
+**The Halo Rule.** Any text placed over glyphs carries the black halo; legibility beats ornament.
 
 ## Shapes
 
-Rectangles are sharp: 2px corners on stages, cards, the menu, the modal, the letter and the portrait. Interactive capsules are fully round: pills, chips and tags at 999px, and circular "go", close and chevron buttons at 50%. Nothing sits between those two shapes.
+Square everywhere: keys, panes, plates and panels have no radius. Corners are marked, not rounded. A key carries two 8px gold L-ticks at its top-left and bottom-right. The bezel carries four thorned sigils: a corner bracket and two curved stems set with small filled barbs leaning back toward the corner (84px on desktop, 48px on phones, no glow). The rail pointer is one barbed thorn. Ruler scales are 1px gold ticks every 12px with a longer tick every 60px. Inscriptions mark their corners with a mono gold "+". Mechanism geometry is triangular-toothed gears (as on the surviving fragments), spoked wheels and engraved dial rings.
 
-The frame is the signature form. Every stage carries a 1px strong hairline with a 20px gold L-bracket at each corner, like a mounted plate. Under it runs a registration row of 13px gold "+" crosshairs with one mono caption. The meander, a single gold Greek key 48 by 14px at 0.7 stroke and 55% opacity, repeats across the top edge of the lifted home section and the footer. Linework is always thin and gold; ornament is never filled.
+### Named Rules
+**The Square Key Rule.** No pills and no rounded corners on controls. A key is a square outline with gold corner ticks.
 
-**The Plate Rule.** A 3D stage is always framed: strong hairline, four gold corner brackets, and a "+" registration row beneath it.
+**The Thorns on the Frame Rule.** Thorned sigils appear on the four bezel corners and as the rail pointer, nowhere else.
 
 ## Components
 
-### Buttons
-Quiet capsules with a tracked uppercase voice.
-- **Shape:** full pill (999px), 44px tall (40px under 560px), 20px horizontal padding.
-- **Primary (gold pill):** gold fill, black text, a faint inner white ring at 14%. Used for "Get in touch", "The short version", "Download CV", "Send letter".
-- **Hover / Active:** the gold fill turns to bone cream with black text over 200ms; a trailing dot scales 1.6x, an arrow nudges 3px right; press scales to 0.97.
-- **Ghost pill:** 60% black with a 14px backdrop blur and a strong hairline ring, cream text; hover fills with 8% cream. Used for "Menu", "Work history", "The whole trajectory".
-- **Round action:** 52px gold circle with a black arrow on work cards (revealed on hover on fine pointers, always shown on touch at 44px); 44px outline circles on doors and listing rows that fill gold and turn -45deg on hover.
+### Buttons (Keys)
+- **Shape:** square, 40px tall, gold corner ticks at top-left and bottom-right.
+- **Outline key:** transparent with a strong-hairline inset ring and a cream mono label; hover fills Gold Wash.
+- **Gold key:** solid gold, black label, cream corner ticks; hover turns the fill cream. One per viewport.
+- **Press / focus:** press scales to 0.97; focus is a 2px gold outline offset 3px. Colour changes run 150ms ease-out.
 
-### Chips
-- **Style:** 32px capsule on 75% black with a strong hairline ring, cream Inter 600 at 0.78rem, uppercase, 0.04em. Sits over the top-left of work-card media.
-- **Tags:** 30px black capsules inside the modal, Inter 600 at 0.78rem.
+### Navigation (Rail and Readout)
+- **Rail:** a Greek ordinal (Cormorant italic, gold) over a mono word (cream dim). The current page turns both cream. The thorn pointer springs to the current ordinal and to the hovered or focused one (stiffness 260, damping ratio 0.78). Focus is a 2px gold outline, inset. On phones the rail is a bottom bar of ordinals only.
+- **Readout:** mono uppercase cells divided by hairlines; the page cell is cream with a gold ordinal; the two keys sit at the right.
 
-### Cards / Containers
-- **Corner Style:** sharp (2px).
-- **Background:** obsidian at rest; raised ink on hover.
-- **Shadow Strategy:** hairline ring only (see Elevation & Depth).
-- **Doors:** five link cards, min 240px tall, serif title, dim description and an outline round button; hover lifts to raised ink with a burnished-gold ring and fills the button gold.
-- **Curiosities:** a 12-column cabinet of cards (min 320px) with a gold line drawing bleeding off the top-right corner that tilts -6deg and scales 1.06 on hover. Two variants: true black ringed in burnished gold, and solid gold with black text and a black drawing at 60%.
-- **Work cards:** a 16:10 (lead card 21:9) media well with a dark radial and a rendered still of the page's cluster, chip top-left, round gold button bottom-right; serif title and mono date below. The image eases to 1.035 on hover.
-- **Internal Padding:** 22px on doors, `spacing.card` on curiosities, clamp(28px, 4vw, 52px) in the modal, clamp(22px, 3.4vw, 44px) in the contact letter.
+### Mechanism Panel (signature)
+A host filled by one WebGL canvas drawn through the ASCII pass (glyph cells 2:1 tall, at least 6.5px wide; a loupe of about 20% of the panel's short side that follows the pointer with exponential smoothing). Each page builds its mechanism from the shared gear, material and lighting kit at the same 3/4 tilt. DOM labels are projected from 3D points onto it as real links or captions: mono gold, cream when lit, black halo, 44px hit areas for navigation labels. Without WebGL the panel falls back to a dark gold radial plate; under reduced motion it renders one still frame and every link still works.
 
-### Inputs / Fields
-- **Style:** true-black field with a quiet hairline border, cream Inter text, 14px 16px padding; uppercase sans label above in dust cream; gold caret.
-- **Focus:** the border turns gold and the field steps to night; the outline is suppressed in favour of the border.
-- **Status:** a dust-cream status line beside the submit pill (`role="status"`).
-- **Errors:** each field owns an error line (`aria-describedby`) and gets `aria-invalid` plus an error-rose ring when it fails; the first invalid field takes focus on submit.
+### The Engine Dial (home, signature)
+The Antikythera train (28/12/18/9 teeth, a 4-spoke main wheel, meshing at true ratios) behind a flat front dial ring with engraved ticks. The page ordinals sit outside the ring as real links; the marble pointer rides the main arbor. Hovering or focusing a label springs the pointer there (stiffness 38, damping ratio 0.8, a small back-swing first, under 4% overshoot, interruptible) and its blurb appears in the readout under the panel. Dragging cranks the train with inertia; scrolling through the home head turns it.
 
-### Navigation
-- **Header:** fixed, transparent, serif wordmark at 1.3rem on the left; gold "Get in touch" pill and ghost "Menu" pill on the right. It slides up out of view on scroll down and returns on scroll up.
-- **Menu:** a frosted glass panel (max 340px) that grows from its trigger at the top right (scale 0.96 to 1, 300ms). Each row is a 1.45rem serif page name led by its gold italic Greek capital ordinal (Α to Η), with an arrow that slides in on hover over a 5% cream wash. The current page is gold. A hairline foot carries the email and a CV download. Escape and outside click close it; focus moves to the first link on open.
-- **Breadcrumbs:** inner pages open with a mono trail (`Home / Work`) above the Greek page number, muted, with the current page unlinked.
-- **Next page:** inner pages end with a full-width "Next · Δ" row (serif title, blurb, round arrow that turns gold and rotates on hover), following menu order.
-- **Phone CTA:** under 720px a gold pill ("Write a letter") pins to the bottom centre once the first screen has scrolled away, and steps aside over the footer, the home finale, the preloader and the open menu. Not shown on Contact.
-- **Skip link:** the first Tab stop is a gold "Skip to content" pill.
-- **Scroll progress:** a 2px gold bar across the top of the viewport, with no glow.
-- **Scrollbar:** drawn in the DOM on every device, because phones and Safari ignore scrollbar CSS; the native page bar is hidden. A 4px gold thumb on a faint 2px rail at the right edge, scaling wider (never resizing) on hover and to 8px while dragged. Mouse, touch and pen can drag the thumb or click the track to jump. On touch screens it shows while scrolling and fades after 1.2s. The menu and modal keep a thin styled native bar.
+### Ledger (home)
+Ruled rows (strong hairlines): an italic gold ordinal, a gold mono chip, a Cormorant title with a dim sub, and a mono date. Hover or the dial's pointer lights one row (Ledger Ink band, title slides 10px). Beside it a sticky calendar dial with projected italic labels follows the lit row on a spring (stiffness 42, damping ratio 0.82).
 
-### Listing Rows (signature)
-Full-width rows for Work, Publications and Projects: serif title, cream meta (the organisation or venue, never dimmed past 82%), mono date and a 48px outline chevron, ruled top and bottom with strong hairlines. On hover a raised-ink panel wipes up from the bottom edge, extended into the gutters (380ms), the title slides 16px right, and the chevron fills gold and rotates -45deg. Each row opens a centred modal (scale 0.96 to 1) with mono meta, serif title, dim body, gold bullet dots on hairline-ruled lists and pill tags; focus is trapped inside and returns to the row on close. Every item has a shareable address (`work.html#w1`, `publishings.html#p2`) that opens its modal, and the modal can copy it. Publications carry authors (the owner in bold), year, arXiv and PDF links (also shown as small glass pills under the row), the abstract, and a Copy BibTeX action.
+### Listing Rows
+Work, Publications and Projects rows: italic gold ordinal, title, org, date and a chevron. Each is a button that opens the item's modal and deep-links by id. The hovered or focused row's ordinal turns cream; a wheel or station hovered on the mechanism marks its row with a 2px gold inset rule.
 
-### Stage (signature)
-The framed 3D window. A dark radial well (#12110e to black) holding a WebGL canvas that fades in over 900ms once the first frame is ready. Glass relics are drawn to the centre, collide softly and are shoved by the cursor. Forms are fluted drums, capitals, orbs, laurel rings, Greek-key tiles and tesserae; only glass and gold: clear iridescent glass, gold rims on drums and orbs, and about one piece in twelve in solid gold. Each piece keeps a margin of air around it; motion is slow and the light soft (the Calm Vitrine rule). Home holds 18 pieces (11 on phones), inner pages 14 (9). If WebGL fails, a gold-to-black radial stands in. Cards use static renders of the same cluster.
+### Figures (home)
+Three odometer figures in a hairline-divided row. Each numeral sits in a wheel window between two hairlines and rolls into place (1100ms, `cubic-bezier(0.16, 1, 0.3, 1)`); captions are mono. Under reduced motion they settle at once.
 
-### Finale (home, signature)
-A pinned 1100vh sequence before the footer (a glass "Skip to the end" pill is shown while it runs), one camera flight through one scene: a gold-framed window in a black wall tilts square and the camera flies through its glass; a void with a rainbow halo ring where an uppercase serif statement spreads apart word by word; a colonnade of fluted marble columns with gold capitals on a black floor; a glass pane that shatters into iridescent shards (shards dissolve as they reach the lens); then glass crystals in a gold glow with the closing call to action, "Write a *letter*, I'll write back", and a gold pill to Contact. On the home page this replaces the footer's giant call to action. Reduced motion shows only the final frame.
-
-### Glass controls
-Every control is glass. Primary pills are gold-tinted glass with a gold ring and a neutral black drop shadow (no gold glow); secondary pills, round arrow buttons, chips, tags and fields are clear frosted glass with a bright top edge. Hover states live on a separate layer that fades in over 450ms (gradients cannot interpolate), and a soft light sweeps across pills over 1.1s; on leave the sweep fades rather than reversing. The scrollbar is described under Navigation.
-
-### Preloader
-First visit per session on home only: a night-black sheet with an oversized gold italic counter (000 to 100, tabular figures) in the lower left and a thin gold bar with the current step, held until fonts, the 3D engine and the stage's first frame are ready (never more than 6s; the finale warms up afterwards in the background), then wiped upward with a 900ms clip.
+### Footer
+A rack and pinion rolled by scroll above a large Cormorant call to action and four short link columns (Write, Elsewhere, Read, Wander). Links without an address read "link coming" rather than pointing nowhere.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep gold as the only accent, and spend it on emphasis, labels, ornament and the single primary action of a view.
-- **Do** set emphasis inside Cormorant lines as gold italic, one phrase per line.
-- **Do** frame every 3D stage with the strong hairline, four 20px gold corner brackets and a "+" registration row with one mono caption.
-- **Do** separate surfaces with the four blacks and 1px cream rings (12% quiet, 28% strong).
-- **Do** keep rectangles at 2px corners and capsules fully round.
-- **Do** draw ornament as thin gold linework: meander bands, "+" marks, brackets, curiosity line drawings.
-- **Do** keep the reduced-motion path complete: no smooth scroll, no pinning, no preloader, reveals as plain fades.
+- **Do** keep the ground true black and use 1px cream hairlines to divide panes, rows and figures.
+- **Do** draw every object as a lit 3D model through the shared ASCII pass (ramp ` .:-=+*#%@`, edge strokes `| / - \`, ink deep gold to gold to cream).
+- **Do** give every page a mechanism in the right pane at the shared 3/4 tilt.
+- **Do** pair every Greek ordinal with a word (recognition over recall), and light exactly one entry cream.
+- **Do** use square keys with gold corner ticks, and one gold key per viewport.
+- **Do** put the black halo behind any text laid over glyphs, and keep mono text at 0.6875rem or larger.
+- **Do** keep rail ordinals, keys and dial labels at 44px or larger, and focus outlines at 2px gold.
+- **Do** move with springs (stiffness about 38 to 42, damping ratio about 0.8, a small back-swing, at most 4% overshoot) that can be interrupted, and answer the pointer on the next frame.
+- **Do** render still frames and snap springs under reduced motion; links must still work.
+- **Do** leave unconfirmed content as a visible placeholder; never invent facts.
 
 ### Don't:
-- **Don't** introduce a second hue, a coloured gradient or a lighter grey surface into the interface.
-- **Don't** set display type in bold or with loose leading; the serif stays at 400 and tight.
-- **Don't** round rectangular surfaces beyond 2px; the only round forms are pills, chips, tags and circular buttons.
-- **Don't** fill ornament or render it in cream; meanders, brackets and marks are gold strokes.
-- **Do** keep exactly one gold mono label above each inner-page title, and only in the form "Greek ordinal · page name" (for example "Γ · Work history"), matching the menu's ordinal. It is a carry-over from the original classical site that the owner asked to keep. **Don't** add mono eyebrows anywhere else.
-- **Don't** use a drop shadow as the only edge of a surface; any shadow travels with its hairline ring.
+- **Don't** use pills, rounded corners, frosted glass or drop shadows on interface elements.
+- **Don't** tint the ground or add a second accent hue; bronze and iron stay inside the glyph pass.
+- **Don't** place thorned sigils anywhere but the four bezel corners and the rail pointer, and never give them a glow.
+- **Don't** show a raw 3D render outside the loupe, or flat hand-typed ASCII art in place of a lit model.
+- **Don't** put a kicker or eyebrow label above a title; the rail and readout already name the page.
+- **Don't** add destinations or actions to the chrome beyond the seven pages and the two actions.
+
+## Open Items
+
+- Every project in `content/projects.yaml` is still an owner placeholder.
+- The home Engine centre is dense at about 5px glyph cells.
+- The About inscription plate's thickness shows only as a thin band.
+- `public/assets/instrument.css` still layers about 20 `!important` overrides over `site.css` (19 in that file); folding them in is pending.
+- Retired old-site rules (intro, relic stage, dropdown menu, glass layer) remain in `site.css`, hidden rather than removed. Some glass still renders: the listing modal, the contact letter and fields, and the About ledger card; round chips and buttons remain on About (tool chips, door arrows) and the modal close.

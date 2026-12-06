@@ -1,7 +1,11 @@
 ---
+// After a confirmed Web3Forms send, wait this long before going to the thank-you page so the
+// crank's one full turn can finish. Not yet approved by the owner: set to 0 (or delete) to go at once.
+const SENT_HOLD_MS = 1300;
 import Base from "../layouts/Base.astro";
 import PageHero from "../components/PageHero.astro";
 import { contact, site, md } from "../lib/content";
+import "../styles/pages/contact.css";
 // Edit content/contact.yaml (email and links come from content/site.yaml)
 
 const { person, links } = site;
@@ -9,28 +13,15 @@ const key = site.web3formsKey;
 // Without JavaScript, Web3Forms redirects here after sending (needs the site's address).
 const thanksUrl = site.url ? `${site.url}/thanks.html` : null;
 ---
-<Base title={contact.title} description={contact.description} pageKey="contact">
-  <PageHero pageKey="contact" hero={contact.hero} />
-
-  <section class="section">
-    <div class={contact.form.show ? "wrap contact-grid" : "wrap"}>
-      <div>
-        <div class="lines stagger">
-          <div><span class="k">Email</span><span class="v"><a href={`mailto:${person.email}`}>{person.email}</a></span></div>
-          {contact.lines.map((l) => <div><span class="k">{l.k}</span><span class="v" set:html={md(l.v)} /></div>)}
-          {links.length > 0 && (
-            <div><span class="k">Elsewhere</span><span class="v">{links.map((l, i) => <>
-              {i > 0 && <br />}
-              {l.url ? <a href={l.url} target="_blank" rel="noopener">{l.handle}</a> : <span class="pending">{l.handle} · link coming</span>}
-            </>)}</span></div>
-          )}
-        </div>
-        {contact.quote.show && (
-          <p class="lede reveal" style="font-family:var(--f-display);font-size:1.5rem;line-height:1.3;letter-spacing:-0.02em;margin-top:36px;max-width:24ch"><Fragment set:html={md(contact.quote.text)} />{contact.quote.aside && <> <span style="color:var(--fg-muted)">{contact.quote.aside}</span></>}</p>
-        )}
-      </div>
+<Base title={contact.title} description={contact.description} pageKey="contact" bodyClass="pg-contact">
+  {/* Η · "The crank": the letter sits on the stage beside the mechanism it drives, so every
+      keystroke's tooth step is in view while typing (Doherty: feedback where the eye already is).
+      The form keeps its big full-width fields with visible labels (Fitts; recognition over recall). */}
+  <PageHero pageKey="contact" hero={contact.hero}>
+    <div slot="stage" class={contact.form.show ? "desk" : "desk desk--solo"}>
+      <div class="crank" data-crank aria-hidden="true"></div>
       {contact.form.show && (
-        <form class="letter reveal" id="contact-form" data-to={person.email} data-key={key ?? undefined}
+        <form class="letter" id="contact-form" data-to={person.email} data-key={key ?? undefined} data-hold={SENT_HOLD_MS}
           action={key ? "https://api.web3forms.com/submit" : undefined} method={key ? "POST" : undefined} novalidate>
           {key && <>
             <input type="hidden" name="access_key" value={key} />
@@ -51,6 +42,24 @@ const thanksUrl = site.url ? `${site.url}/thanks.html` : null;
           </div>
           {key && <p class="form-note">{contact.form.privacy}</p>}
         </form>
+      )}
+    </div>
+  </PageHero>
+
+  <section class="section contact-lines">
+    <div class="wrap contact-lines-grid">
+      <div class="lines stagger">
+        <div><span class="k">Email</span><span class="v"><a href={`mailto:${person.email}`}>{person.email}</a></span></div>
+        {contact.lines.map((l) => <div><span class="k">{l.k}</span><span class="v" set:html={md(l.v)} /></div>)}
+        {links.length > 0 && (
+          <div><span class="k">Elsewhere</span><span class="v">{links.map((l, i) => <>
+            {i > 0 && <br />}
+            {l.url ? <a href={l.url} target="_blank" rel="noopener">{l.handle}</a> : <span class="pending">{l.handle} · link coming</span>}
+          </>)}</span></div>
+        )}
+      </div>
+      {contact.quote.show && (
+        <p class="lede reveal contact-quote"><Fragment set:html={md(contact.quote.text)} />{contact.quote.aside && <> <span class="contact-quote-aside">{contact.quote.aside}</span></>}</p>
       )}
     </div>
   </section>
@@ -74,6 +83,8 @@ const thanksUrl = site.url ? `${site.url}/thanks.html` : null;
       var msg = RULES[field.name](field.value.trim());
       document.getElementById("e-" + field.name).textContent = msg;
       if (msg) field.setAttribute("aria-invalid", "true"); else field.removeAttribute("aria-invalid");
+      // The crank (assets/mech-contact.js) listens: a field that passes clicks its pawl once.
+      form.dispatchEvent(new CustomEvent("letter:field", { detail: { name: field.name, ok: !msg } }));
       return !msg;
     }
     fields.forEach(function (f) {
@@ -106,6 +117,8 @@ const thanksUrl = site.url ? `${site.url}/thanks.html` : null;
         var body = v("message") + "\n\n— " + v("name") + " (" + v("email") + ")";
         location.href = "mailto:" + TO + "?subject=" + encodeURIComponent(v("subject")) + "&body=" + encodeURIComponent(body);
         statusEl.innerHTML = "Your email app should open with the letter written out. Nothing opened? Write to " + mailLink + ".";
+        // The handoff is this path's success: only now does the crank make its full turn.
+        form.dispatchEvent(new CustomEvent("letter:sent"));
         return;
       }
       busy(true);
@@ -119,11 +132,15 @@ const thanksUrl = site.url ? `${site.url}/thanks.html` : null;
         })
       }).then(function (r) { return r.json(); }).then(function (res) {
         if (!res.success) throw new Error(res.message || "rejected");
-        location.href = "thanks.html";
+        // Confirmed by the service: let the crank finish its turn (SENT_HOLD_MS, frontmatter), then go to the thank-you page.
+        form.dispatchEvent(new CustomEvent("letter:sent"));
+        var hold = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : Number(form.dataset.hold) || 0;
+        setTimeout(function () { location.href = "thanks.html"; }, hold);
       }).catch(function () {
         busy(false);
         statusEl.innerHTML = "The letter didn't go through. Try again in a moment, or write to " + mailLink + ".";
       });
     });
   });</script>
+  <script is:inline type="module" slot="after" src="assets/mech-contact.js"></script>
 </Base>
