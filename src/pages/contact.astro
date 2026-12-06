@@ -1,7 +1,8 @@
 ---
 // After a confirmed Web3Forms send, wait this long before going to the thank-you page so the
-// crank's one full turn can finish. Not yet approved by the owner: set to 0 (or delete) to go at once.
-const SENT_HOLD_MS = 1300;
+// crank's one full turn (0.75 s, mech-contact.js) can finish: the send's peak, kept short.
+// Reduced motion skips the wait. Set to 0 to go at once.
+const SENT_HOLD_MS = 800;
 import Base from "../layouts/Base.astro";
 import PageHero from "../components/PageHero.astro";
 import { contact, site, md } from "../lib/content";

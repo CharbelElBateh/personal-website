@@ -203,7 +203,7 @@ export function mountCrank(host, form) {
     let extra = 0;
     if (turn) {
       // one full turn: ease in-out over 1.2 s (a rare authored moment earns the long band, motion.md §1)
-      const u = Math.min(1, (now - turn.t0) / 1.2);
+      const u = Math.min(1, (now - turn.t0) / 0.75);   // one quick full turn: the send is the peak, not a wait
       extra = TAU * easeInOut(u);
       if (u >= 1) { crank.x += TAU; crank.to += TAU; extra = 0; turn = null; sent = true; dial.to = 1; }
     }

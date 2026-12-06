@@ -209,3 +209,34 @@ main > .section { border-bottom: 1px solid var(--hair); }
    and the top scroll-progress bar that sat outside the bezel */
 body::before { display: none !important; }
 .scroll-prog { display: none !important; }
+
+/* ---------- content components in the Instrument's materials ---------------
+   The old site's frosted glass and round controls, re-cut as the instrument's
+   parts: true-black panes, 1px hairlines, square corners, gold corner ticks on
+   the surfaces you act in. No blur, no sheen. */
+.glass, .pill-light, .modal, .door, .curio:not(.blue), .letter, .work-card .media .chip, .portrait,
+.ab-ledger, .listing-row::before, .site-footer, .field input, .field textarea, .ext {
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border-radius: 0 !important;
+}
+.glass, .door, .curio:not(.blue), .portrait { background: #000 !important; box-shadow: inset 0 0 0 1px var(--hair2) !important; }
+.modal-backdrop { background: rgba(0, 0, 0, 0.82) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.modal, .letter, .ab-ledger {
+  background:
+    linear-gradient(var(--gold), var(--gold)) top left / 14px 1px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) top left / 1px 14px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) bottom right / 14px 1px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) bottom right / 1px 14px no-repeat,
+    #000 !important;
+  box-shadow: inset 0 0 0 1px var(--hair2) !important;
+}
+.modal { box-shadow: inset 0 0 0 1px var(--hair2), 0 30px 80px -20px #000 !important; }
+.listing-row::before { background: rgba(232, 226, 209, 0.03) !important; box-shadow: inset 0 0 0 1px var(--hair2) !important; }
+.site-footer { background: #000 !important; box-shadow: none !important; }
+.field input, .field textarea { background: #050505 !important; box-shadow: inset 0 0 0 1px var(--hair2) !important; }
+.field input:focus, .field textarea:focus { box-shadow: inset 0 0 0 1px var(--gold) !important; }
+/* round controls → square keys */
+.work-card .go, .door .go, .listing-row .chevron, .modal-close, .curio .go-out, .next-page .go,
+.modal .tag, .work-card .media .chip, .ab-tools li, .ext, .skip-link { border-radius: 0 !important; }
+.modal ul li::before { border-radius: 0 !important; transform: rotate(45deg) scale(0.8); }
+/* placeholder marker: sample content stays honest on the public site */
+.ph-tag { display: inline-block; margin-left: 12px; padding: 3px 7px; vertical-align: middle; font: 400 0.6875rem/1 var(--mono); font-style: normal; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); box-shadow: inset 0 0 0 1px var(--hair2); white-space: nowrap; }
