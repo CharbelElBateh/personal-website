@@ -18,6 +18,15 @@ if (host) {
 // The preloader waits for "stage:ready". A mounted stage sends it after its first frames; otherwise send it now.
 if (!window.__stage) requestAnimationFrame(() => window.dispatchEvent(new Event("stage:ready")));
 
+// The Antikythera Engine (home): ASCII gear train whose dial is the site's navigation.
+const engineHost = document.querySelector(".engine[data-engine]");
+if (engineHost) {
+  try {
+    const { mountEngine } = await import("./engine3d.js" + V);
+    window.__engine = mountEngine(engineHost, { nav: engineHost.querySelector(".engine-dial"), readout: engineHost.querySelector(".engine-readout"), centerX: 0.5 });
+  } catch (e) { console.warn("engine:", e); }
+}
+
 const stills = document.querySelectorAll("img[data-still]");
 if (stills.length) {
   const io = new IntersectionObserver((entries) => {
