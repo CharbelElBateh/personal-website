@@ -24,9 +24,11 @@ hero:
 #   embed     caption for the media slot in the modal                   optional
 #   close     closing line, shown in italics                            optional
 #   hidden    true = keep it in this file but leave it off the site     optional
+#   placeholder true = sample text, not a real project yet: marked as such on the site   optional
 # Order in this file = order on the page.
 items:
   - id: pr1
+    placeholder: true
     title: Oracle — a tiny local-first research assistant
     org: Open source · 2025
     date: "2025"
@@ -40,6 +42,7 @@ items:
     close: The project I use every morning.
 
   - id: pr2
+    placeholder: true
     title: Meander — literate evaluation notebooks
     org: Open source · 2024
     date: "2024"
@@ -52,6 +55,7 @@ items:
     close: Eval is writing. Write it that way.
 
   - id: pr3
+    placeholder: true
     title: Stele — a static site generator for research lab pages
     org: Open source · 2023
     date: "2023"
@@ -64,6 +68,7 @@ items:
     close: Paper sites should last a decade. This tries.
 
   - id: pr4
+    placeholder: true
     title: Agora — a slow social reader for arXiv
     org: Weekend hack · 2023
     date: "2023"
@@ -76,6 +81,7 @@ items:
     close: Tools that make me slower make me better.
 
   - id: pr5
+    placeholder: true
     title: Hypatia — a study deck generator
     org: Weekend hack · 2022
     date: "2022"

@@ -4,7 +4,7 @@ import ExtLinks from "./ExtLinks.astro";
 
 export interface ListingEntry {
   id: string; title: string; org: string; date: string; rowDate?: string;
-  arxiv?: string; doi?: string; url?: string;
+  arxiv?: string; doi?: string; url?: string; placeholder?: boolean;
 }
 interface Props { items: ListingEntry[] }
 const { items } = Astro.props;
@@ -18,7 +18,7 @@ const ord = (n: number) => ["Ι","ΙΙ","ΙΙΙ","ΙV","V","VΙ","VΙΙ","VΙΙ�
         <div class="listing-item reveal" id={item.id}>
           <button class="listing-row" type="button" data-id={item.id} aria-haspopup="dialog">
             <span class="idx" aria-hidden="true">{ord(i)}</span>
-            <span class="title">{item.title}</span>
+            <span class="title">{item.title}{item.placeholder && <em class="ph-tag">Placeholder</em>}</span>
             <span class="meta">{item.org}</span>
             <span class="date">{item.rowDate || item.date}</span>
             <span class="chevron" aria-hidden="true"><svg width="16" height="10" viewBox="0 0 16 10" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1 5h14M11 1l4 4-4 4"/></svg></span>
