@@ -196,11 +196,11 @@ function boot() {
     mats = materials; group = grp;
     group.rotation.set(TILT.x, TILT.y, 0);
     const zRail = -T / 2 - 0.26;
-    // alternate wheels in verdigris and copper and a little forward/back on their arbors (the teeth still
+    // alternate wheels in two bronzes and a little forward/back on their arbors (the teeth still
     // overlap by over half the face width, so they stay in mesh): neighbours then part along an
     // occlusion edge and a change of tone, which the glyph pass can draw; flush and same-toned
     // they merge into one band
-    deep = new THREE.MeshStandardMaterial({ color: 0xc8582e, metalness: 0.8, roughness: 0.46 });   // copper, against the verdigris
+    deep = new THREE.MeshStandardMaterial({ color: 0x6a4f2c, metalness: 0.85, roughness: 0.52 });
     g.forEach((w, i) => {
       w.z = (i % 2 ? -1 : 1) * T * 0.22;
       w.mat = i % 2 ? deep : materials.bronze;

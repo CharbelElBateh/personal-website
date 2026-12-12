@@ -7,6 +7,8 @@
    (light → @, shade → .), directional glyphs | / - \ on strong edges (edge pass
    after Acerola's ASCII shader), ink from the metal's own colour lifted from
    burnished gold to cream. A loupe under the pointer shows the lit metal.
+   Every glyph casts a soft glow; gold stars drift on the empty ground; on first
+   view the parts grow in from the bottom up behind a decoding glyph front.
 
    Gear teeth are triangular, as on the surviving fragments (Freeth et al.,
    Nature 444, 2006); meshing wheels turn at ω_c = −ω_p · N_p / N_c.
@@ -25,17 +27,12 @@ export const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const TAU = Math.PI * 2;
 
 /* ------------------------------------------------------------- materials */
-// Glyphs take their part's own colour, so the parts are cut from coloured stock: polished brass,
-// verdigris (the green the surviving bronze fragments wear), blued steel, copper, a ruby jewel.
 export function makeMaterials() {
   return {
-    gold: new THREE.MeshStandardMaterial({ color: 0xd9b062, metalness: 0.9, roughness: 0.34 }),
-    bronze: new THREE.MeshStandardMaterial({ color: 0x38b294, metalness: 0.55, roughness: 0.5 }),   // verdigris
-    dark: new THREE.MeshStandardMaterial({ color: 0x1d3270, metalness: 0.65, roughness: 0.5 }),     // blued steel, deep
-    marble: new THREE.MeshStandardMaterial({ color: 0xf2ecdc, metalness: 0.0, roughness: 0.55 }),
-    copper: new THREE.MeshStandardMaterial({ color: 0xe0683a, metalness: 0.8, roughness: 0.4 }),
-    steel: new THREE.MeshStandardMaterial({ color: 0x4f82e0, metalness: 0.75, roughness: 0.38 }),   // blued steel, bright
-    ruby: new THREE.MeshStandardMaterial({ color: 0xe8254f, metalness: 0.0, roughness: 0.25, emissive: 0x4a0014 }),
+    gold: new THREE.MeshStandardMaterial({ color: 0xc9a96e, metalness: 0.92, roughness: 0.34 }),
+    bronze: new THREE.MeshStandardMaterial({ color: 0x8c6a3c, metalness: 0.85, roughness: 0.48 }),
+    dark: new THREE.MeshStandardMaterial({ color: 0x2a2419, metalness: 0.6, roughness: 0.6 }),
+    marble: new THREE.MeshStandardMaterial({ color: 0xe8e2d1, metalness: 0.0, roughness: 0.55 }),
   };
 }
 
@@ -113,18 +110,18 @@ const FRAG = /* glsl */ `
   uniform float uLens, uTime, uGrow, uGlow, uStars;
   varying vec2 vUv;
   const float NR = ${RAMP.length.toFixed(1)}, NA = ${GLYPHS.length.toFixed(1)};
-  const vec3 GOLD = vec3(0.79, 0.66, 0.43);
+  const vec3 GOLD = vec3(0.79, 0.66, 0.43), CREAM = vec3(0.91, 0.886, 0.82), DEEP = vec3(0.37, 0.29, 0.17);
   vec4 cellC(vec2 cell) {
     vec2 c = (cell + 0.5) * uCell / uRes, o = 0.25 * uCell / uRes;
     return 0.25 * (texture2D(tScene, c - o) + texture2D(tScene, c + o) + texture2D(tScene, c + vec2(o.x, -o.y)) + texture2D(tScene, c + vec2(-o.x, o.y)));
   }
   float lum(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
   float toneOf(float L) { return clamp(pow(L / (1.0 + L), 0.8) * 1.5, 0.0, 0.999); }   // Reinhard L/(1+L), lifted
-  // ink: the part's own hue, a little more saturated; brightness from the tone; hot highlights run to white
+  // ink: deep burnished gold in shade, gold in light, cream in highlights, tinted by the metal itself
   vec3 inkOf(vec3 c, float tone) {
     vec3 hue = c / max(max(c.r, max(c.g, c.b)), 1e-3);
-    hue = max(mix(vec3(lum(hue)), hue, 1.5), 0.0);
-    return mix(hue * (0.3 + 1.05 * tone), vec3(1.1), smoothstep(0.9, 1.0, tone) * 0.25);
+    vec3 ramp = tone < 0.55 ? mix(DEEP, GOLD, tone / 0.55) : mix(GOLD, CREAM * 1.12, (tone - 0.55) / 0.45);
+    return mix(ramp, ramp * hue * 1.15, 0.35);
   }
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float glyphMask(float idx, vec2 lc) { return texture2D(tGlyphs, vec2((idx + lc.x) / NA, lc.y)).r; }
@@ -171,7 +168,7 @@ const FRAG = /* glsl */ `
     float hs = hash(sc + 0.37);
     if (uStars > 0. && hs > 0.986 && near < 0.03) {
       float k = hash(sc + 5.1), tw = 0.55 + 0.45 * sin(uTime * (0.7 + 2.2 * hash(sc + 2.3)) + 6.2832 * k);
-      vec3 sCol = k < 0.45 ? vec3(0.85, 0.9, 1.0) : k < 0.7 ? vec3(1.0, 0.84, 0.55) : k < 0.88 ? vec3(0.45, 0.9, 1.0) : vec3(1.0, 0.55, 0.7);
+      vec3 sCol = k < 0.6 ? GOLD : k < 0.85 ? CREAM : DEEP * 1.6;
       float sIdx = hs > 0.997 ? 6. : hs > 0.992 ? 5. : 1.;                // *  +  .
       vec2 sd = (lc - 0.5) * vec2(1., 2.);
       float edge = smoothstep(0.0, 0.1, min(min(vUv.x, 1. - vUv.x), min(vUv.y, 1. - vUv.y)));
@@ -256,8 +253,8 @@ export function createMechanism(host, build, opts = {}) {
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.55;
   const key = new THREE.DirectionalLight(0xffe6c0, 3.4); key.position.set(-4, 6, 7); scene.add(key);
-  const rim = new THREE.DirectionalLight(0x6fb4ff, 2.2); rim.position.set(5, -2, -6); scene.add(rim);   // cool rim against the warm key
-  scene.add(new THREE.AmbientLight(0x232a44, 0.6));
+  const rim = new THREE.DirectionalLight(0xc9a96e, 2.2); rim.position.set(5, -2, -6); scene.add(rim);
+  scene.add(new THREE.AmbientLight(0x3a2f1c, 0.6));
   const camera = new THREE.PerspectiveCamera(opts.fov ?? 30, 1, 0.1, 200);
   const group = new THREE.Group(); scene.add(group);
   const materials = makeMaterials();
