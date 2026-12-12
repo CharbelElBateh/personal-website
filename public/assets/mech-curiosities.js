@@ -48,7 +48,7 @@ function legible(THREE, scene, shared) {
   const m = {};
   for (const [k, v] of Object.entries(shared)) m[k] = v.clone();
   m.gold.metalness = 0.5; m.gold.roughness = 0.55;   // broad, even highlights: fewer stray edge glyphs inside a ring
-  m.bronze.metalness = 0.55; m.bronze.roughness = 0.46; m.bronze.color.set(0x80603a);   // the fixed frame a step darker than the gold sky it holds (figure/ground)
+  m.bronze.metalness = 0.55; m.bronze.roughness = 0.46; m.bronze.color.set(0x2a8a74);   // the fixed frame a step darker than the gold sky it holds (figure/ground)
   m.marble.emissive = new THREE.Color(0x2a2418);
   const fill = new THREE.DirectionalLight(0xffe2b8, 1.1); fill.position.set(1.5, 1, 8); scene.add(fill);
   return m;
@@ -151,7 +151,7 @@ export function mountCabinet(host) {
     P.epicycle = torus(R_EPI, 0.075, mat.gold); P.epi.add(P.epicycle);
     P.epi.add(new THREE.Mesh(new THREE.SphereGeometry(0.06, 14, 10), mat.bronze));
     P.planetArm = new THREE.Group(); P.epi.add(P.planetArm);
-    const planetMat = mat.marble.clone(); planetMat.emissive.set(0x6a5a3c);       // the planet: the brightest point in the case
+    const planetMat = mat.marble.clone(); planetMat.emissive.set(0x8a2a3a);       // the planet: the brightest point in the case
     P.planetArm.add(rod([0, 0, 0], [R_EPI, 0, 0], 0.018, mat.gold));
     P.planet = new THREE.Mesh(new THREE.SphereGeometry(0.16, 24, 16), planetMat); P.planet.position.x = R_EPI; P.planetArm.add(P.planet);
     // stand: a column from a foot on the shelf up to the Earth
@@ -159,7 +159,7 @@ export function mountCabinet(host) {
     const epFoot = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.48, 0.12, 40), mat.bronze); epFoot.position.set(EPI[0], SHELF_Y + 0.06, EPI[2]); group.add(epFoot);
     // the shelf both stand on (uniform connectedness)
     // a dark, matte board: it grounds the pieces as a few sparse glyph rows, not a lit slab
-    const board = mat.dark.clone(); board.color.set(0x3a2e1c); board.metalness = 0.2; board.roughness = 0.85;
+    const board = mat.dark.clone(); board.color.set(0x16224a); board.metalness = 0.2; board.roughness = 0.85;
     const shelf = new THREE.Mesh(new THREE.BoxGeometry(EPI[0] - ARM[0] + 3.2, 0.1, 1.2), board);
     shelf.position.set((ARM[0] + EPI[0]) / 2, SHELF_Y - 0.05, 0.1); group.add(shelf);
 

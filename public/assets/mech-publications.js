@@ -103,14 +103,14 @@ function init(root) {
 
     // back plate with a bronze lip. Near-black and matte, so it draws as blank ground and the
     // raised parts read against it in glyphs (figure/ground: one luminance step per layer).
-    const ground = new THREE.MeshStandardMaterial({ color: 0x0a0806, metalness: 0.0, roughness: 1.0 });
+    const ground = new THREE.MeshStandardMaterial({ color: 0x05070d, metalness: 0.0, roughness: 1.0 });
     const plate = new THREE.Mesh(new THREE.CylinderGeometry(R_PLATE, R_PLATE, 0.12, 128), ground);
     plate.rotation.x = Math.PI / 2; plate.position.z = -0.08; group.add(plate);
     group.add(torus(R_PLATE, 0.05, M.bronze, -0.02));
 
     // fixed zodiac band: a low, patinated annulus cut into twelve signs by grooves. Kept a step
     // darker than the gold so the pointers that cross it stay the brightest marks.
-    const patina = new THREE.MeshStandardMaterial({ color: 0x4a3920, metalness: 0.7, roughness: 0.62 });
+    const patina = new THREE.MeshStandardMaterial({ color: 0x1f5f8a, metalness: 0.7, roughness: 0.62 });
     group.add(annulus(R_ZI, R_ZO, 0, TAU, 0.04, patina));
     const groove = new THREE.BoxGeometry(R_ZO - R_ZI - 0.02, 0.03, 0.03);
     for (let k = 0; k < 12; k++) {

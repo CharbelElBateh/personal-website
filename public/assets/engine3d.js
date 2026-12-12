@@ -26,8 +26,8 @@ export function mountEngine(host, { nav, readout } = {}) {
   const train = [
     { n: 28, at: 0, z: 0, spokes: 4, mat: "gold" },
     { n: 18, at: 2.5, z: -0.28, spokes: 3, mat: "bronze", parent: 0 },
-    { n: 12, at: 0.15, z: 0.22, spokes: 0, mat: "gold", parent: 0 },
-    { n: 9, at: -1.75, z: 0.22, spokes: 0, mat: "gold", parent: 0 },
+    { n: 12, at: 0.15, z: 0.22, spokes: 0, mat: "copper", parent: 0 },
+    { n: 9, at: -1.75, z: 0.22, spokes: 0, mat: "steel", parent: 0 },
   ];
   const rOf = (w) => (M * w.n) / 2;
   train.forEach((w, i) => {
@@ -47,6 +47,8 @@ export function mountEngine(host, { nav, readout } = {}) {
     for (const [k, v] of Object.entries(shared)) materials[k] = v.clone();
     materials.gold.metalness = 0.38; materials.gold.roughness = 0.5;
     materials.bronze.metalness = 0.35; materials.bronze.roughness = 0.55;
+    materials.copper.metalness = 0.4; materials.copper.roughness = 0.5;
+    materials.steel.metalness = 0.4; materials.steel.roughness = 0.45;
     materials.marble.roughness = 0.45;
     // light: one warm spot key from the upper left, aimed above-left of centre with a full penumbra,
     // so its falloff runs across the train (upper-left faces at the dense end of the ramp, lower-right

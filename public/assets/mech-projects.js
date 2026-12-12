@@ -111,7 +111,7 @@ function boot() {
     // the plate: a bronze disc, its field patinated almost black. The glyph pass draws any lit
     // face as a field of fill glyphs, and a field drowns a thin spiral; so the field stays dark
     // and the bronze shows in a raised bezel band round it
-    const plateMat = new THREE.MeshStandardMaterial({ color: 0x0e0b07, metalness: 0.3, roughness: 0.9 });
+    const plateMat = new THREE.MeshStandardMaterial({ color: 0x070b18, metalness: 0.3, roughness: 0.9 });
     const plate = new THREE.Mesh(new THREE.CylinderGeometry(RP, RP, 0.14, 160), plateMat);
     plate.rotation.x = Math.PI / 2; group.add(plate);
     const band = new THREE.Shape(); band.absarc(0, 0, RP, 0, TAU, false);

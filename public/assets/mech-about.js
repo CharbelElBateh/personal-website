@@ -130,21 +130,21 @@ function init(root) {
   for (const c of [mapCv, bumpCv]) { c.width = TEX; c.height = Math.round((TEX * PH) / PW); }
   {
     const g = mapCv.getContext("2d"), b = bumpCv.getContext("2d"), H = mapCv.height;
-    g.fillStyle = "#6e5634"; g.fillRect(0, 0, TEX, H);
+    g.fillStyle = "#2c7e69";   // verdigris g.fillRect(0, 0, TEX, H);
     for (let k = 0; k < 260; k++) {
-      g.fillStyle = `rgba(${hash(k) < 0.55 ? "52, 44, 26" : "214, 184, 128"}, ${0.07 + hash(k * 7.7) * 0.1})`;
+      g.fillStyle = `rgba(${hash(k) < 0.55 ? "16, 60, 52" : "130, 226, 196"}, ${0.07 + hash(k * 7.7) * 0.1})`;
       g.beginPath(); g.arc(hash(k * 3.3) * TEX, hash(k * 9.1) * H, 10 + hash(k * 4.4) * 60, 0, TAU); g.fill();
     }
     // corrosion thickens toward the break (upper right)
     for (let k = 0; k < 500; k++) {
       const u = 0.45 + hash(k * 1.7) * 0.55, v = hash(k * 2.9) ** 1.5;
       if (u - 0.45 < v * 0.4) continue;
-      g.fillStyle = `rgba(30, 26, 16, ${0.25 + hash(k * 6.1) * 0.35})`;
+      g.fillStyle = `rgba(8, 30, 36, ${0.25 + hash(k * 6.1) * 0.35})`;
       g.beginPath(); g.arc(u * TEX, v * H, 2 + hash(k * 5.3) * 6, 0, TAU); g.fill();
     }
     // the face is worn brighter toward the upper left, where the light rakes in, and darkens toward the break
     const lit = g.createRadialGradient(TEX * 0.12, H * 0.1, 0, TEX * 0.12, H * 0.1, TEX * 0.95);
-    lit.addColorStop(0, "rgba(255, 226, 170, 0.42)"); lit.addColorStop(0.45, "rgba(255, 226, 170, 0.1)"); lit.addColorStop(1, "rgba(0, 0, 0, 0.45)");
+    lit.addColorStop(0, "rgba(220, 255, 236, 0.4)"); lit.addColorStop(0.45, "rgba(220, 255, 236, 0.1)"); lit.addColorStop(1, "rgba(0, 0, 0, 0.45)");
     g.fillStyle = lit; g.fillRect(0, 0, TEX, H);
     b.fillStyle = "#808080"; b.fillRect(0, 0, TEX, H);
     b.filter = "blur(1.5px)";
@@ -171,12 +171,12 @@ function init(root) {
       if (srgb) t.colorSpace = THREE.SRGBColorSpace;
       t.anisotropy = 8; return t;
     };
-    // matte, warm metals: flat faces take the light and read as dense glyphs (as mech-404.js legible())
+    // matte metals under verdigris, the cuts fresh gold: flat faces take the light and read as dense glyphs (as mech-404.js legible())
     const face = new THREE.MeshStandardMaterial({ color: 0xffffff, map: mkTex(mapCv, true), bumpMap: mkTex(bumpCv), bumpScale: 1.4, metalness: 0.45, roughness: 0.62 });
-    const walls = new THREE.MeshStandardMaterial({ color: 0xc9a066, metalness: 0.5, roughness: 0.45, emissive: 0x3a2810, emissiveIntensity: 1 });
+    const walls = new THREE.MeshStandardMaterial({ color: 0x3aa58a, metalness: 0.5, roughness: 0.45, emissive: 0x0b2e28, emissiveIntensity: 1 });
     const fresh = new THREE.MeshStandardMaterial({ color: 0xf0d08e, metalness: 0.45, roughness: 0.3, emissive: 0xd8b070, emissiveIntensity: 1.7 });
     // the body's broken faces: bright, raw metal, so the thickness reads as a lit band along the break
-    const body = new THREE.MeshStandardMaterial({ color: 0xd9b57a, metalness: 0.5, roughness: 0.42, emissive: 0x4a3414, emissiveIntensity: 1 });
+    const body = new THREE.MeshStandardMaterial({ color: 0x56c2a4, metalness: 0.5, roughness: 0.42, emissive: 0x0f3a30, emissiveIntensity: 1 });
 
     // top layer: the face, with the cuts as holes; its walls are the cut walls and the fracture
     const bt = 0.03;

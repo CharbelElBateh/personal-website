@@ -25,12 +25,17 @@ export const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const TAU = Math.PI * 2;
 
 /* ------------------------------------------------------------- materials */
+// Glyphs take their part's own colour, so the parts are cut from coloured stock: polished brass,
+// verdigris (the green the surviving bronze fragments wear), blued steel, copper, a ruby jewel.
 export function makeMaterials() {
   return {
-    gold: new THREE.MeshStandardMaterial({ color: 0xc9a96e, metalness: 0.92, roughness: 0.34 }),
-    bronze: new THREE.MeshStandardMaterial({ color: 0x8c6a3c, metalness: 0.85, roughness: 0.48 }),
-    dark: new THREE.MeshStandardMaterial({ color: 0x2a2419, metalness: 0.6, roughness: 0.6 }),
-    marble: new THREE.MeshStandardMaterial({ color: 0xe8e2d1, metalness: 0.0, roughness: 0.55 }),
+    gold: new THREE.MeshStandardMaterial({ color: 0xd9b062, metalness: 0.9, roughness: 0.34 }),
+    bronze: new THREE.MeshStandardMaterial({ color: 0x38b294, metalness: 0.55, roughness: 0.5 }),   // verdigris
+    dark: new THREE.MeshStandardMaterial({ color: 0x1d3270, metalness: 0.65, roughness: 0.5 }),     // blued steel, deep
+    marble: new THREE.MeshStandardMaterial({ color: 0xf2ecdc, metalness: 0.0, roughness: 0.55 }),
+    copper: new THREE.MeshStandardMaterial({ color: 0xe0683a, metalness: 0.8, roughness: 0.4 }),
+    steel: new THREE.MeshStandardMaterial({ color: 0x4f82e0, metalness: 0.75, roughness: 0.38 }),   // blued steel, bright
+    ruby: new THREE.MeshStandardMaterial({ color: 0xe8254f, metalness: 0.0, roughness: 0.25, emissive: 0x4a0014 }),
   };
 }
 
@@ -105,48 +110,132 @@ const FRAG = /* glsl */ `
   uniform sampler2D tScene, tGlyphs;
   uniform vec2 uRes, uCell;
   uniform vec3 uPointer;
-  uniform float uLens;
+  uniform float uLens, uTime, uGrow, uGlow, uStars;
   varying vec2 vUv;
   const float NR = ${RAMP.length.toFixed(1)}, NA = ${GLYPHS.length.toFixed(1)};
-  const vec3 GOLD = vec3(0.79, 0.66, 0.43), CREAM = vec3(0.91, 0.886, 0.82), DEEP = vec3(0.37, 0.29, 0.17);
+  const vec3 GOLD = vec3(0.79, 0.66, 0.43);
   vec4 cellC(vec2 cell) {
     vec2 c = (cell + 0.5) * uCell / uRes, o = 0.25 * uCell / uRes;
     return 0.25 * (texture2D(tScene, c - o) + texture2D(tScene, c + o) + texture2D(tScene, c + vec2(o.x, -o.y)) + texture2D(tScene, c + vec2(-o.x, o.y)));
   }
-  float lum(vec4 c) { return dot(c.rgb, vec3(0.2126, 0.7152, 0.0722)); }
+  float lum(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
+  float toneOf(float L) { return clamp(pow(L / (1.0 + L), 0.8) * 1.5, 0.0, 0.999); }   // Reinhard L/(1+L), lifted
+  // ink: the part's own hue, a little more saturated; brightness from the tone; hot highlights run to white
+  vec3 inkOf(vec3 c, float tone) {
+    vec3 hue = c / max(max(c.r, max(c.g, c.b)), 1e-3);
+    hue = max(mix(vec3(lum(hue)), hue, 1.5), 0.0);
+    return mix(hue * (0.3 + 1.05 * tone), vec3(1.1), smoothstep(0.9, 1.0, tone) * 0.25);
+  }
+  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float glyphMask(float idx, vec2 lc) { return texture2D(tGlyphs, vec2((idx + lc.x) / NA, lc.y)).r; }
   void main() {
-    vec2 px = vUv * uRes, cell = floor(px / uCell);
-    vec4 cc = cellC(cell);
-    float L = lum(cc);
-    float tl = lum(cellC(cell + vec2(-1., 1.))), t = lum(cellC(cell + vec2(0., 1.))), tr = lum(cellC(cell + vec2(1., 1.)));
-    float l = lum(cellC(cell + vec2(-1., 0.))), r = lum(cellC(cell + vec2(1., 0.)));
-    float bl = lum(cellC(cell + vec2(-1., -1.))), b = lum(cellC(cell + vec2(0., -1.))), br = lum(cellC(cell + vec2(1., -1.)));
-    float gx = (tr + 2. * r + br) - (tl + 2. * l + bl), gy = (tl + 2. * t + tr) - (bl + 2. * b + br);
-    float mag = length(vec2(gx, gy));
-    float tone = clamp(pow(L / (1.0 + L), 0.8) * 1.5, 0.0, 0.999);        // Reinhard L/(1+L), lifted
+    vec2 px = vUv * uRes, cell = floor(px / uCell), lc = fract(px / uCell);
+
+    // 3 × 3 cells: luminance for the edge pass, ink for the glow every glyph casts on the ground round it
+    float Ls[9]; vec4 cc = vec4(0.); vec3 glow = vec3(0.); float near = 0.;
+    for (int j = 0; j < 9; j++) {
+      vec2 o = vec2(float(j - (j / 3) * 3) - 1., float(j / 3) - 1.);
+      vec4 c = cellC(cell + o);
+      float L = lum(c.rgb), tn = toneOf(L);
+      Ls[j] = L; near = max(near, c.a);
+      if (j == 4) cc = c;
+      vec2 d = (o + 0.5 - lc) * vec2(1., 2.);                             // to that cell's centre, in cell widths (cells are 1 × 2)
+      glow += inkOf(c.rgb, tn) * c.a * tn * tn * exp(-dot(d, d) / 0.7);
+    }
+    float L = Ls[4], tone = toneOf(L);
+    float gx = (Ls[8] + 2. * Ls[5] + Ls[2]) - (Ls[6] + 2. * Ls[3] + Ls[0]), gy = (Ls[6] + 2. * Ls[7] + Ls[8]) - (Ls[0] + 2. * Ls[1] + Ls[2]);
     float idx = floor(tone * NR);
-    if (mag > 1.4 * (0.25 + L) && cc.a > 0.4) {
+    if (length(vec2(gx, gy)) > 1.4 * (0.25 + L) && cc.a > 0.4) {
       float e = mod(degrees(atan(gy, gx)) + 90., 180.);
       idx = NR + (e < 22.5 || e >= 157.5 ? 2. : e < 67.5 ? 1. : e < 112.5 ? 0. : 3.);
     }
-    vec2 lc = fract(px / uCell);
-    float mask = texture2D(tGlyphs, vec2((idx + lc.x) / NA, lc.y)).r;
-    // ink: deep burnished gold in shade, gold in light, cream in highlights, tinted by the metal itself
-    vec3 hue = cc.a > 0.01 ? cc.rgb / max(max(cc.r, max(cc.g, cc.b)), 1e-3) : GOLD;
-    vec3 ramp = tone < 0.55 ? mix(DEEP, GOLD, tone / 0.55) : mix(GOLD, CREAM * 1.12, (tone - 0.55) / 0.45);
-    vec3 ink = mix(ramp, ramp * hue * 1.15, 0.35);
-    vec4 glyph = vec4(ink * mask, mask * clamp(cc.a * 1.6, 0.0, 1.0));
+
+    // grow-in: glyphs are drawn up the panel behind a ragged front; the newest row burns bright
+    float y = (cell.y + 0.5) * uCell.y / uRes.y + hash(vec2(cell.x, 7.)) * 0.05 + hash(cell) * 0.025;
+    float front = uGrow * 1.2 - 0.1;
+    float shown = step(y, front);
+    float hot = shown * (1. - smoothstep(0.0, 0.08, front - y)) * step(uGrow, 0.999);
+
+    vec3 col = inkOf(cc.rgb, tone) * (1. + 1.6 * hot) * glyphMask(idx, lc) * clamp(cc.a * 1.6, 0.0, 1.0);
+    col = (col + glow * uGlow) * shown;
+    // decode: just ahead of the front the part is already there as scrambled glyphs, cycling until the front fixes them
+    float ahead = front + 0.14 - y;
+    if (shown < 0.5 && ahead > 0. && cc.a > 0.05) {
+      float rIdx = 1. + floor(hash(cell + floor(uTime * 16.)) * (NR - 1.));
+      col += inkOf(cc.rgb, 0.4) * (0.25 + 0.5 * ahead / 0.14) * glyphMask(rIdx, lc) * clamp(cc.a * 1.6, 0.0, 1.0);
+    }
+
+    // stars on the empty ground: each row drifts at its own slow rate, one cell at a time; they twinkle
+    float row = cell.y, rate = 0.12 + 0.3 * hash(vec2(row, 1.7));
+    vec2 sc = vec2(cell.x + floor(uTime * rate + 50. * hash(vec2(row, 9.1))), row);
+    float hs = hash(sc + 0.37);
+    if (uStars > 0. && hs > 0.986 && near < 0.03) {
+      float k = hash(sc + 5.1), tw = 0.55 + 0.45 * sin(uTime * (0.7 + 2.2 * hash(sc + 2.3)) + 6.2832 * k);
+      vec3 sCol = k < 0.45 ? vec3(0.85, 0.9, 1.0) : k < 0.7 ? vec3(1.0, 0.84, 0.55) : k < 0.88 ? vec3(0.45, 0.9, 1.0) : vec3(1.0, 0.55, 0.7);
+      float sIdx = hs > 0.997 ? 6. : hs > 0.992 ? 5. : 1.;                // *  +  .
+      vec2 sd = (lc - 0.5) * vec2(1., 2.);
+      float edge = smoothstep(0.0, 0.1, min(min(vUv.x, 1. - vUv.x), min(vUv.y, 1. - vUv.y)));
+      col += sCol * tw * (glyphMask(sIdx, lc) * 0.8 + 0.22 * exp(-dot(sd, sd) * 2.)) * edge * uStars * min(1., uGrow * 2.5);
+    }
+
+    vec4 outc = vec4(col, 1.);
     // loupe: the lit metal itself, ringed in gold
     float d = distance(px, uPointer.xy);
     float lens = uPointer.z * smoothstep(uLens, uLens * 0.6, d);
     float ring = uPointer.z * smoothstep(1.5, 0.0, abs(d - uLens * 0.8)) * 0.6;
-    vec4 outc = mix(glyph, texture2D(tScene, vUv), lens);
-    outc.rgb += GOLD * ring; outc.a = max(outc.a, ring);
+    outc.rgb = mix(outc.rgb, texture2D(tScene, vUv).rgb, lens * shown);
+    outc.rgb += GOLD * ring;
     gl_FragColor = outc;
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
+    // premultiplied over the page: as opaque as the light it carries, so the black ground shows through
+    gl_FragColor.a = clamp(max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b)), 0.0, 1.0);
   }
 `;
+
+/* ------------------------------------------------------------- grow-in */
+// Each top-level part swells from nothing at its own centre, rising and turning into place, in
+// order from the bottom of the mechanism up; the glyph front climbs the panel alongside it.
+const STAGGER_S = 1.9, PART_S = 1.25, GROW_S = STAGGER_S + PART_S + 0.15, FRONT_S = 2.9;
+const easeOutCubic = (k) => 1 - (1 - k) ** 3;
+const easeOutBack = (k, s = 1.5) => 1 + (s + 1) * (k - 1) ** 3 + s * (k - 1) ** 2;
+/** Wraps each top-level part in a pivot group whose matrix plays T(p + rise)·Rz(spin)·S(s)·T(−p). */
+function prepareGrowth(group) {
+  group.updateMatrixWorld(true);
+  const box = new THREE.Box3(), size = new THREE.Vector3(), inv = new THREE.Matrix4().copy(group.matrixWorld).invert();
+  const parts = [];
+  for (const kid of [...group.children]) {
+    if (kid.isLight || kid.isCamera) continue;
+    box.setFromObject(kid); if (box.isEmpty()) continue;
+    box.getSize(size);
+    const p = box.getCenter(new THREE.Vector3()).applyMatrix4(inv);   // centre in group space
+    const w = new THREE.Group(); w.matrixAutoUpdate = false;
+    const i = group.children.indexOf(kid);
+    w.add(kid); group.add(w);
+    group.children.splice(group.children.length - 1, 1); group.children.splice(i, 0, w);   // keep draw order
+    parts.push({ w, p, h: Math.max(size.x, size.y, size.z), y: p.y });
+  }
+  if (!parts.length) return null;
+  const ys = parts.map((q) => q.y), lo = Math.min(...ys), span = Math.max(1e-3, Math.max(...ys) - lo);
+  parts.forEach((q, i) => { q.delay = STAGGER_S * (0.85 * (q.y - lo) / span + 0.15 * ((i * 0.618) % 1)); });
+  const m = new THREE.Matrix4(), tmp = new THREE.Matrix4();
+  let done = false;
+  return {
+    set(gt) {
+      if (done) return;
+      for (const q of parts) {
+        const k = Math.min(1, Math.max(0, (gt - q.delay) / PART_S));
+        const s = Math.max(1e-4, easeOutBack(k)), e = easeOutCubic(k);
+        m.makeTranslation(-q.p.x, -q.p.y, -q.p.z);
+        m.premultiply(tmp.makeScale(s, s, s));
+        m.premultiply(tmp.makeRotationZ((1 - e) * -0.9));
+        m.premultiply(tmp.makeTranslation(q.p.x, q.p.y - (1 - e) * 0.35 * q.h, q.p.z));
+        q.w.matrix.copy(m); q.w.matrixWorldNeedsUpdate = true;
+      }
+      if (gt >= GROW_S) { done = true; parts.forEach((q) => { q.w.matrix.identity(); q.w.matrixWorldNeedsUpdate = true; }); }
+    },
+  };
+}
 
 /* -------------------------------------------------------------- mount */
 export function createMechanism(host, build, opts = {}) {
@@ -167,13 +256,14 @@ export function createMechanism(host, build, opts = {}) {
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.55;
   const key = new THREE.DirectionalLight(0xffe6c0, 3.4); key.position.set(-4, 6, 7); scene.add(key);
-  const rim = new THREE.DirectionalLight(0xc9a96e, 2.2); rim.position.set(5, -2, -6); scene.add(rim);
-  scene.add(new THREE.AmbientLight(0x3a2f1c, 0.6));
+  const rim = new THREE.DirectionalLight(0x6fb4ff, 2.2); rim.position.set(5, -2, -6); scene.add(rim);   // cool rim against the warm key
+  scene.add(new THREE.AmbientLight(0x232a44, 0.6));
   const camera = new THREE.PerspectiveCamera(opts.fov ?? 30, 1, 0.1, 200);
   const group = new THREE.Group(); scene.add(group);
   const materials = makeMaterials();
   const frameFns = [];
   build({ THREE, scene, group, gear, materials, camera, meshAngle });
+  const growth = opts.grow === false || REDUCE ? null : prepareGrowth(group);
 
   // ascii pass
   const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
@@ -181,7 +271,8 @@ export function createMechanism(host, build, opts = {}) {
   const mat = new THREE.ShaderMaterial({
     vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }",
     fragmentShader: FRAG, transparent: true, depthTest: false, depthWrite: false,
-    uniforms: { tScene: { value: target.texture }, tGlyphs: { value: glyphs }, uRes: { value: new THREE.Vector2() }, uCell: { value: new THREE.Vector2(8, 16) }, uPointer: { value: new THREE.Vector3() }, uLens: { value: 120 } },
+    uniforms: { tScene: { value: target.texture }, tGlyphs: { value: glyphs }, uRes: { value: new THREE.Vector2() }, uCell: { value: new THREE.Vector2(8, 16) }, uPointer: { value: new THREE.Vector3() }, uLens: { value: 120 },
+      uTime: { value: 0 }, uGrow: { value: growth ? 0 : 1 }, uGlow: { value: opts.glow ?? 0.2 }, uStars: { value: opts.stars === false ? 0 : 1 } },
   });
   mat.toneMapped = true;
   const screen = new THREE.Scene(); screen.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat));
@@ -215,6 +306,12 @@ export function createMechanism(host, build, opts = {}) {
   let visible = true, raf = 0, last = performance.now(), t = 0, disposed = false;
   const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; }, { rootMargin: "120px" });
   io.observe(host);
+  // the grow-in plays once, when a fifth of the panel is on screen and any preloader has lifted
+  let growT = 0, growing = false, seen = false;
+  const preloaded = () => !document.querySelector(".preloader:not(.done)") || window.__preloaded;
+  const seenIo = new IntersectionObserver(([en]) => { if (en.isIntersecting) { seen = true; seenIo.disconnect(); } }, { threshold: 0.2 });
+  if (growth) seenIo.observe(host);
+  if (growth) host.dataset.grow = "wait";
   const v3 = new THREE.Vector3();
   const api = {
     THREE, scene, camera, group, renderer,
@@ -222,7 +319,7 @@ export function createMechanism(host, build, opts = {}) {
     /** Project a world point to host pixels. */
     project(v) { v3.copy(v).project(camera); return [(v3.x * 0.5 + 0.5) * W, (-v3.y * 0.5 + 0.5) * H]; },
     get pointer() { return pointer; },
-    dispose() { disposed = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); removeEventListener("pointermove", onMove); target.dispose(); glyphs.dispose(); renderer.dispose(); canvas.remove(); },
+    dispose() { disposed = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); seenIo.disconnect(); removeEventListener("pointermove", onMove); target.dispose(); glyphs.dispose(); renderer.dispose(); canvas.remove(); },
   };
   function frame(now) {
     if (disposed) return;
@@ -230,6 +327,14 @@ export function createMechanism(host, build, opts = {}) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (!visible) return;
     t += REDUCE ? 0 : dt;
+    if (growth && growT < GROW_S) {
+      if (!growing && seen && preloaded()) { growing = true; host.dataset.grow = "on"; }
+      if (growing) growT = Math.min(GROW_S, growT + dt);
+      growth.set(growT);
+      mat.uniforms.uGrow.value = Math.min(1, growT / FRONT_S);
+      if (growT >= GROW_S) host.dataset.grow = "done";
+    }
+    mat.uniforms.uTime.value = t;
     frameFns.forEach((fn) => fn(t, dt));
     lensOn += ((pointer ? 1 : 0) - lensOn) * (1 - Math.exp(-dt * 8));
     const u = mat.uniforms.uPointer.value, dpr = renderer.getPixelRatio();
