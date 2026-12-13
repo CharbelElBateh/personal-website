@@ -119,25 +119,34 @@ main { display: block; outline: none; }
 }
 
 /* ---------------------------------------------------------------- the entry (page head) */
+/* the head is one space: the 3D object fills it, centred, and the text sits over it on the left
+   (a soft black scrim keeps the words legible); no frame between them */
 .entry {
+  position: relative; isolation: isolate; overflow: hidden;
   display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter);
   min-height: min(calc(100svh - var(--top)), 1040px); padding: 0 var(--gutter);
   border-bottom: 1px solid var(--line);
 }
-/* the plate holds the viewport while a long entry (a form, a list) scrolls beside it */
-.plate-wrap {
-  grid-column: 1 / span 7; display: grid; grid-template-rows: minmax(0, 1fr) auto; align-self: start;
-  position: sticky; top: var(--top); height: min(calc(100svh - var(--top)), 1040px); min-height: 480px;   /* tall windows: the plate stops growing */
-  margin-inline: calc(-1 * var(--gutter)) 0; border-right: 1px solid var(--line);
+.plate-wrap { position: absolute; inset: 0; z-index: 0; margin: 0; }
+.entry::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.62) 24%, rgba(0, 0, 0, 0) 44%);
 }
-.ihead-panel { position: relative; min-height: 0; overflow: hidden; }
+.ihead-panel { position: absolute; inset: 0; overflow: hidden; }
 .ihead-panel > :not(canvas) { position: absolute; inset: 0; }
+.ihead-panel.is-spinnable { cursor: grab; }
+.ihead-panel.is-dragging { cursor: grabbing; }
 .plate-cap {
-  display: flex; gap: 14px; align-items: baseline; min-height: 52px; padding: 18px var(--gutter);
-  border-top: 1px solid var(--line);
+  position: absolute; z-index: 2; right: var(--gutter); bottom: 22px;
+  display: flex; gap: 12px; align-items: baseline; pointer-events: none;
+  text-shadow: 0 0 8px #000, 0 0 2px #000;
 }
 .plate-cap .code { color: var(--fg-dim); }
-.entry-text { grid-column: 8 / span 5; align-self: center; padding: clamp(48px, 8vh, 96px) 0 clamp(48px, 8vh, 96px) clamp(8px, 2.4vw, 48px); }
+.entry-text {
+  grid-column: 1 / span 4; position: relative; z-index: 2; align-self: center;
+  padding: clamp(48px, 8vh, 96px) 0; text-shadow: 0 0 18px #000, 0 0 4px #000;
+}
+.entry-text .key, .entry-text .pill, .entry-text input, .entry-text textarea { text-shadow: none; }
 .entry-title, .home-name {
   font: 400 clamp(2.4rem, 3.7vw, 4.25rem)/1 var(--f-display); letter-spacing: -0.025em; text-wrap: balance;
 }
@@ -156,9 +165,10 @@ main { display: block; outline: none; }
 /* stacked: phones, and portrait tablets (a seven-column plate there is a tall sliver) */
 @media (max-width: 900px), (max-width: 1080px) and (orientation: portrait) {
   .entry { display: flex; flex-direction: column; min-height: 0; padding: 0; }
-  .entry-text { order: -1; align-self: stretch; padding: 44px var(--gutter) 36px; }
-  .plate-wrap { position: static; align-self: stretch; height: auto; min-height: 0; margin: 0; border-right: 0; border-top: 1px solid var(--line); }
-  .ihead-panel { min-height: min(100vw, 560px); }
+  .entry::after { display: none; }
+  .entry-text { order: -1; align-self: stretch; padding: 44px var(--gutter) 12px; }
+  .plate-wrap { position: relative; inset: auto; align-self: stretch; height: min(108vw, 620px); }
+  .plate-cap { right: auto; left: var(--gutter); bottom: 14px; }
 }
 
 /* reveal grammar: one authored moment per entry (title lines rise, then the rest), the plate grows itself */

@@ -128,6 +128,8 @@ export function onStem(obj, stemMesh, t) {
 /* ---------------------------------------------------------------- camera fit */
 /** Aim from `dir` at the points' centre and dolly until they fill `margin` of the frame. */
 export function fitTo(camera, points, W, H, { dir = new THREE.Vector3(0, 0, 1), margin = 0.86, box = null } = {}) {
+  // on a wide full-bleed head the object sits in the middle at about two-thirds of the height, leaving the sides for the text
+  if (W > 700 && W / H > 1.15) margin *= 0.66;
   const c = new THREE.Vector3(); points.forEach((p) => c.add(p)); c.multiplyScalar(1 / Math.max(1, points.length));
   const q = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3();
   const tanV = Math.tan((camera.fov * Math.PI) / 360);

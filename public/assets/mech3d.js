@@ -260,7 +260,9 @@ export function createMechanism(host, build, opts = {}) {
   const rim = new THREE.DirectionalLight(0x9cc8ff, 2.0); rim.position.set(5, -2, -6); scene.add(rim);   // cool rim against the warm key
   scene.add(new THREE.AmbientLight(0x2c2a30, 0.7));
   const camera = new THREE.PerspectiveCamera(opts.fov ?? 30, 1, 0.1, 200);
-  const group = new THREE.Group(); scene.add(group);
+  // spin: an outer group the visitor turns (drag, or tilt a phone); scenes animate `group` inside it
+  const spin = new THREE.Group(); scene.add(spin);
+  const group = new THREE.Group(); spin.add(group);
   const materials = makeMaterials();
   const frameFns = [];
   build({ THREE, scene, group, gear, materials, camera, meshAngle });
@@ -306,6 +308,54 @@ export function createMechanism(host, build, opts = {}) {
   addEventListener("pointermove", onMove, { passive: true });
   host.addEventListener("pointerleave", () => { pointer = null; });
 
+  /* spinning: drag to turn the object (inertia, then it eases back to its pose); on touch screens a
+     sideways swipe spins it and vertical swipes still scroll the page (touch-action: pan-y); tilting a
+     phone turns it too (deviceorientation; iOS asks permission on the first tap). A scene can take the
+     input itself with opts.onSpin(yaw, pitch) — e.g. a ray-traced plate that orbits its own camera. */
+  const sp = { yaw: 0, pitch: 0, vy: 0, vp: 0, drag: null, tiltY: 0, tiltP: 0 };
+  const coarse = matchMedia("(pointer: coarse)").matches;
+  host.style.touchAction = "pan-y";
+  host.classList.add("is-spinnable");
+  const isUi = (el) => el && el.closest && el.closest("a, button, input, textarea, label, .spec-label");
+  host.addEventListener("pointerdown", (e) => {
+    if (isUi(e.target) || REDUCE) return;
+    sp.drag = { x: e.clientX, y: e.clientY, id: e.pointerId, t: performance.now(), moved: false };
+    host.classList.add("is-dragging");
+  });
+  addEventListener("pointermove", (e) => {
+    const d = sp.drag; if (!d || e.pointerId !== d.id) return;
+    const dx = e.clientX - d.x, dy = e.clientY - d.y, now = performance.now(), dts = Math.max(8, now - d.t) / 1000;
+    if (!d.moved && Math.abs(dx) + Math.abs(dy) > 4) { d.moved = true; try { host.setPointerCapture(d.id); } catch (err) { /* ignore */ } }
+    if (!d.moved) return;
+    const ky = 0.0065, kp = e.pointerType === "touch" ? 0 : 0.0045;      // touch: yaw only, so vertical swipes scroll
+    sp.yaw += dx * ky; sp.pitch = Math.max(-0.7, Math.min(0.7, sp.pitch + dy * kp));
+    sp.vy = (dx * ky) / dts; sp.vp = (dy * kp) / dts;
+    d.x = e.clientX; d.y = e.clientY; d.t = now;
+  }, { passive: true });
+  const endDrag = () => { if (sp.drag) { sp.drag = null; host.classList.remove("is-dragging"); } };
+  addEventListener("pointerup", endDrag); addEventListener("pointercancel", endDrag);
+  if (coarse && "DeviceOrientationEvent" in window && !REDUCE) {
+    const onTilt = (e) => {
+      if (e.gamma == null) return;
+      sp.tiltY = Math.max(-1, Math.min(1, e.gamma / 35)) * 0.55;           // left-right tilt turns it
+      sp.tiltP = Math.max(-1, Math.min(1, ((e.beta ?? 45) - 45) / 35)) * 0.3;
+    };
+    const listen = () => addEventListener("deviceorientation", onTilt, { passive: true });
+    if (typeof DeviceOrientationEvent.requestPermission === "function") {
+      host.addEventListener("click", () => { DeviceOrientationEvent.requestPermission().then((s) => { if (s === "granted") listen(); }, () => {}); }, { once: true });
+    } else listen();
+  }
+  function stepSpin(dt) {
+    if (!sp.drag) {
+      sp.yaw += sp.vy * dt; sp.pitch += sp.vp * dt;
+      sp.vy *= Math.exp(-dt * 2.2); sp.vp *= Math.exp(-dt * 2.2);
+      if (Math.abs(sp.vy) < 0.02) sp.yaw *= Math.exp(-dt * 0.6);           // then drift back to its pose
+      sp.pitch *= Math.exp(-dt * 1.6);
+    }
+    const yaw = sp.yaw + sp.tiltY, pitch = sp.pitch + sp.tiltP;
+    if (opts.onSpin) opts.onSpin(yaw, pitch); else spin.rotation.set(pitch, yaw, 0);
+  }
+
   let visible = true, raf = 0, last = performance.now(), t = 0, disposed = false;
   const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; }, { rootMargin: "120px" });
   io.observe(host);
@@ -317,7 +367,7 @@ export function createMechanism(host, build, opts = {}) {
   if (growth) host.dataset.grow = "wait";
   const v3 = new THREE.Vector3();
   const api = {
-    THREE, scene, camera, group, renderer,
+    THREE, scene, camera, group, spin, renderer,
     onFrame(fn) { frameFns.push(fn); },
     /** Project a world point to host pixels. */
     project(v) { v3.copy(v).project(camera); return [(v3.x * 0.5 + 0.5) * W, (-v3.y * 0.5 + 0.5) * H]; },
@@ -338,6 +388,7 @@ export function createMechanism(host, build, opts = {}) {
       if (growT >= GROW_S) host.dataset.grow = "done";
     }
     mat.uniforms.uTime.value = t;
+    stepSpin(REDUCE ? 0 : dt);
     frameFns.forEach((fn) => fn(t, dt));
     lensOn += ((pointer ? 1 : 0) - lensOn) * (1 - Math.exp(-dt * 8));
     const u = mat.uniforms.uPointer.value, dpr = renderer.getPixelRatio();

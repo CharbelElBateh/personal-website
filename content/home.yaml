@@ -12,7 +12,7 @@ intro:
   name: ["Charbel", "Al *Bateh*"]           # one entry per line of the big name
   cta: { label: Explore the work, href: work.html }
   tagline: "Teaching machines to *hesitate* before they speak."
-  caption: Lilies, drawn in glyphs
+  caption: A black hole, drawn in glyphs
   stage: { preset: home, seed: 7 }
 
 now:
