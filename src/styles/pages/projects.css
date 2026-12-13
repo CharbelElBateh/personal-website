@@ -18,7 +18,7 @@
 .mech-readout-s { grid-row: 3; font: 400 0.7rem/1.4 var(--f-mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--fg-muted); }
 .mech-readout-v {
   grid-row: 4; min-height: 2.1em;
-  font: italic 400 clamp(1.3rem, 2vw, 2rem)/1.08 var(--f-display); letter-spacing: -0.01em; color: var(--fg);
+  font: italic 400 clamp(1.2rem, 1.8vw, 1.8rem)/1.1 var(--f-display); letter-spacing: -0.01em; color: var(--fg);
 }
 .mech-readout-n { grid-row: 5; max-width: 30ch; font-size: 0.82rem; line-height: 1.45; color: var(--fg-muted); }
 
@@ -31,7 +31,7 @@
   position: absolute; left: 0; top: 0; pointer-events: auto;
   min-height: 28px; padding: 0 8px;
   display: inline-flex; align-items: center; gap: 8px;
-  background: rgba(0, 0, 0, 0.78); box-shadow: inset 0 0 0 1px rgba(201, 169, 110, 0.18);
+  background: rgba(0, 0, 0, 0.78); box-shadow: inset 0 0 0 1px var(--line);
   white-space: nowrap; text-decoration: none; color: var(--accent);
   font: 400 0.6875rem/1 var(--f-mono); letter-spacing: 0.16em; text-transform: uppercase;
   text-shadow: 0 0 8px #000, 0 0 3px #000, 0 0 1px #000;
@@ -42,7 +42,6 @@
 .dial-label.is-held span, .dial-label:hover span { color: var(--accent); }
 .dial-label.is-on, .dial-label.is-on span { color: var(--fg); }
 
-.listing-item.is-mech-lit { box-shadow: inset 2px 0 0 var(--accent); }
 
 /* Phones: the panel stacks under the copy (instrument.css); the dial takes its upper part and
    the readout sits under it. */
@@ -54,3 +53,8 @@
   .dial-label { min-height: 26px; padding: 0 5px; }
   .dial-label span { display: none; }
 }
+
+/* catalogue: the readout and its instructions left the plate; the station labels stay */
+.mech-projects .mech-readout { display: none; }
+.dial-label { font-family: var(--f-body); font-weight: 500; letter-spacing: 0.12em; }
+@media (max-width: 900px) { .dial-labels { display: none; } }

@@ -1,461 +1,368 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-06T00:06:16+00:00",
+  "generatedAt": "2026-12-13T12:00:00+00:00",
   "title": "Design System: Charbel Al Bateh",
   "extensions": {
     "colorMeta": {
-      "gold": {
+      "bone": {
         "role": "primary",
-        "displayName": "Antikythera Gold",
+        "displayName": "Bone",
+        "canonical": "#ece7db",
         "tonalRamp": [
-          "#382b15",
-          "#5d4823",
-          "#866832",
-          "#af8841",
-          "#c5a263",
-          "#d5bd90",
-          "#e6d7bc",
-          "#f8f4ec"
+          "#24221e",
+          "#3d3c38",
+          "#5a5750",
+          "#7a766c",
+          "#a8a396",
+          "#c9c3b6",
+          "#ece7db",
+          "#f7f4ee"
         ]
       },
-      "gold-burnished": {
-        "role": "primary",
-        "displayName": "Burnished Gold",
-        "tonalRamp": [
-          "#342a18",
-          "#574628",
-          "#7e653a",
-          "#a4834c",
-          "#bb9e6c",
-          "#cfba96",
-          "#e2d5c0",
-          "#f7f3ee"
-        ]
-      },
-      "gold-deep": {
-        "role": "primary",
-        "displayName": "Shadow Gold",
-        "tonalRamp": [
-          "#342918",
-          "#574528",
-          "#7e633a",
-          "#a4814b",
-          "#bc9c6c",
-          "#cfb996",
-          "#e2d5c0",
-          "#f7f3ee"
-        ]
-      },
-      "bronze": {
-        "role": "secondary",
-        "displayName": "Bronze",
-        "tonalRamp": [
-          "#362917",
-          "#594426",
-          "#816137",
-          "#a87f48",
-          "#bf9a69",
-          "#d1b794",
-          "#e3d4bf",
-          "#f7f3ed"
-        ]
-      },
-      "iron": {
-        "role": "secondary",
-        "displayName": "Dark Iron",
-        "tonalRamp": [
-          "#30291d",
-          "#504530",
-          "#736345",
-          "#968159",
-          "#af9c79",
-          "#c6b89f",
-          "#ddd5c5",
-          "#f5f3ef"
-        ]
-      },
-      "cream": {
+      "bone-dim": {
         "role": "neutral",
-        "displayName": "Bone Cream",
+        "displayName": "Bone Dim",
+        "canonical": "#b4aea1",
         "tonalRamp": [
-          "#332c1a",
-          "#554a2b",
-          "#7a6a3d",
-          "#a08b50",
-          "#b8a570",
-          "#ccbf99",
-          "#e0d8c2",
-          "#f6f4ee"
+          "#23211d",
+          "#3a3732",
+          "#55524a",
+          "#736e63",
+          "#948e81",
+          "#b4aea1",
+          "#d2cdc3",
+          "#efece6"
         ]
       },
-      "cream-dim": {
+      "bone-muted": {
         "role": "neutral",
-        "displayName": "Cream Dim",
+        "displayName": "Bone Muted",
+        "canonical": "#8f897d",
         "tonalRamp": [
-          "#2a2822",
-          "#474339",
-          "#666052",
-          "#857e6b",
-          "#9f9989",
-          "#bbb6aa",
-          "#d6d3cc",
-          "#f4f3f1"
-        ]
-      },
-      "cream-muted": {
-        "role": "neutral",
-        "displayName": "Cream Muted",
-        "tonalRamp": [
-          "#2a2823",
-          "#45423a",
-          "#645f54",
-          "#827d6d",
-          "#9d988b",
-          "#b9b6ac",
-          "#d5d3cd",
-          "#f3f3f1"
+          "#22201c",
+          "#37342f",
+          "#4f4b44",
+          "#6b665c",
+          "#8f897d",
+          "#aea89c",
+          "#cdc8be",
+          "#ece9e3"
         ]
       },
       "true-black": {
         "role": "neutral",
-        "displayName": "True Black"
-      },
-      "ledger-ink": {
-        "role": "neutral",
-        "displayName": "Ledger Ink",
+        "displayName": "True Black",
+        "canonical": "#000000",
         "tonalRamp": [
-          "#2c2820",
-          "#4a4336",
-          "#6a614d",
-          "#8b7e65",
-          "#a59a83",
-          "#bfb7a6",
-          "#d8d4ca",
-          "#f4f3f0"
+          "#000000",
+          "#0b0b0a",
+          "#161614",
+          "#22211f",
+          "#2f2e2b",
+          "#3d3c38",
+          "#4c4a46",
+          "#5b5954"
         ]
+      },
+      "ground-2": {
+        "role": "neutral",
+        "displayName": "Ground 2",
+        "canonical": "#0b0b0a"
       },
       "hairline": {
         "role": "neutral",
-        "displayName": "Hairline"
+        "displayName": "Hairline",
+        "canonical": "rgba(236, 231, 219, 0.13)"
       },
       "hairline-strong": {
         "role": "neutral",
-        "displayName": "Strong Hairline"
+        "displayName": "Hairline Strong",
+        "canonical": "rgba(236, 231, 219, 0.3)"
       },
-      "gold-wash": {
-        "role": "primary",
-        "displayName": "Gold Wash"
-      },
-      "error-rose": {
-        "role": "error",
-        "displayName": "Error Rose",
-        "tonalRamp": [
-          "#3f1c0e",
-          "#692f17",
-          "#974320",
-          "#c5582a",
-          "#d9784f",
-          "#e49e81",
-          "#efc5b3",
-          "#faefea"
-        ]
+      "lit-wash": {
+        "role": "neutral",
+        "displayName": "Lit Wash",
+        "canonical": "rgba(236, 231, 219, 0.04)"
       }
     },
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "The name on home; second word in gold italic."
+        "purpose": "The home name only."
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Inner page titles in the copy pane."
-      },
-      "inscription": {
-        "displayName": "Inscription",
-        "purpose": "Engraved lines across the instrument between rules (home thesis, closing line)."
+        "purpose": "Entry titles; lines rise in one at a time."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Ledger titles and readout values."
+        "purpose": "Section and modal titles."
       },
-      "statement": {
-        "displayName": "Statement",
-        "purpose": "The one-line role under the name."
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "The Now paragraph and modal ledes."
       },
-      "ordinal": {
-        "displayName": "Ordinal",
-        "purpose": "Italic Greek ordinals on the rail, dials, ledger and listing rows."
+      "row-title": {
+        "displayName": "Row Title",
+        "purpose": "Catalogue row titles."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Paragraphs and subs, 34 to 60ch; 16px under 560px."
+        "purpose": "Prose."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Uppercase mono: readout, rail words, captions, mechanism keys."
+        "purpose": "Word labels in Inter caps: field labels, footer heads, modal subheads, tags."
       },
-      "label-key": {
-        "displayName": "Key label",
-        "purpose": "Uppercase mono 500 on keys."
+      "key": {
+        "displayName": "Key",
+        "purpose": "Key and menu text in Inter caps."
       },
-      "label-min": {
-        "displayName": "Minimum label",
-        "purpose": "Labels projected onto mechanisms; the floor for any mono text."
+      "code": {
+        "displayName": "Code",
+        "purpose": "Codes, ids, Greek plate codes, row indices, dates and the years line of plate labels only."
+      },
+      "plate-label": {
+        "displayName": "Plate Label",
+        "purpose": "Labels pinned to specimen parts, Inter caps in bone on a black halo; a mono dates line beneath."
       }
     },
     "shadows": [
       {
-        "name": "glyph-halo",
-        "value": "0 0 4px #000, 0 0 10px #000, 0 0 18px #000",
-        "purpose": "text-shadow on every label laid over a glyph field."
-      },
-      {
-        "name": "glyph-halo-small",
-        "value": "0 0 6px #000, 0 0 2px #000",
-        "purpose": "text-shadow on small projected mechanism labels."
-      },
-      {
-        "name": "hairline-ring",
-        "value": "inset 0 0 0 1px rgba(232, 226, 209, 0.26)",
-        "purpose": "Outline keys, the bezel and framed plates. Not a shadow: the interface is flat."
+        "name": "label-halo",
+        "value": "text-shadow: 0 0 6px #000, 0 0 2px #000, 0 0 12px #000",
+        "purpose": "Legibility halo behind plate labels over glyphs; not elevation."
       }
     ],
     "motion": [
       {
         "name": "ease-out",
         "value": "cubic-bezier(0.23, 1, 0.32, 1)",
-        "purpose": "Colour and state transitions (150ms on hover)."
+        "purpose": "All authored motion."
       },
       {
-        "name": "hover-response",
-        "value": "150ms",
-        "purpose": "Colour change on keys, ordinals and labels."
+        "name": "title-line-up",
+        "value": "1000ms ease-out, 120ms delay, +200ms per line, from translateY(110%)",
+        "purpose": "Entry title lines rise once."
       },
       {
-        "name": "spring-engine",
-        "value": "k=38, zeta=0.8, back-swing 0.9 rad/s, overshoot <=4%",
-        "purpose": "Engine pointer to a hovered/focused dial label; interruptible."
+        "name": "rise",
+        "value": "900ms ease-out, 280ms delay, from opacity 0 and translateY(18px)",
+        "purpose": "Entry statement and slot after the title."
       },
       {
-        "name": "spring-ledger",
-        "value": "k=42, zeta=0.82, back-swing 0.8 rad/s",
-        "purpose": "Ledger calendar dial following the lit row."
+        "name": "drift",
+        "value": "translateY(24px) to 0, linear, animation-timeline: view(), range entry 0% to entry 60%",
+        "purpose": "Scrolled content drifts into place; never hidden."
       },
       {
-        "name": "spring-rail",
-        "value": "k=260, zeta=0.78",
-        "purpose": "Rail thorn pointer sliding along the ordinal scale."
+        "name": "plate-grow",
+        "value": "shader uGrow front with a 0.14 decode band of scrambled glyphs",
+        "purpose": "The plate grows itself in on first view."
       },
       {
-        "name": "odometer-roll",
-        "value": "1100ms cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Figure numerals rolling into their wheel windows."
+        "name": "specimen-act",
+        "value": "one natural action per plate after grow-in (bouquet blooms, lily opens, dandelion sheds seeds as fields pass)",
+        "purpose": "The plate's one-off life."
       },
       {
-        "name": "page-crossfade",
-        "value": "280ms view transition",
-        "purpose": "Page-to-page crossfade; the shell stays put."
+        "name": "nav-rule",
+        "value": "::after scaleX(0) to none from the left, 260ms ease-out",
+        "purpose": "Top-line current-page and hover rule under code and word."
       },
       {
-        "name": "key-press",
-        "value": "scale(0.97)",
-        "purpose": "Active state on keys and dial labels."
+        "name": "hover",
+        "value": "150-160ms ease on color, border-color, text-decoration-color",
+        "purpose": "Hover and current-state changes."
+      },
+      {
+        "name": "press",
+        "value": "scale(0.98), 120ms ease-out",
+        "purpose": "Key active state."
+      },
+      {
+        "name": "header-hide",
+        "value": "translateY(-100%), 320ms ease-out",
+        "purpose": "Top line hides on scroll down."
+      },
+      {
+        "name": "modal",
+        "value": "opacity 240ms, translateY(12px) to 0 over 280ms ease-out",
+        "purpose": "Modal open."
       },
       {
         "name": "reduced-motion",
-        "value": "still frame, springs snapped",
-        "purpose": "prefers-reduced-motion: mechanisms render one frame, pointers jump, odometers settle; links keep working."
+        "value": "rise, line-up and drift disabled",
+        "purpose": "prefers-reduced-motion: reduce."
       }
     ],
     "breakpoints": [
       {
-        "name": "readout-xs",
-        "value": "420px"
-      },
-      {
-        "name": "phone",
+        "name": "form",
         "value": "560px"
       },
       {
-        "name": "glyph-cell-phone",
+        "name": "plate-sigil-small",
         "value": "600px"
       },
       {
-        "name": "stack",
+        "name": "plate-label-short",
+        "value": "620px"
+      },
+      {
+        "name": "rows",
+        "value": "760px"
+      },
+      {
+        "name": "entry-stack",
         "value": "900px"
       },
       {
-        "name": "readout-md",
-        "value": "1100px"
+        "name": "nav-disclosure",
+        "value": "1080px"
       }
-    ]
+    ],
+    "plateColour": {
+      "source": "public/assets/mech3d.js inkOf(); specimen colours from public/assets/specimen.js vertex colours (BLOOMS, GREEN)",
+      "uColour": "1 (default): each glyph takes its cell's own colour, saturated 1.35x, brightness 0.32 + 1.05 * tone, top tones eased 30% toward bone; 0: the bone ramp",
+      "boneRamp": {
+        "shade": "vec3(0.24, 0.235, 0.22) ~ #3d3c38",
+        "mid": "vec3(0.66, 0.64, 0.59) ~ #a8a396",
+        "highlight": "vec3(0.93, 0.91, 0.86) * 1.12 ~ bone"
+      },
+      "note": "Specimen colours are plate material, never palette tokens; the interface stays bone."
+    }
   },
   "components": [
     {
-      "name": "Outline Key",
+      "name": "Primary Key",
       "kind": "button",
-      "refersTo": "key",
-      "description": "Square key with gold corner ticks; the default action.",
-      "html": "<div style=\"background:#000;padding:24px\"><a class=\"ds-key\" href=\"#\">Download CV</a></div>",
-      "css": ".ds-key{position:relative;display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 18px;border:0;border-radius:0;background:transparent;color:#e8e2d1;box-shadow:inset 0 0 0 1px rgba(232,226,209,.26);font:500 .7rem/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;transition:background-color 150ms cubic-bezier(.23,1,.32,1),color 150ms cubic-bezier(.23,1,.32,1)}.ds-key::before,.ds-key::after{content:'';position:absolute;width:8px;height:8px;border:1px solid #c9a96e;pointer-events:none}.ds-key::before{left:-1px;top:-1px;border-right:0;border-bottom:0}.ds-key::after{right:-1px;bottom:-1px;border-left:0;border-top:0}.ds-key:hover{background:rgba(201,169,110,.08)}.ds-key:active{transform:scale(.97)}.ds-key:focus-visible{outline:2px solid #c9a96e;outline-offset:3px}"
+      "refersTo": "key-primary",
+      "description": "Bone-filled square key for the one primary action in an entry.",
+      "html": "<a class=\"ds-key ds-key-primary\" href=\"#\">Explore the work</a>",
+      "css": ".ds-key { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 0 20px; border: 1px solid rgba(236,231,219,0.3); border-radius: 0; background: #000; color: #ece7db; font: 500 0.75rem/1 Inter, system-ui, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 120ms cubic-bezier(0.23,1,0.32,1); } .ds-key-primary { background: #ece7db; border-color: #ece7db; color: #000; } .ds-key-primary:hover { background: transparent; color: #ece7db; } .ds-key:focus-visible { outline: 1px solid #ece7db; outline-offset: 3px; } .ds-key:active { transform: scale(0.98); }"
     },
     {
-      "name": "Gold Key",
+      "name": "Secondary Key",
       "kind": "button",
-      "refersTo": "key-gold",
-      "description": "The one filled primary per viewport.",
-      "html": "<div style=\"background:#000;padding:24px\"><a class=\"ds-key ds-key-gold\" href=\"#\">Write a letter</a></div>",
-      "css": ".ds-key{position:relative;display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 18px;border:0;border-radius:0;background:transparent;color:#e8e2d1;box-shadow:inset 0 0 0 1px rgba(232,226,209,.26);font:500 .7rem/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;transition:background-color 150ms cubic-bezier(.23,1,.32,1),color 150ms cubic-bezier(.23,1,.32,1)}.ds-key::before,.ds-key::after{content:'';position:absolute;width:8px;height:8px;border:1px solid #c9a96e;pointer-events:none}.ds-key::before{left:-1px;top:-1px;border-right:0;border-bottom:0}.ds-key::after{right:-1px;bottom:-1px;border-left:0;border-top:0}.ds-key:hover{background:rgba(201,169,110,.08)}.ds-key:active{transform:scale(.97)}.ds-key:focus-visible{outline:2px solid #c9a96e;outline-offset:3px}.ds-key-gold{background:#c9a96e;color:#000;box-shadow:none}.ds-key-gold::before,.ds-key-gold::after{border-color:#e8e2d1}.ds-key-gold:hover{background:#e8e2d1}"
+      "refersTo": "key-secondary",
+      "description": "Outline square key for secondary actions.",
+      "html": "<a class=\"ds-key2\" href=\"#\">Read the CV</a>",
+      "css": ".ds-key2 { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border: 1px solid rgba(236,231,219,0.3); border-radius: 0; background: #000; color: #ece7db; font: 500 0.75rem/1 Inter, system-ui, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; transition: border-color 160ms ease, transform 120ms cubic-bezier(0.23,1,0.32,1); } .ds-key2:hover { border-color: #ece7db; } .ds-key2:focus-visible { outline: 1px solid #ece7db; outline-offset: 3px; } .ds-key2:active { transform: scale(0.98); }"
     },
     {
-      "name": "Rail",
+      "name": "Top Line Navigation",
       "kind": "nav",
-      "refersTo": "rail-ordinal",
-      "description": "The pages as a dial scale: Greek ordinal over a mono word, current one cream, thorn pointer at its edge.",
-      "html": "<nav class=\"ds-rail\"><ol><li><a href=\"#\" aria-current=\"page\"><b>Α</b><span>Home</span></a></li><li><a href=\"#\"><b>Β</b><span>About</span></a></li><li><a href=\"#\"><b>Γ</b><span>Work</span></a></li><li><a href=\"#\"><b>Δ</b><span>Papers</span></a></li></ol><i class=\"ds-thorn\"></i></nav>",
-      "css": ".ds-rail{position:relative;width:104px;padding:20px 0;background:#000;border-right:1px solid rgba(232,226,209,.26)}.ds-rail ol{list-style:none;margin:0;padding:0;display:grid;gap:22px;justify-items:center;position:relative}.ds-rail ol::before{content:'';position:absolute;left:50%;top:-12px;bottom:-12px;width:1px;background:rgba(232,226,209,.26)}.ds-rail a{position:relative;display:grid;justify-items:center;gap:4px;min-width:64px;min-height:44px;padding:6px 8px;background:#000;color:#9e9887;text-decoration:none;transition:color 150ms ease-out}.ds-rail b{font:italic 400 1.4rem/1 'Cormorant Garamond',Georgia,serif;color:#c9a96e;transition:color 150ms ease-out}.ds-rail span{font:400 .7rem/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase}.ds-rail a:hover,.ds-rail a[aria-current=page],.ds-rail a[aria-current=page] b{color:#e8e2d1}.ds-rail a:focus-visible{outline:2px solid #c9a96e;outline-offset:-2px}.ds-thorn{position:absolute;right:-1px;top:26px;width:22px;height:30px;background:url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 30' fill='%23c9a96e'><path d='M22 13.2L1 15 22 16.8Z'/><path d='M12.5 14.1L17.5 6.5 16.4 14.5Z'/><path d='M12.5 15.9L17.5 23.5 16.4 15.5Z'/></svg>\") center/contain no-repeat}"
+      "refersTo": "nav-link",
+      "description": "Pages in words with small mono codes; current page by brightness and a full-width 1px ::after rule under code and word.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\"><span class=\"ds-code\">A</span>About</a><a href=\"#\" aria-current=\"page\"><span class=\"ds-code\">B</span>Work</a><a href=\"#\"><span class=\"ds-code\">Γ</span>Projects</a></nav>",
+      "css": ".ds-nav { display: flex; gap: 30px; background: #000; padding: 0 24px; border-bottom: 1px solid rgba(236,231,219,0.13); } .ds-nav a { position: relative; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; font: 400 0.875rem Inter, system-ui, sans-serif; color: #b4aea1; text-decoration: none; transition: color 150ms ease; } .ds-nav a:hover { color: #ece7db; } .ds-nav a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 11px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 260ms cubic-bezier(0.23,1,0.32,1); } .ds-nav a:hover::after, .ds-nav a[aria-current=page]::after { transform: none; } .ds-nav a[aria-current=page] { color: #ece7db; } .ds-nav a:focus-visible { outline: 1px solid #ece7db; outline-offset: 3px; } .ds-code { font: 400 0.6875rem JetBrains Mono, ui-monospace, monospace; letter-spacing: 0.08em; color: #8f897d; }"
     },
     {
-      "name": "Readout Strip",
-      "kind": "nav",
-      "refersTo": "readout",
-      "description": "Top strip: page, name, role in hairline-divided mono cells; the two actions at the right.",
-      "html": "<header class=\"ds-readout\"><span class=\"ds-ro-page\"><b>Γ</b>Work</span><span>Charbel Al Bateh</span><span class=\"ds-ro-grow\"></span><a class=\"ds-key\" href=\"#\">Download CV</a></header>",
-      "css": ".ds-key{position:relative;display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 18px;border:0;border-radius:0;background:transparent;color:#e8e2d1;box-shadow:inset 0 0 0 1px rgba(232,226,209,.26);font:500 .7rem/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;transition:background-color 150ms cubic-bezier(.23,1,.32,1),color 150ms cubic-bezier(.23,1,.32,1)}.ds-key::before,.ds-key::after{content:'';position:absolute;width:8px;height:8px;border:1px solid #c9a96e;pointer-events:none}.ds-key::before{left:-1px;top:-1px;border-right:0;border-bottom:0}.ds-key::after{right:-1px;bottom:-1px;border-left:0;border-top:0}.ds-key:hover{background:rgba(201,169,110,.08)}.ds-key:active{transform:scale(.97)}.ds-key:focus-visible{outline:2px solid #c9a96e;outline-offset:3px}.ds-readout{display:flex;align-items:center;height:52px;padding:0 28px;background:#000;border-bottom:1px solid rgba(232,226,209,.26);font:400 .7rem/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:#9e9887}.ds-readout>span{height:100%;display:flex;align-items:center;padding:0 22px;border-left:1px solid rgba(232,226,209,.12);white-space:nowrap}.ds-readout>span:first-child{padding-left:0;border-left:0}.ds-ro-page{color:#e8e2d1}.ds-ro-page b{color:#c9a96e;font-weight:400;margin-right:10px}.ds-ro-grow{flex:1;border-left:0!important}"
-    },
-    {
-      "name": "Ledger Row",
+      "name": "Catalogue Row",
       "kind": "card",
-      "refersTo": "ledger-row-active",
-      "description": "Ruled row: italic gold ordinal, gold mono chip, Cormorant title and sub, mono date; one row lit at a time.",
-      "html": "<a class=\"ds-ledger\" href=\"#\"><span class=\"ds-no\">Ι</span><span class=\"ds-main\"><span class=\"ds-chip\">Role</span><span class=\"ds-title\">AI Engineer</span><span class=\"ds-sub\">From content/home.yaml</span></span><span class=\"ds-date\">2025</span></a>",
-      "css": ".ds-ledger{display:grid;grid-template-columns:64px 1fr auto;gap:18px;align-items:baseline;padding:28px 8px;border-top:1px solid rgba(232,226,209,.28);border-bottom:1px solid rgba(232,226,209,.28);background:#000;color:#e8e2d1;text-decoration:none;transition:background-color 200ms cubic-bezier(.23,1,.32,1)}.ds-ledger:hover{background:#0b0a08}.ds-ledger:focus-visible{outline:2px solid #c9a96e;outline-offset:-2px}.ds-no{font:italic 400 1.5rem/1 'Cormorant Garamond',Georgia,serif;color:#c9a96e}.ds-main{display:grid;gap:8px}.ds-chip{font:400 .7rem/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase;color:#c9a96e}.ds-title{font:400 2rem/1.04 'Cormorant Garamond',Georgia,serif;letter-spacing:-.012em;transition:transform 240ms cubic-bezier(.23,1,.32,1)}.ds-ledger:hover .ds-title{transform:translateX(10px)}.ds-sub{color:#9e9887;font:400 .95rem/1.5 Inter,system-ui,sans-serif}.ds-date{font:400 .8rem/1 'JetBrains Mono',ui-monospace,monospace;color:#8c8676}"
+      "refersTo": "catalogue-row",
+      "description": "Numbered row: mono index, display-serif title, dim meta, mono date, chevron.",
+      "html": "<a class=\"ds-row\" href=\"#\"><span class=\"ds-idx\">Γ.01</span><span class=\"ds-title\">An agent that reads lab notebooks</span><span class=\"ds-meta\">Applied LLM</span><span class=\"ds-date\">2026</span><span class=\"ds-chev\" aria-hidden=\"true\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 14 14\"><path d=\"M4 2l5 5-5 5\" fill=\"none\" stroke=\"currentColor\"/></svg></span></a>",
+      "css": ".ds-row { display: grid; grid-template-columns: 7ch minmax(0,1fr) minmax(0,0.55fr) 15ch 20px; gap: clamp(14px, 2vw, 32px); align-items: baseline; min-height: 72px; padding: 24px 0; background: #000; color: #ece7db; text-decoration: none; border-top: 1px solid rgba(236,231,219,0.3); border-bottom: 1px solid rgba(236,231,219,0.13); } .ds-idx, .ds-date { font: 400 0.6875rem JetBrains Mono, ui-monospace, monospace; letter-spacing: 0.1em; color: #8f897d; font-variant-numeric: tabular-nums; } .ds-date { font-size: 0.75rem; text-align: right; } .ds-title { font: 400 1.4rem/1.2 'Noto Serif Display', Georgia, serif; letter-spacing: -0.01em; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.2em; text-decoration-thickness: 1px; transition: text-decoration-color 160ms ease; } .ds-meta { color: #b4aea1; font: 400 0.92rem Inter, system-ui, sans-serif; } .ds-chev { color: #8f897d; align-self: center; transition: transform 200ms cubic-bezier(0.23,1,0.32,1), color 160ms ease; } .ds-row:hover .ds-title { text-decoration-color: #ece7db; } .ds-row:hover .ds-chev { color: #ece7db; transform: translateX(4px); } .ds-row:focus-visible { outline: 1px solid #ece7db; outline-offset: 3px; }"
     },
     {
-      "name": "Thorned Sigil",
-      "kind": "custom",
-      "description": "Bezel corner: bracket, two curved stems, filled barbs leaning back to the corner. Four corners only, mirrored by CSS.",
-      "html": "<div class=\"ds-bezel\"><span class=\"ds-sigil\"><svg viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M1 48V1h47\" stroke-width=\"1.5\"/><path d=\"M1 1c9.5 9 17 13.5 30 16M1 1c9 9.5 13.5 17 16 30\" stroke-width=\"1.3\"/><path d=\"M31 17c3.6.8 6.8 2.8 9.2 6.6M17 31c.8 3.6 2.8 6.8 6.6 9.2\" stroke-width=\"1.1\"/><path d=\"M48 1c5 0 9.6 1.4 14 4.6M1 48c0 5 1.4 9.6 4.6 14\" stroke-width=\"1.1\" stroke-opacity=\".7\"/><path d=\"M9.57 1.00L7.85 5.20L12.43 1.00ZM1.00 9.57L5.20 7.85L1.00 12.43ZM19.23 1.00L17.10 6.20L22.77 1.00ZM1.00 19.23L6.20 17.10L1.00 22.77ZM29.50 1.00L27.70 5.40L32.50 1.00ZM1.00 29.50L5.40 27.70L1.00 32.50ZM38.91 1.00L37.60 4.20L41.09 1.00ZM1.00 38.91L4.20 37.60L1.00 41.09ZM10.12 5.86L10.51 1.99L12.28 7.02ZM17.08 9.58L17.56 4.84L19.72 10.98ZM24.58 13.58L24.95 9.92L26.62 14.66ZM5.86 10.12L1.99 10.51L7.02 12.28ZM9.58 17.08L4.84 17.56L10.98 19.72ZM13.58 24.58L9.92 24.95L14.66 26.62Z\" fill=\"currentColor\" stroke=\"none\"/></svg></span></div>",
-      "css": ".ds-bezel{position:relative;width:240px;height:140px;background:#000;box-shadow:inset 0 0 0 1px rgba(232,226,209,.26)}.ds-sigil{position:absolute;left:-1px;top:-1px;width:84px;height:84px;color:#c9a96e}.ds-sigil svg{width:100%;height:100%;display:block}"
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "field-input",
+      "description": "Bottom-ruled field; errors double the rule in bone and are worded, never coloured.",
+      "html": "<div class=\"ds-field\"><label for=\"ds-e\">Email</label><input id=\"ds-e\" placeholder=\"you@lab.org\" aria-invalid=\"true\"><p class=\"ds-err\">Add an address I can reply to.</p></div>",
+      "css": ".ds-field { display: grid; gap: 8px; background: #000; padding: 16px; } .ds-field label { font: 500 0.6875rem/1 Inter, system-ui, sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: #8f897d; } .ds-field input { min-height: 48px; padding: 12px 0; border: 0; border-bottom: 1px solid rgba(236,231,219,0.3); border-radius: 0; background: transparent; color: #ece7db; font: 400 1.05rem/1.4 Inter, system-ui, sans-serif; caret-color: #ece7db; transition: border-color 150ms ease; } .ds-field input::placeholder { color: #8f897d; } .ds-field input:focus { outline: none; border-bottom-color: #ece7db; } .ds-field input[aria-invalid=true] { border-bottom: 2px solid #ece7db; } .ds-err { margin: 0; font: 400 0.88rem Inter, system-ui, sans-serif; color: #ece7db; } .ds-err::before { content: '! '; font-family: JetBrains Mono, monospace; }"
     },
     {
-      "name": "Inscription Band",
-      "kind": "custom",
-      "description": "An engraved line across the instrument between rules, gold + registration marks, one gold italic phrase.",
-      "html": "<section class=\"ds-ins\"><p>Teaching machines to <em>hesitate</em> before they speak.</p></section>",
-      "css": ".ds-ins{position:relative;padding:56px 32px;background:#000;border-top:1px solid rgba(232,226,209,.26);border-bottom:1px solid rgba(232,226,209,.26)}.ds-ins::before,.ds-ins::after{content:'+';position:absolute;top:18px;color:#c9a96e;font:400 .8rem/1 'JetBrains Mono',ui-monospace,monospace}.ds-ins::before{left:22px}.ds-ins::after{right:22px}.ds-ins p{margin:0;max-width:18ch;font:400 3rem/.98 'Cormorant Garamond',Georgia,serif;letter-spacing:-.03em;color:#e8e2d1;text-wrap:balance}.ds-ins em{font-style:italic;color:#c9a96e}"
+      "name": "Tag",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "Square hairline chip in Inter caps.",
+      "html": "<span class=\"ds-tag\">LLM agents</span>",
+      "css": ".ds-tag { display: inline-block; padding: 6px 10px; border: 1px solid rgba(236,231,219,0.13); border-radius: 0; background: #000; font: 500 0.6875rem/1 Inter, system-ui, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: #b4aea1; }"
     },
     {
-      "name": "Mechanism Label",
+      "name": "Plate Caption",
       "kind": "custom",
-      "description": "A projected dial label over the glyph field: italic gold ordinal over a mono word, black halo, cream when lit, 44px target.",
-      "html": "<div class=\"ds-field\"><pre>  .:-=+*#%@@%#*+=-:.\n |/-\\|/-\\ :=+*#%@%*\n  .:-=+*#%@@%#*+=-:.</pre><a class=\"ds-dl\" href=\"#\"><b>Γ</b><span>Work</span></a><a class=\"ds-dl is-on\" href=\"#\"><b>Δ</b><span>Publications</span></a></div>",
-      "css": ".ds-field{position:relative;display:flex;gap:24px;align-items:center;padding:20px;background:#000}.ds-field pre{position:absolute;inset:8px;margin:0;color:#8c6a3c;font:400 12px/1.2 'JetBrains Mono',ui-monospace,monospace;opacity:.8}.ds-dl{position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:44px;min-height:44px;padding:6px 10px;color:#c9a96e;text-decoration:none;text-shadow:0 0 4px #000,0 0 10px #000,0 0 18px #000;transition:color 150ms cubic-bezier(.23,1,.32,1)}.ds-dl b{font:italic 400 1.45rem/1 'Cormorant Garamond',Georgia,serif}.ds-dl span{font:400 .7rem/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;background:rgba(0,0,0,.72);padding:2px 4px}.ds-dl.is-on,.ds-dl:hover{color:#e8e2d1}.ds-dl:focus-visible{outline:2px solid #c9a96e;outline-offset:2px}.ds-dl:active{transform:scale(.97)}"
+      "description": "Caption bar under the glyph plate: Greek plate code, then the caption.",
+      "html": "<figure class=\"ds-plate\"><div class=\"ds-plate-ground\" aria-hidden=\"true\">.  *    +  .</div><figcaption><span class=\"ds-pc\">Plate Ε</span><span>A sectioned nautilus, one chamber per project</span></figcaption></figure>",
+      "css": ".ds-plate { margin: 0; background: #000; border-right: 1px solid rgba(236,231,219,0.13); } .ds-plate-ground { height: 160px; display: grid; place-items: center; font: 400 0.75rem JetBrains Mono, monospace; color: #ff8a5c; } .ds-plate figcaption { display: flex; gap: 14px; align-items: baseline; min-height: 52px; padding: 18px 24px; border-top: 1px solid rgba(236,231,219,0.13); color: #ece7db; font: 400 0.95rem Inter, system-ui, sans-serif; } .ds-pc { font: 400 0.6875rem JetBrains Mono, monospace; letter-spacing: 0.1em; text-transform: uppercase; color: #b4aea1; }"
+    },
+    {
+      "name": "Plate Label",
+      "kind": "custom",
+      "refersTo": "spec-label",
+      "description": "Label pinned to a specimen part, clamped inside the plate; Inter caps in bone on a black halo with a mono dates line.",
+      "html": "<div class=\"ds-pl\"><a class=\"ds-sl\" href=\"#\"><b>Chamber 03</b><span>2024 to 2025</span></a></div>",
+      "css": ".ds-pl { position: relative; height: 120px; background: #000; padding: 40px 24px; } .ds-sl { display: inline-flex; flex-direction: column; gap: 3px; padding: 4px 6px; white-space: nowrap; font: 500 0.6875rem/1.15 Inter, system-ui, sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: #ece7db; text-shadow: 0 0 6px #000, 0 0 2px #000, 0 0 12px #000; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.3em; transition: text-decoration-color 150ms ease; } .ds-sl b { font-weight: 500; } .ds-sl span { font-family: JetBrains Mono, ui-monospace, monospace; letter-spacing: 0.06em; color: #b4aea1; } .ds-sl:hover { text-decoration-color: #ece7db; } .ds-sl:focus-visible { outline: 1px solid #ece7db; outline-offset: 3px; }"
+    },
+    {
+      "name": "Plate Sigil",
+      "kind": "custom",
+      "refersTo": "plate-sigil",
+      "description": "The cybersigil: a small thorned bracket on each of a plate's four corners, bone dim, no glow; nowhere else.",
+      "html": "<div class=\"ds-ps\"><span class=\"ds-sg tl\"><svg viewBox=\"0 0 34 34\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\"><path d=\"M1 30V1h29\" stroke-width=\"1.2\"/><path d=\"M1 1c4 5 8 9 13 13\" stroke-width=\"1\"/><path d=\"M7.9 1L9 4.2L10.1 1ZM1 7.9L4.2 9L1 10.1ZM15.7 1L17 4.8L18.3 1ZM1 15.7L4.8 17L1 18.3Z\" fill=\"currentColor\" stroke=\"none\"/></svg></span><span class=\"ds-sg br\"><svg viewBox=\"0 0 34 34\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\"><path d=\"M1 30V1h29\" stroke-width=\"1.2\"/><path d=\"M1 1c4 5 8 9 13 13\" stroke-width=\"1\"/><path d=\"M7.9 1L9 4.2L10.1 1ZM1 7.9L4.2 9L1 10.1ZM15.7 1L17 4.8L18.3 1ZM1 15.7L4.8 17L1 18.3Z\" fill=\"currentColor\" stroke=\"none\"/></svg></span></div>",
+      "css": ".ds-ps { position: relative; height: 160px; background: #000; border: 1px solid rgba(236,231,219,0.13); } .ds-sg { position: absolute; width: 34px; height: 34px; color: #b4aea1; pointer-events: none; } .ds-sg svg { width: 100%; height: 100%; overflow: visible; } .ds-sg.tl { left: 14px; top: 14px; } .ds-sg.br { right: 14px; bottom: 14px; transform: scale(-1, -1); }"
     }
   ],
   "narrative": {
-    "northStar": "The Instrument",
-    "overview": "The first computer was Greek, and this site is built as one. Every page sits inside the same fixed, engraved instrument: a thin bezel with gold ruler scales along its top and right edges, four thorned gold sigils at its corners, a left rail where the pages are a dial scale of Greek ordinals with a thorn pointer, and a mono readout strip across the top. Under that shell each page opens in two panes: copy on the left, a working mechanism on the right. The mechanism is the page's identity: the Antikythera Engine on home, an inscription plate on About, an arch of role wheels on Work, a calendar ring on Publications, a spiral back dial on Projects, an armillary and epicycle on Look, a typing crank on Contact, a slipping wheel on 404, a pinion that drops in on Thanks, and a rack and pinion rolled by scroll in every footer.\n\nEvery mechanism is a lit three.js model (gold, bronze, dark iron and marble parts; warm key light from the upper left, gold rim, room reflections) drawn through one GPU ASCII pass: tone-mapped luminance picks a glyph from the ramp ` .:-=+*#%@`, strong edges switch to directional strokes `| / - \\`, and the ink runs from deep burnished gold in shade through gold to cream in highlight. A loupe under the pointer shows the lit metal itself, ringed in gold. The result reads as engraving on black: solid, lit and mechanical, never flat ASCII art and never a raw 3D render.\n\nDensity is low and deliberate: one gold primary per viewport, one lit (cream) entry per dial, scale or list, hairline rules instead of surfaces. The voice is Cormorant set large and tight with a gold italic phrase; the instrument speaks in small tracked JetBrains Mono. Motion is physical: springs with a small back-swing and under 4% overshoot, cranks with inertia, and still frames under reduced motion.",
+    "northStar": "The Fragment Catalogue",
+    "overview": "The site is a museum catalogue of fragments. Each page is one entry: a large, quiet plate (a natural-history specimen modelled in 3D and rendered as ASCII glyphs in the specimen's own colours) holds seven of twelve columns at full viewport height, sticky while the entry beside it scrolls, with a caption beneath (\"Plate <Greek code> · …\"). The entry itself is a display-serif title, one statement, at most two keys and a few fact rows. Below the entry sit the page's numbered catalogue rows (Γ.01, Γ.02 …), ruled by hairlines.\n\nThe interface is monochrome by conviction and the specimens are not. Chrome is bone ink on true black, in three strengths, with hairlines of the same bone; whatever is current or primary is marked by brightness, fill and a rule, never by colour. Colour lives only inside the plates: lilies, a nautilus, a monarch, amethyst and coral, each glyph taking its cell's own saturated colour. The one ornament is a small thorned bracket (the cybersigil) on each corner of every plate. The world rejects both the dev-portfolio template and the previous instrument costume: no bezel, rail, readout, ordinal dial, gold or engraved Garamond.\n\nMotion is quiet and one-off. The title rises line by line once, the plate grows itself in behind a band of scrambled glyphs that decode into the specimen, which then does one small natural thing (a bouquet blooms, a lily opens, a dandelion sheds seeds), and stars drift on the empty ground. Scrolled content is never hidden; it only drifts into place.",
     "keyCharacteristics": [
-      "True black ground, cream text, one gold; no tinted grounds, no second accent.",
-      "A fixed instrument shell (bezel, ruler scales, rail, readout) on every page.",
-      "Two-pane page heads: copy left (5fr), mechanism right (7fr).",
-      "Every object is a lit bronze/gold/marble 3D model drawn as gold glyphs.",
-      "Square keys with gold corner ticks; 1px hairline panes; Greek ordinals as wayfinding.",
-      "Spring motion that answers on the next frame and can be interrupted.",
-      "Content is never invented: unconfirmed content stays a visible placeholder."
+      "One plate and one entry per page, then numbered rows.",
+      "Bone ink in three strengths on true black for the interface; full colour only inside the plates.",
+      "Square corners, 1px bone hairlines, no shadows.",
+      "Noto Serif Display for the voice, Inter for text and caps labels, JetBrains Mono only for codes, ids and dates.",
+      "The glyph plate is the only image; it is a drawn specimen, not a photograph."
     ],
     "rules": [
       {
-        "name": "The One Gold Rule",
-        "body": "Gold is the only chromatic colour in the interface. Bronze and iron exist only as 3D material inside the glyph pass.",
+        "name": "The No Hue Rule",
+        "body": "There is no accent hue in the interface; the plates are full colour. Primary, current and error states are expressed with brightness, a bone fill, an underline or a thicker rule. Legacy token names (`--accent`, `--gold`) and the `.key-gold` class resolve to bone; the names are history, not a hue. No specimen colour leaves the plate as a CSS colour.",
         "section": "colors"
       },
       {
-        "name": "The True Black Rule",
-        "body": "Grounds are #000, never tinted or graded. Panes are separated by 1px cream hairlines, not by lighter surfaces.",
+        "name": "The Specimen Sets the Colour Rule",
+        "body": "With the shader's `uColour` uniform at 1 (the default, in `public/assets/mech3d.js`), each glyph takes its cell's own colour, saturated 1.35x, brightness from the tone, hot highlights easing toward bone. The colour comes from the specimen's vertex colours in `public/assets/specimen.js` (bloom palettes, stem and leaf greens). `uColour` 0 restores the bone ramp (shade ≈ #3d3c38, mid ≈ #a8a396, highlight ≈ bone). Specimen colours are plate material, never palette tokens.",
         "section": "colors"
       },
       {
-        "name": "The Lit Word Rule",
-        "body": "In any scale, dial or list, inactive entries are gold (or dim cream) and exactly one entry, the current or hovered one, turns cream.",
-        "section": "colors"
-      },
-      {
-        "name": "The One Primary Rule",
-        "body": "One filled gold key per viewport. On home the readout's letter key drops to an outline key so the hero key is the only gold.",
-        "section": "colors"
-      },
-      {
-        "name": "The Error Exception",
-        "body": "Error Rose is the one sanctioned non-gold hue and appears only when a field is invalid.",
-        "section": "colors"
-      },
-      {
-        "name": "The Gold Italic Rule",
-        "body": "Emphasis in a Cormorant line is a gold italic `em`, one phrase per line. Bold is never the emphasis device in display type.",
+        "name": "The Mono Is for Codes Rule",
+        "body": "Mono appears only where the content is a code, an id or a date. A word label is Inter caps, never mono.",
         "section": "typography"
       },
       {
-        "name": "The Speaks / Measures Rule",
-        "body": "Voice (name, titles, statements, inscriptions, ordinals) is Cormorant. Instrument (keys, readout, labels, dates, captions) is uppercase tracked JetBrains Mono.",
-        "section": "typography"
-      },
-      {
-        "name": "The Eleven Pixel Floor",
-        "body": "No mono text below 0.6875rem (11px), including labels projected onto mechanisms.",
-        "section": "typography"
-      },
-      {
-        "name": "The Instrument Frame Rule",
-        "body": "The bezel, scales, rail and readout are fixed and identical on every page. Pages change what is inside the frame, never the frame.",
-        "section": "layout"
-      },
-      {
-        "name": "The Two Pane Rule",
-        "body": "Every page head is copy on the left and its mechanism on the right (stacked on phones, copy first). The 404 and Thanks pages keep the pairing in a simpler grid: heading across, sub-line beside the mechanism, the way on beneath.",
-        "section": "layout"
-      },
-      {
-        "name": "The Lit Metal Rule",
-        "body": "Shading lives in the mechanism's light, not in the interface. No drop shadows, glows or blurs on interface elements.",
+        "name": "The Plate Holds the Depth Rule",
+        "body": "Only the glyph plate is dimensional. Interface surfaces stay flat and hairline-ruled.",
         "section": "elevation"
       },
       {
-        "name": "The Halo Rule",
-        "body": "Any text placed over glyphs carries the black halo; legibility beats ornament.",
+        "name": "The Three-Quarter Bloom Rule",
+        "body": "Every bloom is seen at a three-quarter angle and has irregular petals (each turned, leaned and scaled a little differently by seed), so no bloom ever reads as a regular six-pointed figure.",
         "section": "elevation"
-      },
-      {
-        "name": "The Square Key Rule",
-        "body": "No pills and no rounded corners on controls. A key is a square outline with gold corner ticks.",
-        "section": "shapes"
-      },
-      {
-        "name": "The Thorns on the Frame Rule",
-        "body": "Thorned sigils appear on the four bezel corners and as the rail pointer, nowhere else.",
-        "section": "shapes"
       }
     ],
     "dos": [
-      "**Do** keep the ground true black and use 1px cream hairlines to divide panes, rows and figures.",
-      "**Do** draw every object as a lit 3D model through the shared ASCII pass (ramp ` .:-=+*#%@`, edge strokes `| / - \\`, ink deep gold to gold to cream).",
-      "**Do** give every page a mechanism in the right pane at the shared 3/4 tilt.",
-      "**Do** pair every Greek ordinal with a word (recognition over recall), and light exactly one entry cream.",
-      "**Do** use square keys with gold corner ticks, and one gold key per viewport.",
-      "**Do** put the black halo behind any text laid over glyphs, and keep mono text at 0.6875rem or larger.",
-      "**Do** keep rail ordinals, keys and dial labels at 44px or larger, and focus outlines at 2px gold.",
-      "**Do** move with springs (stiffness about 38 to 42, damping ratio about 0.8, a small back-swing, at most 4% overshoot) that can be interrupted, and answer the pointer on the next frame.",
-      "**Do** render still frames and snap springs under reduced motion; links must still work.",
-      "**Do** leave unconfirmed content as a visible placeholder; never invent facts."
+      "Do give every page one plate across seven columns and one entry in the remaining columns, then numbered rows.",
+      "Do mark the current or primary thing with bone brightness, a bone fill or a 1px rule (in the top line, the full-width `::after` rule under code and word).",
+      "Do show every bloom at a three-quarter angle with irregular petals (each petal turned, leaned and scaled a little differently), so no bloom reads as a regular six-pointed figure.",
+      "Do keep colour inside the plates, and keep plate labels clamped inside the plate.",
+      "Do keep small text at bone muted (#8f897d) or brighter.",
+      "Do set codes, ids and dates in JetBrains Mono, and word labels in Inter caps.",
+      "Do keep corners square and structure in 1px bone hairlines.",
+      "Do let scrolled content drift into place (24px on a view timeline) and stay visible without it; honour reduced motion.",
+      "Do signal errors with a 2px bone rule and a worded message."
     ],
     "donts": [
-      "**Don't** use pills, rounded corners, frosted glass or drop shadows on interface elements.",
-      "**Don't** tint the ground or add a second accent hue; bronze and iron stay inside the glyph pass.",
-      "**Don't** place thorned sigils anywhere but the four bezel corners and the rail pointer, and never give them a glow.",
-      "**Don't** show a raw 3D render outside the loupe, or flat hand-typed ASCII art in place of a lit model.",
-      "**Don't** put a kicker or eyebrow label above a title; the rail and readout already name the page.",
-      "**Don't** add destinations or actions to the chrome beyond the seven pages and the two actions."
+      "Don't introduce an accent hue in the interface, gold included; specimen colours never become CSS colours.",
+      "Don't show a bloom face-on or with six identical petals.",
+      "Don't use the thorned sigil anywhere but the four corners of a plate, or give it a glow.",
+      "Don't bring back the instrument costume: bezel, rail, readout, ordinal dial, Cormorant.",
+      "Don't set word labels in mono, or put an eyebrow or kicker above a title.",
+      "Don't add drop shadows, rounded corners or photographic imagery.",
+      "Don't hide content until it scrolls into view.",
+      "Don't colour errors; no red, rose or amber."
     ]
   }
 }

@@ -1,9 +1,9 @@
 ---
-/* The instrument head: two panes under the readout strip. Left, the page's
-   copy (title, sub, caption as a mono readout; the page's name and ordinal are already in the rail and the readout); right, the page's own
-   mechanism (passed in the `stage` slot). Recognition over recall: the ordinal
-   matches the rail and every dial on the site. */
+/* The catalogue entry: the page's plate (its mechanism, in the `stage` slot)
+   across seven columns with its caption beneath, and the entry text in the
+   last four. Pages may add to the entry through the `entry` slot. */
 import { page, md, absolute } from "../lib/content";
+import PlateSigils from "./PlateSigils.astro";
 
 interface Props {
   pageKey: string;
@@ -21,14 +21,18 @@ const crumbLd = current && home && absolute(home.href) ? JSON.stringify({
   ],
 }) : null;
 ---
-<section class="page-hero ihead">
+<section class="entry page-hero">
   {crumbLd && <script type="application/ld+json" is:inline set:html={crumbLd} />}
-  <div class="ihead-copy">
-    <h1 class="display page-title ihead-title">{hero.title.map((line) => <span class="line-reveal hero-line"><span set:html={md(line)} /></span>)}</h1>
-    <p class="page-sub ihead-sub rise" set:html={md(hero.sub)} />
-    <p class="ihead-caption rise"><span aria-hidden="true">+</span>{hero.caption}</p>
-  </div>
-  <div class="ihead-panel stage page-stage page-stage--mech">
-    {Astro.slots.has("stage") && <slot name="stage" />}
+  <figure class="plate-wrap">
+    <div class="ihead-panel stage page-stage page-stage--mech">
+      {Astro.slots.has("stage") && <slot name="stage" />}
+      <PlateSigils />
+    </div>
+    <figcaption class="plate-cap"><span class="code" aria-hidden="true">Plate {current?.greek}</span><span>{hero.caption}</span></figcaption>
+  </figure>
+  <div class="entry-text">
+    <h1 class="entry-title">{hero.title.map((line) => <span class="line-reveal hero-line"><span set:html={md(line)} /></span>)}</h1>
+    <p class="entry-sub rise" set:html={md(hero.sub)} />
+    {Astro.slots.has("entry") && <div class="entry-slot rise"><slot name="entry" /></div>}
   </div>
 </section>

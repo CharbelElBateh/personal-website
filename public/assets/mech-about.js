@@ -1,254 +1,398 @@
 /* ==========================================================================
-   The inscription plate (Β · About) — a fragment of a bronze cover plate in 3D,
-   drawn in ASCII by mech3d.
+   Plate Β (about) — a ringed gas giant, drawn in coloured glyphs by mech3d.
+   The picture is ray-traced: every texel sends a ray from the eye at an oblate
+   planet (Saturn's flattening, polar radius 0.902), its ring plane and its
+   moons, and each surface is lit by one distant sun fixed to the planet, so
+   turning the plate walks the eye round from the day side to the night side.
 
-   The mechanism was cased in wood with bronze cover plates, and the back plate
-   carried an engraved Greek text describing what the dials showed (Freeth et
-   al., Nature 444, 2006; Bitsakis & Jones, "The inscriptions of the Antikythera
-   Mechanism", Almagest 7, 2016). What survives are fragments: a straight
-   original edge or two, a ruled border, and a broken outline everywhere else.
+   What the trace gives, with lengths in equatorial radii:
+   - rings laid out as Saturn's: D 1.11, C 1.24, B 1.53, the Cassini division
+     1.95 to 2.03, A to 2.27 with the Encke and Keeler gaps, and the narrow F
+     ring at 2.33; each radius has an optical depth τ;
+   - ring brightness from single scattering in a plane layer (Chandrasekhar,
+     Radiative Transfer, 1950, ch. 9): the lit face reflects
+     μ0/(μ0+μ)·(1 − e^(−τ(1/μ0+1/μ))) and the far face transmits
+     μ0/(μ0−μ)·(e^(−τ/μ0) − e^(−τ/μ)), so from below the dense B ring goes dark
+     and the thin C ring and Cassini division shine;
+   - a phase function of two parts: large icy bodies that scatter back, and
+     dust that scatters forward (Henyey-Greenstein), so the F ring and the thin
+     rings flare when the sun is behind the planet;
+   - the planet's shadow across the rings, the rings' shadow on the planet
+     (sunlight thinned by e^(−τ/μ0)), ring-shine on the night side, and moon
+     shadows on the cloud tops;
+   - an atmosphere of belts and zones sheared by zonal jets, a white storm with
+     a wake, ovals, the north polar hexagon, limb darkening, a reddened
+     terminator and a thin haze that glows along the limb.
 
-   Here: a thick bronze fragment in two layers, so every cut is real geometry
-   with walls. Its original left and bottom edges keep an engraved border; the
-   rest is a jagged fracture. One inscription only: the monogram C·B (the site's
-   mark, the initials of site.yaml's name), cut large enough that each stroke is
-   several glyphs wide. The cuts' floors are fresh metal, the brightest thing on
-   the plate; their walls catch a raking light from the upper left. Every word
-   about Charbel stays real text on the page (one readable thing beats many
-   unreadable ones).
-
-   View: about 25° of yaw and 12° of pitch, so the fracture's broken face and the
-   plate's thickness show (a 3D object, not a banner).
-
-   Motion (design-laws motion.md):
-   - The raking light drifts a little along the upper left (≈ 20 s a pass), so the
-     cut walls catch and lose it (§10 secondary action; slow, never competing with
-     reading).
-   - The plate leans a degree or two toward the pointer on a damped follow
-     (§13 interruptible); the loupe shows the lit metal itself.
-   - Reduced motion: the light holds, no lean (§14).
+   Seen edge-on the rings are drawn as a slab one glyph thick, so they never
+   vanish. The trace runs in a small off-screen target
+ (a few texels per glyph cell)
+   shown by a quad that fills the panel. Drag, swipe or tilt orbits the eye
+   (opts.onSpin). A tap or click swings a cratered moon past the eye.
    ========================================================================== */
+import * as THREE from "three";
 import { createMechanism, REDUCE } from "./mech3d.js";
 
-const TAU = Math.PI * 2;
-const DEG = Math.PI / 180;
-const PW = 4.4, PH = 3.0;                 // the plate before it broke, world units
-const DEPTH = 0.46, CUT = 0.08;           // base slab thickness; depth of the engraving (top layer)
-const YAW = 25 * DEG, PITCH = 12 * DEG;   // camera bearing: right of and above the plate
-const LH = 1.6, SW = 0.36;                // monogram letter height and stroke width
-const SWEEP_S = 20;
+const host = document.querySelector(".ip-plate") || document.querySelector(".ip");
 
-// deterministic noise: the plate is the same fragment on every visit
-const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
-const norm = ([x, y]) => { const l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
-const arcPts = (cx, cy, r, a0, a1, n = 28) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + ((a1 - a0) * i) / n; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; });
+const R_RING = 2.34;                 // outer edge of what is fitted to the panel (the F ring)
+const DIST = 18;                     // eye distance, in planet radii
+const SUN_ELEV = 0.46;               // sun's height above the ring plane (rad); Saturn's largest is 0.466
+const NM = 4;                        // three moons on orbits, and the one that swings past
+const FLY_S = 5.2;                   // length of a swing-past (s)
 
-/** A stroke of width w along a polyline, as a closed outline (mitred corners). */
-function strokeLine(pts, w) {
-  const L = [], R = [];
-  for (let i = 0; i < pts.length; i++) {
-    const p = pts[i], a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
-    const d0 = i > 0 ? norm([p[0] - a[0], p[1] - a[1]]) : null, d1 = i < pts.length - 1 ? norm([b[0] - p[0], b[1] - p[1]]) : null;
-    const d = d0 && d1 ? norm([d0[0] + d1[0], d0[1] + d1[1]]) : d0 || d1;
-    const k = w / 2 / Math.max(0.3, d0 && d1 ? d0[0] * d[0] + d0[1] * d[1] : 1);
-    L.push([p[0] - d[1] * k, p[1] + d[0] * k]); R.push([p[0] + d[1] * k, p[1] - d[0] * k]);
+const VERT = "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }";
+const TRACE = /* glsl */ `
+  precision highp float;
+  varying vec2 vUv;
+  uniform mat3 uRot;                 // planet frame → eye frame
+  uniform vec3 uSun;                 // toward the sun, planet frame
+  uniform vec2 uView;                // half-extent of the view at the planet, in radii
+  uniform float uTime, uGain;
+  uniform vec4 uMoon[${NM}];         // centre (planet frame), radius
+  const float DIST = ${DIST.toFixed(1)}, OB = 0.902, PI = 3.14159265, TAU = 6.2831853;
+  const float SPIN = 0.045, FLOW_T = 14.0, JET = 0.05;   // body rotation (rad/s); shear cycle (s); jet strength
+  const float HATM = 0.03, HRING = 0.026;
+
+                              // scale height of the limb haze
+  const vec3 SQ = vec3(1., 1. / OB, 1.);                  // squashes the spheroid to a unit sphere
+
+  float h1(float n) { return fract(sin(n * 127.1 + 31.7) * 43758.5453); }
+  float h3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+  float n1(float x) { float i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(h1(i), h1(i + 1.), f); }
+  float n3(vec3 p) {
+    vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+    return mix(mix(mix(h3(i), h3(i + vec3(1, 0, 0)), f.x), mix(h3(i + vec3(0, 1, 0)), h3(i + vec3(1, 1, 0)), f.x), f.y),
+               mix(mix(h3(i + vec3(0, 0, 1)), h3(i + vec3(1, 0, 1)), f.x), mix(h3(i + vec3(0, 1, 1)), h3(i + vec3(1, 1, 1)), f.x), f.y), f.z);
   }
-  return [...L, ...R.reverse()];
-}
+  float fbm(vec3 p) { float a = 0.5, s = 0.; for (int i = 0; i < 4; i++) { s += a * n3(p); p = p * 2.03 + vec3(7.1, 3.3, 5.7); a *= 0.5; } return s / 0.9375; }
+  float gauss(float x) { return exp(-x * x); }
+  float band(float r, float a, float b, float w) { return smoothstep(a - w, a + w, r) * (1. - smoothstep(b - w, b + w, r)); }
+  // Henyey-Greenstein, scaled so an isotropic scatterer gives 1
+  float hg(float c, float g) { float g2 = g * g; return (1. - g2) / pow(max(1. + g2 - 2. * g * c, 1e-4), 1.5); }
 
-const root = document.querySelector(".ip");
-if (root) init(root);
+  /* ---- rings: optical depth at radius r; w is the radial footprint of the sample (detail finer than w is averaged out) */
+  float ringTau(float r, float w) {
+    float e = max(w, 0.004);
+    float f1 = 1. - smoothstep(0.25, 0.9, w * 40.), f2 = 1. - smoothstep(0.25, 0.9, w * 110.), f3 = 1. - smoothstep(0.25, 0.9, w * 260.);
+    float fine = 0.45 * mix(0.5, n1(r * 40. + 2.), f1) + 0.33 * mix(0.5, n1(r * 110. + 9.), f2) + 0.22 * mix(0.5, n1(r * 260.), f3);
+    float tau = 0.02 * band(r, 1.11, 1.235, e);                                                              // D
+    tau += band(r, 1.239, 1.527, e) * (0.07 + 0.2 * smoothstep(0.5, 0.8, mix(0.5, n1(r * 46.), f1)) + 0.08 * smoothstep(1.40, 1.527, r));   // C, with its plateaus
+    tau += band(r, 1.527, 1.951, e) * (1.0 + 2.4 * smoothstep(1.55, 1.70, r)) * (0.45 + 1.1 * fine);         // B
 
-function init(root) {
-  const host = root.querySelector(".ip-plate");
-  const src = JSON.parse(root.querySelector("[data-plate-data]")?.textContent || "{}");
-  if (!host || !src.name) return;
-  const words = src.name.trim().split(/\s+/);
-  const initials = [words[0][0], words[words.length - 1][0]].map((c) => c.toUpperCase());
-  const x0 = -PW / 2, x1 = PW / 2, y0 = -PH / 2, y1 = PH / 2;
-
-  /* ---------------------------------------------------------- outline: two original edges, one long break */
-  // The fracture's course (counter-clockwise, from the bottom edge round to the top edge), roughened
-  // by midpoint displacement so it reads as broken metal, not a drawn curve.
-  let frac = [
-    [x0 + 3.5, y0], [x0 + 3.95, y0 + 0.42], [x1 - 0.02, y0 + 0.95], [x1 - 0.12, y0 + 1.55],
-    [x0 + 3.85, y0 + 1.98], [x0 + 3.3, y1 - 0.42], [x0 + 2.55, y1 - 0.16], [x0 + 1.95, y1],
-  ];
-  for (let level = 0, amp = 0.14, seed = 1; level < 4; level++, amp *= 0.52) {
-    const next = [frac[0]];
-    for (let k = 0; k < frac.length - 1; k++) {
-      const [ax, ay] = frac[k], [bx, by] = frac[k + 1], len = Math.hypot(bx - ax, by - ay);
-      const j = (hash(seed++ * 7.3) - 0.5) * 2 * amp * Math.min(1, len / 0.5);
-      next.push([(ax + bx) / 2 - ((by - ay) / len) * j, (ay + by) / 2 + ((bx - ax) / len) * j], [bx, by]);
+    tau += band(r, 1.951, 2.027, e) * (0.05 + 0.1 * mix(0.5, n1(r * 150.), f2));                              // Cassini division
+    float gaps = (1. - 0.95 * band(r, 2.203, 2.223, e * 0.6)) * (1. - 0.8 * band(r, 2.250, 2.257, e * 0.5)); // Encke, Keeler (drawn wide enough to read)
+    tau += band(r, 2.027, 2.269, e) * (0.62 - 0.9 * (r - 2.027) + 0.35 * (fine - 0.5) + 0.25 * exp(-(r - 2.03) * 40.)) * gaps;   // A
+    float fr = (r - 2.335) / max(0.013, e); tau += 0.3 * exp(-fr * fr);                                       // F
+    return max(tau, 0.);
+  }
+  /* ---- sunlight reaching P past the planet: 1 in the open, 0 in the umbra; the edge is soft and reddened by the air */
+  vec3 planetShadow(vec3 P) {
+    vec3 o = P * SQ, d = normalize(uSun * SQ); float tc = -dot(o, d);
+    if (tc < 0.) return vec3(1.);
+    float w = 0.012 + 0.016 * tc, s = smoothstep(1. - w, 1. + 1.5 * w, length(o + d * tc));
+    return pow(vec3(s), vec3(1., 1.7, 2.6));
+  }
+  float moonShadow(vec3 P) {
+    float s = 1.;
+    for (int i = 0; i < ${NM}; i++) {
+      vec3 c = uMoon[i].xyz - P; float R = uMoon[i].w, tc = dot(c, uSun);
+      if (R > 0. && tc > 0.) s *= smoothstep(R * 0.7, R * 1.25, length(c - uSun * tc));
     }
-    frac = next;
+    return s;
   }
-  const outline = [
-    [x0 + 0.05, y0], ...frac,
-    [x0 + 0.28, y1], [x0 + 0.1, y1 - 0.05], [x0, y1 - 0.24],          // a chipped upper-left corner
-    [x0, y0 + 0.06],
-  ];
-
-  /* ---------------------------------------------------------- the cuts */
-  // the ruled border along the surviving edges, stopping short of the break
-  const holes = [strokeLine([[x0 + 1.72, y1 - 0.2], [x0 + 0.22, y1 - 0.2], [x0 + 0.22, y0 + 0.22], [x0 + 3.28, y0 + 0.22]], 0.075)];
-  const islands = [];
-  // the monogram: geometric capitals cut as outlines (holes in the top layer); the B's counters stay as islands
-  const cy = -0.08, gap = 0.2, cW = LH * 0.86, dotR = 0.14, bW = LH * 0.66;
-  const left = x0 + 0.34 + (3.2 - (cW + gap + dotR * 2 + gap + bW)) / 2;
-  const letters = {
-    C(xl) {
-      const ro = LH / 2, ri = ro - SW, open = 42 * DEG, sx = cW / (2 * ro), ccx = xl + cW / 2;
-      const pts = [...arcPts(0, 0, ro, open, TAU - open, 40), ...arcPts(0, 0, ri, TAU - open, open, 40)];
-      holes.push(pts.map(([x, y]) => [ccx + x * sx, cy + y]));
-    },
-    B(xl) {
-      const yt = cy + LH / 2, yb = cy - LH / 2, hu = LH * 0.47, ymid = yt - hu;
-      const ru = hu / 2, rl = (LH - hu) / 2, eu = xl + bW * 0.88, el = xl + bW;
-      holes.push([
-        [xl, yb], [el - rl, yb], ...arcPts(el - rl, yb + rl, rl, -Math.PI / 2, Math.PI / 2).slice(1, -1), [el - rl, ymid],
-        [eu - ru, ymid], ...arcPts(eu - ru, ymid + ru, ru, -Math.PI / 2, Math.PI / 2).slice(1, -1), [eu - ru, yt], [xl, yt],
-      ]);
-      const wall = SW * 0.92, bar = SW * 0.42;
-      const counter = (bot, top, ext) => {
-        const r = (top - bot) / 2, c = ext - wall - r;
-        return [[xl + SW, bot], [c, bot], ...arcPts(c, bot + r, r, -Math.PI / 2, Math.PI / 2).slice(1, -1), [c, top], [xl + SW, top]];
-      };
-      islands.push(counter(ymid + bar, yt - SW * 0.82, eu), counter(yb + SW * 0.82, ymid - bar, el));
-    },
-  };
-  // only the letters drawn here can be cut; any other initials leave the plate uninscribed
-  const drawable = initials.every((c) => letters[c]);
-  if (drawable) {
-    letters[initials[0]](left);
-    holes.push(arcPts(left + cW + gap + dotR, cy, dotR, 0, TAU, 20));            // the interpunct
-    letters[initials[1]](left + cW + gap + dotR * 2 + gap);
+  /* ---- light leaving the rings at P toward the eye (rgb), and how much of what lies behind they hide (a) */
+  vec4 ringShade(vec3 P, float r, vec3 V, float w) {
+    float tau = ringTau(r, w);
+    if (tau < 1e-4) return vec4(0.);
+    float mu = max(abs(V.y), 0.03), mu0 = max(abs(uSun.y), 0.03);
+    float cosA = dot(V, uSun), al = acos(clamp(cosA, -1., 1.));
+    float pBack = (8. / (3. * PI)) * (sin(al) + (PI - al) * cosA) * (1. + 0.45 * exp(-al * 6.));   // a Lambert sphere, with an opposition surge
+    float fRing = gauss((r - 2.335) / 0.03);
+    float dust = max(mix(0.3, 0.035, smoothstep(0.06, 0.9, tau)), 0.85 * fRing);
+    float ph = (1. - dust) * pBack + dust * (min(hg(-cosA, 0.8), 30.) + 0.6 * hg(-cosA, 0.45));
+    float S;
+    if (V.y * uSun.y > 0.) S = mu0 / (mu0 + mu) * (1. - exp(-tau * (1. / mu0 + 1. / mu))) * (1. + 0.6 * (1. - exp(-tau)));   // lit face (the last factor: light scattered more than once)
+    else { float dm = mu0 - mu; S = abs(dm) < 0.015 ? tau / mu0 * exp(-tau / mu0) : mu0 / dm * (exp(-tau / mu0) - exp(-tau / mu)); S = 2.6 * S + 0.045 * (1. - exp(-tau)); }   // far face; lifted, with a floor for light scattered many times through the thick rings
+    vec3 alb = mix(vec3(0.50, 0.46, 0.42), vec3(1.0, 0.82, 0.58), smoothstep(0.05, 1.2, tau)) * mix(vec3(1., 0.88, 0.72), vec3(1.), smoothstep(1.5, 2.15, r));
+    float f1 = 1. - smoothstep(0.25, 0.9, w * 23.), f2 = 1. - smoothstep(0.25, 0.9, w * 61.);
+    alb *= 0.7 + 0.6 * (0.6 * mix(0.5, n1(r * 23. + 5.), f1) + 0.4 * mix(0.5, n1(r * 61.), f2));   // ringlets differ in brightness as well as in depth
+    // spokes: smudges of dust lifted off the B ring, turning with the planet; dark in back-scattered light, bright in forward
+    float az = atan(P.z, P.x) - uTime * 0.11;
+    float sp = smoothstep(0.45, 0.95, sin(az * 5. + 1.) * sin(az * 13. + r * 9.)) * band(r, 1.64, 1.9, 0.05);
+    float op = 1. - exp(-tau / mu);
+    vec3 sun = planetShadow(P) * moonShadow(P);
+    vec3 col = alb * (0.25 * ph * S * 1.35 * (1. + sp * (cosA > 0. ? -0.3 : 0.6)) * sun + 0.004 * op);
+    return vec4(col, op);
   }
 
-  /* ---------------------------------------------------------- surface maps: patina and hammering */
-  const TEX = 1024, mapCv = document.createElement("canvas"), bumpCv = document.createElement("canvas");
-  for (const c of [mapCv, bumpCv]) { c.width = TEX; c.height = Math.round((TEX * PH) / PW); }
-  {
-    const g = mapCv.getContext("2d"), b = bumpCv.getContext("2d"), H = mapCv.height;
-    g.fillStyle = "#6e5634"; g.fillRect(0, 0, TEX, H);
-    for (let k = 0; k < 260; k++) {
-      g.fillStyle = `rgba(${hash(k) < 0.55 ? "52, 44, 26" : "214, 184, 128"}, ${0.07 + hash(k * 7.7) * 0.1})`;
-      g.beginPath(); g.arc(hash(k * 3.3) * TEX, hash(k * 9.1) * H, 10 + hash(k * 4.4) * 60, 0, TAU); g.fill();
+  /* ---- cloud tops: colour at q, a unit vector in the planet frame */
+  vec3 atmos(vec3 q) {
+    float lat = asin(clamp(q.y, -1., 1.));
+    // zonal winds: a broad fast jet on the equator, alternating jets toward the poles
+    float u = 9. * exp(-lat * lat * 8.) + 2.2 * cos(lat * 13.) * (1. - smoothstep(0.3, 1.45, abs(lat)));
+    // shear without unbounded winding: two copies of the pattern, each sheared for FLOW_T seconds, cross-faded half a cycle apart
+    float turb = 0., streak = 0.;
+    for (int k = 0; k < 2; k++) {
+      float ph = fract(uTime / FLOW_T + 0.5 * float(k)), wgt = 1. - abs(2. * ph - 1.);
+      float a = uTime * SPIN + u * (ph - 0.5) * FLOW_T * JET + 2.3 * float(k), c = cos(a), s = sin(a);
+      vec3 p = vec3(c * q.x + s * q.z, q.y, -s * q.x + c * q.z);
+      turb += wgt * fbm(p * vec3(3., 9., 3.));
+      streak += wgt * fbm(p * vec3(7., 30., 7.) + 11.);
     }
-    // corrosion thickens toward the break (upper right)
-    for (let k = 0; k < 500; k++) {
-      const u = 0.45 + hash(k * 1.7) * 0.55, v = hash(k * 2.9) ** 1.5;
-      if (u - 0.45 < v * 0.4) continue;
-      g.fillStyle = `rgba(30, 26, 16, ${0.25 + hash(k * 6.1) * 0.35})`;
-      g.beginPath(); g.arc(u * TEX, v * H, 2 + hash(k * 5.3) * 6, 0, TAU); g.fill();
+    float la = lat + 0.07 * (turb - 0.5);
+    float b = 0.5 * n1(la * 5.5 + 4.) + 0.32 * n1(la * 13. + 1.) + 0.18 * n1(la * 29. + 7.);
+    b = clamp((b - 0.5) * 2.6 + 0.5 + 0.25 * (streak - 0.5), 0., 1.);
+    vec3 col = mix(vec3(0.50, 0.21, 0.06), vec3(0.85, 0.50, 0.18), smoothstep(0.12, 0.45, b));          // belts
+    col = mix(col, vec3(1.0, 0.80, 0.46), smoothstep(0.42, 0.8, b));                                      // zones
+    col = mix(col, vec3(1.0, 0.80, 0.48) * (0.9 + 0.2 * streak), 0.4 * exp(-la * la * 26.));             // the bright equatorial zone
+    col = mix(col, vec3(0.50, 0.63, 0.80) * (0.55 + 0.6 * b), 0.62 * smoothstep(0.5, 1.2, la));           // the north runs blue-grey
+    col = mix(col, vec3(0.86, 0.52, 0.30) * (0.6 + 0.5 * b), 0.35 * (1. - smoothstep(-1.3, -0.6, la)));          // the far south warmer
+    col *= 0.78 + 0.44 * streak;
+
+    // storms ride with the body
+    float a0 = uTime * SPIN, c0 = cos(a0), s0 = sin(a0);
+    vec3 qb = vec3(c0 * q.x + s0 * q.z, q.y, -s0 * q.x + c0 * q.z);
+    float lon = atan(qb.z, qb.x);
+    // a great white storm in the northern mid-latitudes, its head leading a long turbulent wake
+    float dl = mod(lon - 2.0 + PI, TAU) - PI, dy = la - 0.62;
+    float head = exp(-(dl * dl / 0.012 + dy * dy / 0.005));
+    float wake = smoothstep(-0.05, 0.12, dl) * (1. - smoothstep(0.9, 2.3, dl)) * exp(-dy * dy / 0.004) * smoothstep(0.3, 0.7, fbm(qb * vec3(11., 26., 11.) + 3.));
+    col = mix(col, vec3(1.0, 0.97, 0.9), clamp(0.9 * head + 0.6 * wake, 0., 1.));
+    // ovals: a red one in the north tropics, a dark one with a pale collar in the south
+    vec2 e1 = vec2((mod(lon + 0.4 + PI, TAU) - PI) * cos(0.3) / 0.16, (la - 0.30) / 0.07); float d1 = length(e1);
+    col = mix(col, vec3(0.80, 0.22, 0.07), 0.85 * (1. - smoothstep(0.55, 1., d1))); col *= 1. + 0.3 * gauss((d1 - 1.15) / 0.2);
+    vec2 e2 = vec2((mod(lon - 4.3 + PI, TAU) - PI) * cos(0.8) / 0.13, (la + 0.80) / 0.06); float d2 = length(e2);
+    col = mix(col, vec3(0.25, 0.13, 0.07), 0.8 * (1. - smoothstep(0.5, 1., d2))); col *= 1. + 0.4 * gauss((d2 - 1.2) / 0.2);
+
+    // the north polar hexagon: a six-sided jet round a dark, blue pole with a bright-walled eye
+    float rho = PI * 0.5 - lat, th = lon + uTime * 0.01;
+    float x = rho / (0.27 * 0.866 / cos(mod(th, PI / 3.) - PI / 6.));
+    vec3 pole = vec3(0.20, 0.33, 0.46) * (0.75 + 0.35 * sin(x * 16.) * 0.5 + 0.3 * streak);
+    col = mix(col, pole, (1. - smoothstep(0.9, 1.06, x)));
+    col += vec3(0.75, 0.62, 0.36) * gauss((x - 1.) / 0.09) * 0.75;
+    col = mix(col, vec3(0.05, 0.09, 0.14), (1. - smoothstep(0.035, 0.075, rho))); col += vec3(0.5, 0.55, 0.6) * gauss((rho - 0.085) / 0.02) * 0.5;
+    return col;
+  }
+  vec3 planet(vec3 P, vec3 V) {
+    vec3 N = normalize(P * SQ * SQ), L = uSun;
+    float mu0 = dot(N, L), mu = max(dot(N, V), 0.), cosA = dot(V, L);
+    vec3 alb = atmos(normalize(P * SQ));
+    float day = pow(clamp((mu0 + 0.06) / 1.06, 0., 1.), 0.8);
+    float limb = mix(0.55, 1., pow(mu, 0.6));                                              // limb darkening
+    vec3 tint = mix(vec3(1.0, 0.5, 0.24), vec3(1.), smoothstep(-0.06, 0.32, mu0));          // long paths through the air redden the terminator
+    float sh = 1.;
+    if (P.y * L.y < 0.) {                                                                   // the rings stand between this point and the sun
+      vec3 q = P + L * (-P.y / L.y);
+      sh = exp(-ringTau(length(q.xz), 0.012) / max(abs(L.y), 0.03));
     }
-    // the face is worn brighter toward the upper left, where the light rakes in, and darkens toward the break
-    const lit = g.createRadialGradient(TEX * 0.12, H * 0.1, 0, TEX * 0.12, H * 0.1, TEX * 0.95);
-    lit.addColorStop(0, "rgba(255, 226, 170, 0.42)"); lit.addColorStop(0.45, "rgba(255, 226, 170, 0.1)"); lit.addColorStop(1, "rgba(0, 0, 0, 0.45)");
-    g.fillStyle = lit; g.fillRect(0, 0, TEX, H);
-    b.fillStyle = "#808080"; b.fillRect(0, 0, TEX, H);
-    b.filter = "blur(1.5px)";
-    for (let k = 0; k < 1400; k++) {
-      b.fillStyle = hash(k * 11.3) < 0.5 ? "rgba(0,0,0,0.35)" : "rgba(255,255,255,0.3)";
-      b.beginPath(); b.arc(hash(k * 13.7) * TEX, hash(k * 17.1) * H, 2 + hash(k * 19.9) * 7, 0, TAU); b.fill();
-    }
+    sh *= moonShadow(P);
+    vec3 col = alb * tint * day * limb * sh * 1.9;
+    // ring-shine: the lit face of the rings is a lamp for the night on its own side of the ring plane
+    float night = 1. - smoothstep(-0.15, 0.2, mu0);
+    col += alb * vec3(1.0, 0.86, 0.66) * night * (0.13 * smoothstep(-0.05, 0.6, N.y * sign(L.y)) + 0.035) * limb;
+    // haze: a thin bright skin at the limb, strongest where the sun shines through it toward the eye
+    float rim = pow(1. - mu, 5.), lit = smoothstep(-0.22, 0.2, mu0);
+    col += vec3(0.72, 0.80, 1.0) * rim * lit * sh * (0.25 + 0.35 * min(hg(-cosA, 0.6), 10.));
+    return col;
   }
 
-  /* ---------------------------------------------------------- the model */
-  let plateGroup, key, rake;
-  const fitPts = [];
-  const mech = createMechanism(host, ({ THREE, scene, group, materials: M }) => {
-    plateGroup = group;
-    key = scene.children.find((o) => o.isDirectionalLight);          // mech3d's warm key: it becomes the rake
-    const mkShape = (pts, holePts = []) => {
-      const s = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)));
-      for (const h of holePts) s.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y))));
-      return s;
-    };
-    const mkTex = (cv, srgb) => {
-      const t = new THREE.CanvasTexture(cv);
-      t.repeat.set(1 / PW, 1 / PH); t.offset.set(0.5, 0.5);         // cap UVs are world x, y (ExtrudeGeometry)
-      if (srgb) t.colorSpace = THREE.SRGBColorSpace;
-      t.anisotropy = 8; return t;
-    };
-    // matte, warm metals: flat faces take the light and read as dense glyphs (as mech-404.js legible())
-    const face = new THREE.MeshStandardMaterial({ color: 0xffffff, map: mkTex(mapCv, true), bumpMap: mkTex(bumpCv), bumpScale: 1.4, metalness: 0.45, roughness: 0.62 });
-    const walls = new THREE.MeshStandardMaterial({ color: 0xc9a066, metalness: 0.5, roughness: 0.45, emissive: 0x3a2810, emissiveIntensity: 1 });
-    const fresh = new THREE.MeshStandardMaterial({ color: 0xf0d08e, metalness: 0.45, roughness: 0.3, emissive: 0xd8b070, emissiveIntensity: 1.7 });
-    // the body's broken faces: bright, raw metal, so the thickness reads as a lit band along the break
-    const body = new THREE.MeshStandardMaterial({ color: 0xd9b57a, metalness: 0.5, roughness: 0.42, emissive: 0x4a3414, emissiveIntensity: 1 });
-
-    // top layer: the face, with the cuts as holes; its walls are the cut walls and the fracture
-    const bt = 0.03;
-    const topGeo = new THREE.ExtrudeGeometry(mkShape(outline, holes), { depth: CUT, bevelEnabled: true, bevelThickness: bt, bevelSize: bt, bevelSegments: 2, curveSegments: 12 });
-    topGeo.translate(0, 0, -(CUT + bt));
-    group.add(new THREE.Mesh(topGeo, [face, walls]));
-    for (const isl of islands) {
-      const g = new THREE.ExtrudeGeometry(mkShape(isl), { depth: CUT, bevelEnabled: true, bevelThickness: bt, bevelSize: bt * 0.5, bevelSegments: 2, curveSegments: 12 });
-      g.translate(0, 0, -(CUT + bt)); group.add(new THREE.Mesh(g, [face, walls]));
+  /* ---- moons */
+  float craters(vec3 p) {
+    vec3 i = floor(p), f = fract(p); float c = 0.;
+    for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) for (int z = -1; z <= 1; z++) {
+      vec3 g = vec3(float(x), float(y), float(z)), id = i + g;
+      vec3 o = vec3(h3(id), h3(id + 7.3), h3(id + 13.9));
+      float d = length(g + o - f) / (0.16 + 0.3 * h3(id + 3.1));
+      c += 0.55 * smoothstep(0.72, 1., d) * (1. - smoothstep(1., 1.3, d)) - 0.4 * (1. - smoothstep(0., 0.85, d));   // bright rim, dark floor
     }
-    // base slab: its front is the floor of every cut (fresh, bright metal); its sides are the body
-    const bb = 0.06;
-    const baseGeo = new THREE.ExtrudeGeometry(mkShape(outline), { depth: DEPTH - 2 * bb, bevelEnabled: true, bevelThickness: bb, bevelSize: 0.03, bevelSegments: 3, curveSegments: 12 });
-    baseGeo.translate(0, 0, -(CUT + DEPTH - bb));
-    group.add(new THREE.Mesh(baseGeo, [fresh, body]));
-
-    // rivets on the surviving corners
-    const rivet = new THREE.SphereGeometry(0.08, 20, 12);
-    const gold = M.gold.clone(); gold.metalness = 0.6; gold.roughness = 0.38;
-    for (const [rx, ry] of [[x0 + 0.42, y1 - 0.42], [x0 + 0.42, y0 + 0.42], [x0 + 3.05, y0 + 0.42]]) {
-      const r = new THREE.Mesh(rivet, gold); r.position.set(rx, ry, 0); r.scale.z = 0.6; group.add(r);
+    return c;
+  }
+  vec3 moon(int i, vec3 n, vec3 P, vec3 V) {
+    float mu0 = dot(n, uSun), mu = max(dot(n, V), 0.);
+    vec3 sun = planetShadow(P);
+    if (i == 0) {                                                                           // a hazy orange moon: soft terminator, a blue skin of high haze
+      vec3 alb = vec3(1.0, 0.60, 0.20) * (0.9 + 0.2 * n1(n.y * 7. + 2.));
+      float day = pow(clamp((mu0 + 0.25) / 1.25, 0., 1.), 1.1);
+      return (alb * day * mix(0.6, 1., mu) * 1.5 + vec3(0.45, 0.6, 1.0) * pow(1. - mu, 3.) * smoothstep(-0.4, 0.3, mu0) * 0.7) * sun;
     }
+    float day = pow(max(mu0, 0.), 0.75);
+    if (i == 1) return vec3(0.96, 0.98, 1.0) * (0.85 + 0.25 * n3(n * 5.)) * day * 1.7 * sun;     // a small world of clean ice
+    if (i == 2) return vec3(0.66, 0.63, 0.60) * clamp(0.8 + 0.5 * fbm(n * 3.) + 0.5 * craters(n * 2.6), 0.2, 1.6) * day * 1.5 * sun;
+    // the one that swings past: old ice, cratered at two scales, a darker hemisphere crossed by bright fractures
+    float cr = craters(n * 3.2) + 0.5 * craters(n * 7.5 + 5.);
+    float frac_ = (1. - smoothstep(0., 0.035, abs(fbm(n * 2.2 + 9.) - 0.5))) * smoothstep(0.1, 0.6, n3(n * 1.3 + 4.));
+    vec3 alb = mix(vec3(0.50, 0.44, 0.38), vec3(0.92, 0.90, 0.86), smoothstep(0.35, 0.65, fbm(n * 1.6 + 2.)));
+    alb = alb * clamp(0.85 + 0.6 * cr, 0.25, 1.7) + vec3(0.5, 0.52, 0.55) * frac_;
+    return alb * day * mix(0.7, 1., mu) * 1.2 * sun * moonShadow(P + n * 0.02);
+  }
 
-    // light: the key rakes in low from the upper left, and a near lamp there gives the face a
-    // falloff (a flat face under a distant light is one even tone: in glyphs, a flat banner)
-    rake = new THREE.PointLight(0xffdcae, 16, 0, 2); scene.add(rake);
-    const side = new THREE.DirectionalLight(0xe0b878, 3); side.position.set(6, 3.5, 1.5); scene.add(side);  // shows the broken face
-    for (const o of scene.children) if (o.isAmbientLight) o.intensity = 0.35;
+  void main() {
+    vec2 p = vUv * 2. - 1.;
+    vec3 ro = vec3(0., 0., DIST) * uRot, rd = normalize(vec3(p * uView, -DIST)) * uRot;   // v * M = Mᵀ v: eye frame → planet frame
+    vec3 V = -rd;
+    // ring plane
+    float tR = -ro.y / rd.y; vec3 PR = ro + rd * tR; float r = length(PR.xz);
+    float wr = clamp(fwidth(r), 0., 0.2);
+    // the planet: a spheroid, intersected as a unit sphere in squashed space
+    vec3 o = ro * SQ, d = rd * SQ; float A = dot(d, d), B = dot(o, d), C = dot(o, o) - 1., disc = B * B - A * C;
+    float tP = disc > 0. ? (-B - sqrt(disc)) / A : -1.;
+    float tO = 1e9; int mi = -1;
+    if (tP > 0.) tO = tP;
+    for (int i = 0; i < ${NM}; i++) {
+      float R = uMoon[i].w; if (R <= 0.) continue;
+      vec3 oc = ro - uMoon[i].xyz; float b = dot(oc, rd), c = dot(oc, oc) - R * R, h = b * b - c;
+      if (h > 0.) { float t = -b - sqrt(h); if (t > 0. && t < tO) { tO = t; mi = i; } }
+    }
+    vec3 cO = vec3(0.); float solid = 0.;
+    if (mi >= 0) { vec3 P = ro + rd * tO; cO = moon(mi, (P - uMoon[mi].xyz) / uMoon[mi].w, P, V); solid = 1.; }
+    else if (tP > 0.) { cO = planet(ro + rd * tP, V); solid = 1.; }
 
-    for (const [x, y] of outline) for (const z of [0, -(CUT + DEPTH)]) fitPts.push(new THREE.Vector3(x, y, z));
-  }, {
-    cols: 150, cell: [5.5, 8], fov: 40,
-    onResize: ({ W, H, camera }) => fitView(camera, W, H),
-  });
-  if (!mech) return;
-  // three.js marks its canvas data-engine="three.js rNNN"; boot.js looks up the home Engine's host
-  // by [data-engine], so unmarked it would mount a second Engine inside this canvas (one context).
-  mech.renderer.domElement.removeAttribute("data-engine");
-
-  /** Camera on the YAW/PITCH bearing, aimed and distanced so the plate fills the panel with a margin. */
-  function fitView(camera, W, H) {
-    const dir = camera.position.clone().set(Math.sin(YAW) * Math.cos(PITCH), Math.sin(PITCH), Math.cos(YAW) * Math.cos(PITCH));
-    const aim = camera.position.clone().set(0, 0, -0.1), q = aim.clone(), right = aim.clone(), up = aim.clone();
-    const margin = W / H < 1.1 ? 0.92 : 0.86, tanV = Math.tan((camera.fov * Math.PI) / 360);
-    let d = 12;
-    for (let it = 0; it < 6; it++) {
-      camera.position.copy(aim).addScaledVector(dir, d); camera.lookAt(aim); camera.updateMatrixWorld();
-      let lx = Infinity, hx = -Infinity, ly = Infinity, hy = -Infinity;
-      for (const p of fitPts) {
-        q.copy(p).project(camera);
-        lx = Math.min(lx, q.x); hx = Math.max(hx, q.x); ly = Math.min(ly, q.y); hy = Math.max(hy, q.y);
+    // the haze seen past the limb, where the ray clears the planet
+    vec3 glow = vec3(0.); float tG = -B / A;
+    if (tP < 0. && tG > 0. && tG < tO) {
+      vec3 pc = o + d * tG; float bb = length(pc);
+      vec3 Nl = normalize(pc * SQ); float mu0 = dot(Nl, uSun);
+      float sh = 1.;
+      if (Nl.y * uSun.y < 0.) { vec3 q = Nl + uSun * (-Nl.y / uSun.y); sh = exp(-ringTau(length(q.xz), 0.012) / max(abs(uSun.y), 0.03)); }
+      glow = mix(vec3(1.0, 0.62, 0.36), vec3(0.72, 0.80, 1.0), smoothstep(-0.1, 0.25, mu0))
+           * exp(-(bb - 1.) / HATM) * smoothstep(-0.26, 0.12, mu0) * sh * (0.35 + 0.5 * min(hg(dot(rd, uSun), 0.6), 10.));
+    }
+    vec3 col = vec3(0.); float T = 1.;
+    if (tR > 0. && tR < tO && r > 1.09 && r < 2.42) {
+      vec4 rc = ringShade(PR, r, V, wr);
+      if (tG < tR) { col += glow + rc.rgb; T = 1. - rc.a; }
+      else { col += rc.rgb; T = 1. - rc.a; col += T * glow; }
+    } else {
+      col += glow;
+      // seen edge-on the rings have no area, but they are a slab some tens of metres thick, drawn here as thick as a glyph:
+      // a ray that misses the plane inside the rings may still cross the slab's outer wall
+      float aw = dot(rd.xz, rd.xz), bw = dot(ro.xz, rd.xz), hw = bw * bw - aw * (dot(ro.xz, ro.xz) - 2.269 * 2.269);
+      if (hw > 0.) {
+        float sq = sqrt(hw), t1 = (-bw - sq) / aw, t2 = (-bw + sq) / aw;
+        float y1 = abs(ro.y + rd.y * t1), y2 = abs(ro.y + rd.y * t2), tw = y1 < HRING ? t1 : t2;   // the near wall if the ray meets it
+        if (!(tR > t1 && tR < t2) && tw > 0. && tw < tO) {
+          float k = 1. - smoothstep(0.5 * HRING, HRING, y1 < HRING ? y1 : y2), cA = dot(V, uSun);
+          col += vec3(0.95, 0.80, 0.58) * k * (0.12 + 0.5 * max(cA, 0.) + 0.08 * min(hg(-cA, 0.7), 8.)) * planetShadow(ro + rd * tw);
+          T = 1. - k;
+        }
       }
-      // recentre on the projected box (in the camera's own axes), then scale the distance to fit
-      right.set(1, 0, 0).applyQuaternion(camera.quaternion); up.set(0, 1, 0).applyQuaternion(camera.quaternion);
-      aim.addScaledVector(right, ((lx + hx) / 2) * d * tanV * camera.aspect * 0.8).addScaledVector(up, ((ly + hy) / 2) * d * tanV * 0.8);
-      d *= Math.max((hx - lx) / 2, (hy - ly) / 2) / margin;
     }
-    camera.position.copy(aim).addScaledVector(dir, d); camera.lookAt(aim); camera.updateMatrixWorld();
+    col += T * cO;
+    col = max(mix(vec3(dot(col, vec3(0.2126, 0.7152, 0.0722))), col, 1.35), 0.) * uGain;
+    float cover = 1. - T * (1. - solid);
+    float m = max(col.r, max(col.g, col.b));
+    // dark but solid ground keeps a trace of alpha: too little to draw a glyph, enough that mech3d puts no star there
+    float a = max(smoothstep(0.004, 0.06, m), cover * 0.055);
+    gl_FragColor = vec4(col * a, a);                                   // premultiplied, as mech3d's glyph pass expects
   }
+`;
 
-  let lean = [0, 0];
-  mech.onFrame((t, dt) => {
-    // raking light from the upper left, drifting a little along the top (cosine ease at the turns)
-    const p = REDUCE ? 0.35 : 0.5 - 0.5 * Math.cos((t / SWEEP_S) * TAU);
-    if (key) key.position.set(-6.5 + 2.2 * p, 4.2 - 0.8 * p, 2.2);
-    if (rake) rake.position.set(-2.9 + 1.4 * p, 2.1 - 0.3 * p, 1.1);
-    // lean toward the pointer, damped (≈ 140 ms), a degree or two
-    const ptr = mech.pointer, r = host.getBoundingClientRect();
-    const goal = ptr && !REDUCE ? [(ptr[0] / r.width - 0.5) * 0.07, (ptr[1] / r.height - 0.5) * 0.05] : [0, 0];
-    const f = 1 - Math.exp(-dt * 7);
-    lean = [lean[0] + (goal[0] - lean[0]) * f, lean[1] + (goal[1] - lean[1]) * f];
-    plateGroup.rotation.y = lean[0]; plateGroup.rotation.x = lean[1];
+if (host) {
+  const phone = innerWidth < 600;
+  const rt = new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+  const moons = Array.from({ length: NM }, () => new THREE.Vector4(0, 0, 0, 0));
+  const uniforms = { uRot: { value: new THREE.Matrix3() }, uSun: { value: new THREE.Vector3() }, uView: { value: new THREE.Vector2(1, 1) }, uTime: { value: 0 }, uGain: { value: 1 }, uMoon: { value: moons } };
+  const traceMat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: TRACE, uniforms, depthTest: false, depthWrite: false, blending: THREE.NoBlending });
+  const traceScene = new THREE.Scene(); traceScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), traceMat));
+  const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+  /* pose: the pole leans toward the eye (we look down on the lit face of the rings) and rolls to one side */
+  let tiltX = 0.3, roll = 0.3, pxPerR = 100, vw = 1, vh = 1, quality = 1, slow = 0, dirty = 3;
+  let yaw = 0, pitch = 0;
+  const base = new THREE.Matrix4(), m4 = new THREE.Matrix4(), tmp = new THREE.Matrix4(), toPlanet = new THREE.Matrix3();
+  const sizeRt = () => {
+    const k = (phone ? 0.8 : 0.7) * quality, w = Math.max(8, Math.round(vw * k)), h = Math.max(8, Math.round(vh * k));
+    if (rt.width !== w || rt.height !== h) rt.setSize(w, h);
+    dirty = 3;
+  };
+  let camAz = 0;
+  const setPose = () => {
+    base.makeRotationX(tiltX).multiply(tmp.makeRotationZ(roll));
+    // the sun: from the upper left and a little toward the eye in the resting pose, then fixed to the planet at SUN_ELEV above the rings
+    const inv = new THREE.Matrix3().setFromMatrix4(base).transpose();
+    const s = new THREE.Vector3(-0.52, 0.3, 0.8).normalize().applyMatrix3(inv);
+    const k = Math.cos(SUN_ELEV) / Math.hypot(s.x, s.z);
+    uniforms.uSun.value.set(s.x * k, Math.sin(SUN_ELEV), s.z * k);
+    const c = new THREE.Vector3(0, 0, 1).applyMatrix3(inv); camAz = Math.atan2(c.z, c.x);   // where the eye stands, as an angle round the rings
+  };
+
+  /* the swing-past: a moon crosses between the eye and the planet, in the eye's frame, so it passes in front from any angle */
+  const fly = { on: false, t: 0, dir: 1, y: -0.3 };
+  const launch = () => { if (fly.on || REDUCE) return; fly.on = true; fly.t = 0; fly.dir = -fly.dir; fly.y = -0.55 + 0.5 * Math.random(); };
+  const v = new THREE.Vector3();
+
+  const mech = createMechanism(host, ({ group, scene }) => {
+    scene.environmentIntensity = 0;
+    scene.children.forEach((o) => { if (o.isLight) o.intensity = 0; });          // the picture carries its own light
+    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+      vertexShader: VERT,
+      fragmentShader: "uniform sampler2D tMap; varying vec2 vUv; void main(){ gl_FragColor = texture2D(tMap, vUv); }",
+      uniforms: { tMap: { value: rt.texture } }, blending: THREE.NoBlending, depthTest: false, depthWrite: false,
+    }));
+    quad.frustumCulled = false;
+    group.add(quad);
+  }, {
+    stars: true,
+    onSpin: (y, p) => { yaw = y; pitch = p; },
+    onResize: ({ W, H }) => {
+      vw = W; vh = H;
+      const wide = W > 700 && W / H > 1.15;
+      // wide head: centred, the ring system about three-fifths of the width; small or tall panel: the planet over half the width, the rings running off the sides
+      roll = wide ? 0.3 : 0.52;
+      pxPerR = (wide ? Math.min(0.6 * W, 1.02 * H) : 1.22 * Math.min(W, H)) / (2 * R_RING);
+      setPose(); sizeRt();
+    },
   });
-  host.dataset.cut = drawable ? initials.join("·") : "";
+
+  if (!mech) { rt.dispose(); traceMat.dispose(); }
+  else {
+    // a tap or click that is not a drag swings the moon past
+    let down = null;
+    host.addEventListener("pointerdown", (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+    host.addEventListener("pointerup", (e) => {
+      if (!down) return;
+      const still = Math.hypot(e.clientX - down.x, e.clientY - down.y) < 8 && performance.now() - down.t < 500;
+      down = null;
+      if (still && !(e.target.closest && e.target.closest("a, button, input, textarea, label"))) launch();
+    });
+
+    const ORBITS = [                                        // radius of the orbit, size, where it starts (rad, from the eye's side)
+      { a: 3.95, R: 0.092, at: 0.62 }, { a: 2.74, R: 0.05, at: -2.35 }, { a: 3.25, R: 0.06, at: 2.6 },
+    ];
+    let intro = REDUCE ? 1 : 0, shown = false, idle = 0;
+    mech.onFrame((t, dt) => {
+      if (!REDUCE && quality > 0.55) { slow = dt > 1 / 38 ? slow + 1 : Math.max(0, slow - 2); if (slow > 45) { quality = Math.max(0.55, quality * 0.8); slow = 0; sizeRt(); } }
+      // arrival: the planet draws nearer and brightens as the glyph front climbs the panel
+      const g = host.dataset.grow;
+      if (intro < 1 && (g === "on" || g === "done" || g === undefined)) intro = Math.min(1, intro + dt / 2.6);
+      const e = 1 - (1 - intro) ** 3, s = pxPerR * (0.8 + 0.2 * e);
+      uniforms.uView.value.set(vw / 2 / s, vh / 2 / s);
+      uniforms.uGain.value = e;
+      uniforms.uTime.value = 20 + t;
+
+      m4.makeRotationX(pitch + 0.01 * Math.sin(t * 0.23)).multiply(tmp.makeRotationY(yaw)).multiply(base);
+      uniforms.uRot.value.setFromMatrix4(m4);
+      toPlanet.copy(uniforms.uRot.value).transpose();
+
+      ORBITS.forEach((o, i) => {
+        const ang = camAz + o.at + t * 0.5 * o.a ** -1.5;   // Kepler: ω ∝ a^(−3/2)
+        moons[i].set(Math.cos(ang) * o.a, 0.03 * o.a * Math.sin(ang + i), Math.sin(ang) * o.a, o.R);
+      });
+      // the first pass comes by itself, once the plate has been looked at for a while; later ones on a tap
+      if (!REDUCE && intro >= 1 && !shown) { idle += dt; if (idle > 6) { shown = true; launch(); } }
+      if (fly.on) {
+        fly.t += dt; shown = true;
+
+        const k = Math.min(1, fly.t / FLY_S), q = k * k * (3 - 2 * k), near = Math.sin(Math.PI * q);
+        const x0 = uniforms.uView.value.x + 1.2;
+        v.set(fly.dir * x0 * (1 - 2 * q), fly.y - 0.25 * near, 1.5 + 8.5 * near).applyMatrix3(toPlanet);
+        moons[NM - 1].set(v.x, v.y, v.z, 0.2);
+        if (k >= 1) { fly.on = false; moons[NM - 1].w = 0; }
+      }
+      if (REDUCE) { if (dirty <= 0) return; dirty--; }
+      const r = mech.renderer, prev = r.getRenderTarget();
+      r.setRenderTarget(rt); r.render(traceScene, ortho); r.setRenderTarget(prev);
+    });
+  }
 }

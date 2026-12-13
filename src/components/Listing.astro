@@ -6,10 +6,10 @@ export interface ListingEntry {
   id: string; title: string; org: string; date: string; rowDate?: string;
   arxiv?: string; doi?: string; url?: string; placeholder?: boolean;
 }
-interface Props { items: ListingEntry[] }
-const { items } = Astro.props;
-// Ordinals in the Greek-capital style of the menu and the dials (Ι ΙΙ ΙΙΙ ΙV V …)
-const ord = (n: number) => ["Ι","ΙΙ","ΙΙΙ","ΙV","V","VΙ","VΙΙ","VΙΙΙ","ΙΧ","Χ","ΧΙ","ΧΙΙ","ΧΙΙΙ","ΧΙV","ΧV"][n] ?? String(n + 1);
+interface Props { items: ListingEntry[]; code?: string }
+const { items, code = "" } = Astro.props;
+// Catalogue numbers: the page's fragment code and a two-digit entry number (Γ.01, Γ.02 …)
+const ord = (n: number) => `${code}${code ? "." : ""}${String(n + 1).padStart(2, "0")}`;
 ---
 <section class="section">
   <div class="wrap">

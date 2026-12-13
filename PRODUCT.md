@@ -22,32 +22,7 @@ A credible and verifiable record of who Charbel is as a researcher: his work, pu
 
 ## Positioning
 
-**Open decision.** The research framing is not settled. Two candidates:
-
-- computer engineering research that brings AI to hardware, electronics, and quantum computing (cross-stack);
-- applied LLM / retrieval / agents work, which is how the current copy reads.
-
-Future work must not lock in either framing until the user decides.
-
-## Operating Context
-
-- Astro static site (`npm run build` → `dist/`), with the same addresses as before: `index.html`, `about.html`, `work.html`, `publishings.html`, `projects.html`, `curiosities.html` ("Look at this"), `contact.html`.
-- **All words live in `content/`** (one YAML file per page, plus `site.yaml` for the person, links and page switches, and `publications.bib` for papers). `src/lib/content.ts` validates them at build time and fails with the file and field at fault. See `content/README.md`.
-- Templates are in `src/pages/` and `src/components/` (Curiosities card kinds in `src/components/curio/`). Header, footer, listings and modals are rendered at build time.
-- SEO and plumbing: per-page titles and descriptions (checked unique at build), Open Graph, JSON-LD (Person, ProfilePage, ScholarlyArticle list, BreadcrumbList), `robots.txt`, `site.webmanifest`, favicon set, `og.png` (`npm run og`). Canonical links and `sitemap.xml` switch on once `url` is set in `content/site.yaml` (no domain yet).
-- Contact: Web3Forms once `web3formsKey` is set (redirects to `thanks.html`), the visitor's email app until then; honeypot field plus a 3-second minimum as spam traps.
-- No third-party requests: fonts (`@fontsource`), three.js and Lenis are self-hosted (`public/vendor/` is copied from `node_modules` at build), and there are no cookies, so no consent banner is required.
-- `npm run check:links` verifies every internal link, file and anchor in `dist/`.
-- Browser scripts are in `public/assets/`: `stage.js` (mounted by `boot.js`) draws each page's 3D stage; `scroll.js` handles smooth scrolling, the preloader and the pinned home sequence; `shared.js` holds reveals, modals, the menu and the custom scrollbar; `listing.js` wires rows, copy buttons and deep links. Script and style URLs carry a per-build `?v=` automatically.
-
-## Capabilities and Constraints
-
-- Pages: home, about, work history, publications, projects, curiosities, and contact.
-- Work, Publishings, and Projects are data-driven listings that open a detail modal.
-- **The contact form has no backend.** It validates each field, then opens the visitor's email app with the letter pre-filled (`mailto:`). The page says so. A hosted form service can replace this once hosting is chosen.
-- The CV (`CV.pdf`, repo root) downloads from About, the menu and the footer.
-- Every Work, Publication and Project item has a deep link (`page.html#id`) that opens its modal.
-- Undecided: positioning (see above), the form backend, and the hosting/deploy target.
+**Decided (2026-12-13): applied LLM / retrieval / agents work.** The user chose this framing over the cross-stack AI-for-hardware/quantum one. Lead with it; hardware and quantum stay as supporting threads where the content already mentions them.
 
 ## Evidence on Hand
 

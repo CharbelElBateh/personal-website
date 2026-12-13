@@ -10,28 +10,11 @@ import "../styles/pages/curiosities.css";
 
 let n = 0;
 
-// The cabinet (Ζ): two old instruments on one shelf, in 3D (public/assets/mech-curiosities.js):
-// an armillary sphere (focal, by scale: Von Restorff) and Ptolemy's deferent and epicycle.
-// Labels are mono text the script pins to the parts they name; captions are vitrine plates
-// with Greek numerals (αʹ βʹ). `part` labels name a ring; `plate` labels caption an instrument.
-const marks = [
-  { anchor: "meridian", text: "Meridian", kind: "part" },
-  { anchor: "equator", text: "Equator", kind: "part" },
-  { anchor: "ecliptic", text: "Ecliptic · 23.44°", kind: "part" },
-  { anchor: "deferent", text: "Deferent", kind: "part" },
-  { anchor: "epicycle", text: "Epicycle", kind: "part" },
-  { anchor: "planet", text: "Planet", kind: "part" },
-  { anchor: "armillary", text: "αʹ · Armillary sphere", kind: "plate" },
-  { anchor: "epicycles", text: "βʹ · Epicycles, after Ptolemy", kind: "plate" },
-];
+// The cabinet (Ζ): an amethyst cluster and a red coral, in coloured glyphs (public/assets/mech-curiosities.js).
 ---
 <Base title={curiosities.title} description={curiosities.description} pageKey="curiosities" bodyClass="pg-curiosities">
   <PageHero pageKey="curiosities" hero={curiosities.hero}>
-    <div slot="stage" class="cabinet" data-cabinet aria-hidden="true">
-      {marks.map((m) => (
-        <span class:list={["cabinet-mark", `cabinet-mark--${m.kind}`]} data-anchor={m.anchor}>{m.kind === "plate" && <svg viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6.5 0v13M0 6.5h13"/></svg>}{m.text}</span>
-      ))}
-    </div>
+    <div slot="stage" class="cabinet" data-cabinet aria-hidden="true"></div>
   </PageHero>
   <section class="section">
     <div class="wrap">

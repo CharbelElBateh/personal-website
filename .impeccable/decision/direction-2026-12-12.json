@@ -1,0 +1,220 @@
+{
+  "title": "Pick a look for Charbel Al Bateh",
+  "question": "Same black, same gold, same glyph-drawn 3D, far less of everything. Keep the first card, take another, or re-roll.",
+  "options": [
+    {
+      "id": "assigned",
+      "kind": "assigned",
+      "label": "Museum catalogue",
+      "kicker": "THE ROLL",
+      "lineage": "The National Archaeological Museum's catalogue of the Antikythera fragments (Fragment A to G, plates, accession numbers)",
+      "thesis": "Each page is one catalogue entry: a single glyph-drawn object on black, with a short entry beside it.",
+      "palette": [
+        "#000000",
+        "#e8e2d1",
+        "#c9a96e",
+        "#5e4a2b"
+      ],
+      "materials": [
+        "one glyph-drawn 3D plate per page",
+        "catalogue entry type",
+        "accession codes",
+        "hairline rules only"
+      ],
+      "viewport": "Home is Fragment A: the gear train as one plate, large and quiet, filling most of the screen. Beside it only a short entry: name, one line (applied LLM and agents), two actions (Work, CV). No bezel, no rail, no readout, no thorned corners: a plain top line of the seven pages, labelled in words, with the Greek letter as a small fragment code.",
+      "path": "A visitor reads the entry, sees the plate grow in and decode, then opens Work or Papers. Each inner page is the next fragment: its plate, its entry, then the listing as plain catalogue rows.",
+      "signature": "The plate grows in once on first view and decodes into place; under the pointer a small loupe shows the lit metal. Nothing else moves.",
+      "reach": "Every page uses the same two parts: plate and entry. Listings become numbered catalogue rows. The footer is the colophon.",
+      "risk": "Can read too austere if the plates are small; the plate has to be the hero at full size.",
+      "raised": [
+        {
+          "from": "challenger-arcade",
+          "raise": "Whole-cell discipline: the plate sits on one character grid at an integer cell size, nothing drawn off-grid."
+        },
+        {
+          "from": "challenger-consumer",
+          "raise": "Gold appears only where something can be pressed or is the current page; every other line is cream or dim cream."
+        },
+        {
+          "from": "challenger-quotes",
+          "raise": "Plain-word wayfinding: every Greek code is paired with its page name, and the labels say exactly what each thing is."
+        },
+        {
+          "from": "challenger-doujin",
+          "raise": "The papers and projects lists are dense numbered indexes, every row coded and linked, instead of cards."
+        }
+      ],
+      "html": ".impeccable/decision/sketch-assigned.html"
+    },
+    {
+      "id": "model-pick",
+      "kind": "pick",
+      "label": "One object in a dark case",
+      "kicker": "IMPECCABLE’S PICK",
+      "lineage": "A single museum vitrine lit from above in a dark gallery",
+      "thesis": "The site is one dark room with one lit object; every page swaps the object in the case.",
+      "palette": [
+        "#000000",
+        "#e8e2d1",
+        "#c9a96e"
+      ],
+      "materials": [
+        "one centred glyph-drawn object",
+        "small museum label card",
+        "lots of black"
+      ],
+      "viewport": "The mechanism centred and large, the name and one line set small beneath it like a museum label, two actions under the label.",
+      "path": "Visitor sees the object first, reads the label, follows the label's links; inner pages keep the centred object with the listing below.",
+      "signature": "The object grows in like a light coming on in the case.",
+      "reach": "Same centred case on every page, listings below the fold.",
+      "risk": "The most familiar of the three for dark portfolio sites, and the name sits small, so a recruiter reads who you are second.",
+      "html": ".impeccable/decision/sketch-pick.html"
+    },
+    {
+      "id": "challenger-arcade",
+      "kind": "challenger",
+      "catalogId": "medium-native-crt-arcade-pixel-glow",
+      "label": "Arcade screen",
+      "verdict": "declined",
+      "lineage": "pixel-art arcade cabinet screens",
+      "palette": [
+        "#000000",
+        "#ffffff"
+      ],
+      "materials": [
+        "fat luminous pixels",
+        "scanlines",
+        "phosphor bloom"
+      ],
+      "case": "Fuses with the glyph rendering but reads as a game, not a research record; loses on audience and clarity.",
+      "kept": "Whole-cell grid discipline for the plates.",
+      "hero": "https://impeccable.style/worlds/cards/medium-native-crt-arcade-pixel-glow-hero.webp"
+    },
+    {
+      "id": "challenger-consumer",
+      "kind": "challenger",
+      "catalogId": "digital-design-canon-warm-consumer-app-surface",
+      "label": "Friendly app cards",
+      "verdict": "declined",
+      "lineage": "warm consumer app surfaces",
+      "palette": [
+        "#f6efe6",
+        "#ffffff",
+        "#e4572e"
+      ],
+      "materials": [
+        "soft rounded cards",
+        "warm ground"
+      ],
+      "case": "Contradicts the pinned black ground and the identity; loses both axes.",
+      "kept": "The accent colour only where something can be pressed.",
+      "hero": "https://impeccable.style/worlds/cards/digital-design-canon-warm-consumer-app-surface-hero.webp"
+    },
+    {
+      "id": "challenger-quotes",
+      "kind": "challenger",
+      "catalogId": "textiles-weave-drape-fashion-industrial-quote-grammar",
+      "label": "Streetwear labels",
+      "verdict": "declined",
+      "lineage": "industrial streetwear quote grammar",
+      "palette": [
+        "#ffffff",
+        "#000000",
+        "#ff6a00"
+      ],
+      "materials": [
+        "quoted caps",
+        "hazard stripes"
+      ],
+      "case": "Too loud for an academic and hiring audience; loses both axes.",
+      "kept": "Plain-word labels: wayfinding is reading.",
+      "hero": "https://impeccable.style/worlds/cards/textiles-weave-drape-fashion-industrial-quote-grammar-hero.webp"
+    },
+    {
+      "id": "challenger-doujin",
+      "kind": "challenger",
+      "catalogId": "pop-culture-shelf-doujin-event-catalog",
+      "label": "Convention catalogue",
+      "verdict": "declined",
+      "lineage": "doujin event circle catalogues",
+      "palette": [
+        "#efece4",
+        "#111111"
+      ],
+      "materials": [
+        "newsprint",
+        "stamp-sized thumbnails"
+      ],
+      "case": "Newsprint and fan-art density do not fit the record; loses both axes.",
+      "kept": "Density courage: coded, packed indexes for papers and projects.",
+      "hero": "https://impeccable.style/worlds/cards/pop-culture-shelf-doujin-event-catalog-hero.webp"
+    },
+    {
+      "id": "challenger-versailles",
+      "kind": "challenger",
+      "catalogId": "architecture-inhabitable-space-versailles-bosquet-vistas",
+      "label": "Formal gardens",
+      "verdict": "declined",
+      "lineage": "Versailles bosquets and vistas",
+      "palette": [
+        "#3d5a3a",
+        "#d9cdb0",
+        "#b8923a"
+      ],
+      "materials": [
+        "hedge green",
+        "gravel",
+        "gilt bronze"
+      ],
+      "case": "A second ornate world, the opposite of less; loses both axes.",
+      "kept": "Nothing beyond what the other raises already give.",
+      "hero": "https://impeccable.style/worlds/cards/architecture-inhabitable-space-versailles-bosquet-vistas-hero.webp"
+    },
+    {
+      "id": "challenger-stepper",
+      "kind": "challenger",
+      "catalogId": "signals-instruments-drum-machine-step-row",
+      "label": "Drum machine",
+      "verdict": "declined",
+      "lineage": "early-80s rhythm machine step rows",
+      "palette": [
+        "#2a2a2a",
+        "#e23b2e",
+        "#f5a623",
+        "#f2e14c"
+      ],
+      "materials": [
+        "step keys",
+        "chase light"
+      ],
+      "case": "Another instrument costume, the thing being removed; loses both axes.",
+      "kept": "One unbroken line for the work timeline, with a marker for now.",
+      "hero": "https://impeccable.style/worlds/cards/signals-instruments-drum-machine-step-row-hero.webp"
+    }
+  ],
+  "reroll": {
+    "registers": [
+      "safer",
+      "bolder"
+    ]
+  },
+  "canon": true,
+  "canonCard": {
+    "kind": "canon",
+    "label": "The usual",
+    "thesis": "A clean dark developer portfolio: name and role, a project grid, papers list, contact.",
+    "palette": [
+      "#0a0a0a",
+      "#ededed",
+      "#c9a96e"
+    ],
+    "materials": [
+      "clean grid",
+      "project cards",
+      "system sans"
+    ],
+    "viewport": "Name and one-line role top left, a short intro, buttons for CV and contact, project cards below.",
+    "risk": "Looks like every other engineer's site; the glyph 3D becomes a small decoration.",
+    "html": ".impeccable/decision/sketch-canon.html"
+  }
+}

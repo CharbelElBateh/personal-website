@@ -1,56 +1,45 @@
 ---
 import Base from "../layouts/Base.astro";
-import { home, site, page, pages, md, plain, personLd } from "../lib/content";
+import { home, page, md, personLd } from "../lib/content";
+import PlateSigils from "../components/PlateSigils.astro";
 // Edit content/home.yaml
 
 const { intro, now, recent, finale } = home;
-const contactGreek = page("contact")?.greek;
 // The preprints figure links to the publications page.
 const pubHref = page("publications")?.href;
-const words = (line: string) => {
-  const ws = line.split(/\s+/);
-  return ws.map((w, i) => ({ html: md(w), o: i - (ws.length - 1) / 2 }));
-};
-// The scroll sequence fades the tagline in word by word; split it here so nothing shifts when scripts load.
-const splitWords = (html: string) => html.replace(/(^|>)([^<]+)/g, (_, gt: string, text: string) =>
-  gt + text.split(/(\s+)/).map((part) => !part ? "" : /^\s+$/.test(part) ? " " : `<span class="w" aria-hidden="true">${part}</span>`).join(""));
 const arrow = '<svg class="arrow" width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 6h14M10 1l5 5-5 5"/></svg>';
 ---
 <Base title={home.title} description={home.description} pageKey="home" jsonLd={[personLd()]} bodyClass="is-home no-finale">
-  <section class="ihead ihead--home" aria-labelledby="home-name">
-    <div class="ihead-copy">
-      <div>
-        <h1 class="home-name" id="home-name" set:html={intro.name.map(md).join("<br>")} />
-        <p class="home-stmt rise" set:html={md(intro.statement)} />
-        <div class="keys rise">
-          <a class="key key-gold" href={intro.cta.href}>{intro.cta.label}</a>
-          {recent.more && <a class="key" href={recent.more.href}>{recent.more.label}</a>}
-        </div>
+  <section class="entry ihead--home" aria-labelledby="home-name">
+    <figure class="plate-wrap">
+      <div class="ihead-panel stage" data-mechanism="home">
+        <div class="engine" data-engine></div>
+        <PlateSigils />
+      </div>
+      <figcaption class="plate-cap"><span class="code" aria-hidden="true">Plate {page("home")?.greek}</span><span>{intro.caption}</span></figcaption>
+    </figure>
+    <div class="entry-text">
+      <h1 class="home-name" id="home-name">{intro.name.map((line) => <span class="line-reveal hero-line"><span set:html={md(line)} /></span>)}</h1>
+      <p class="home-stmt rise" set:html={md(intro.statement)} />
+      <div class="keys rise">
+        <a class="key key-gold" href={intro.cta.href}>{intro.cta.label}</a>
+        {recent.more && <a class="key" href={recent.more.href}>{recent.more.label}</a>}
       </div>
       {now.show && now.figures.length > 0 && (
-        <div class="figures specs">
+        <dl class="facts rise">
           {now.figures.map((f) => /preprint/i.test(f.v) && pubHref
-            ? <a class="figure-link" href={pubHref}><div class="k">{f.k}</div><div class="v">{f.v}</div></a>
-            : <div><div class="k">{f.k}</div><div class="v">{f.v}</div></div>)}
-        </div>
+            ? <a href={pubHref}><dt>{f.k}</dt><dd>{f.v}</dd></a>
+            : <div><dt>{f.k}</dt><dd>{f.v}</dd></div>)}
+        </dl>
       )}
     </div>
-    <div class="ihead-panel stage" data-mechanism="home">
-      <div class="engine" data-engine>
-        <nav class="engine-dial" aria-label="Pages on the dial">
-          {pages.filter((pg) => pg.key !== "home").map((pg) => (
-            <a href={pg.href} data-greek={pg.greek} data-label={pg.label} data-blurb={pg.blurb ?? ""}><b aria-hidden="true">{pg.greek}</b><span>{pg.label}</span></a>
-          ))}
-        </nav>
-        <p class="engine-readout" aria-hidden="true"><span class="label" data-k></span><span data-v></span></p>
-      </div>
-    </div>
-    {intro.tagline && (
-      <section class="inscription inscription--head" aria-label={plain(intro.tagline)}>
-        <p class="inscription-line" aria-hidden="true" set:html={md(intro.tagline)} />
-      </section>
-    )}
   </section>
+
+  {intro.tagline && (
+    <section class="closing closing--head">
+      <p class="reveal" set:html={md(intro.tagline)} />
+    </section>
+  )}
 
   {now.show && (
     <section class="section">
@@ -70,28 +59,26 @@ const arrow = '<svg class="arrow" width="16" height="12" viewBox="0 0 16 12" fil
     <section class="section" style="padding-top:0">
       <div class="wrap">
         <div class="section-head">
-          <h2 class="display section-title"><span class="line-reveal"><span>{recent.title}</span></span></h2>
-          {recent.more && <a class="pill pill-light" href={recent.more.href}>{recent.more.label} <Fragment set:html={arrow} /></a>}
+          <h2 class="section-title">{recent.title}</h2>
+          {recent.more && <a class="key" href={recent.more.href}>{recent.more.label} <Fragment set:html={arrow} /></a>}
         </div>
-        <div class="ledger">
-          <ol class="ledger-rows">
-            {recent.cards.map((c, i) => (
-              <li><a class="ledger-row reveal" href={c.link} data-i={i}>
-                <span class="ledger-no" aria-hidden="true">{["Ι", "ΙΙ", "ΙΙΙ", "ΙV", "V", "VΙ"][i]}</span>
-                <span class="ledger-main"><span class="chip">{c.chip}</span><span class="ledger-title">{c.title}</span><span class="ledger-sub">{c.sub}</span></span>
-                <span class="ledger-date">{c.date}</span>
-              </a></li>
-            ))}
-          </ol>
-          <div class="stage ledger-plate" data-ledger-dial data-count={recent.cards.length} aria-hidden="true"></div>
-        </div>
+        <ol class="rows">
+          {recent.cards.map((c, i) => (
+            <li><a class="row reveal" href={c.link}>
+              <span class="idx">{c.chip}</span>
+              <span class="title">{c.title}<span class="sub">{c.sub}</span></span>
+              <span class="date">{c.date}</span>
+              <span class="chevron" aria-hidden="true"><svg width="16" height="10" viewBox="0 0 16 10" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1 5h14M11 1l4 4-4 4"/></svg></span>
+            </a></li>
+          ))}
+        </ol>
       </div>
     </section>
   )}
 
   {finale.show && (
-    <section class="inscription inscription--close" aria-label={finale.statement.map(plain).join(" ")}>
-      <p class="inscription-line" aria-hidden="true" set:html={finale.statement.map(md).join(" ")} />
+    <section class="closing">
+      <p class="reveal" set:html={finale.statement.map(md).join(" ")} />
     </section>
   )}
 </Base>

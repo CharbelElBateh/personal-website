@@ -1,263 +1,272 @@
 /* ==========================================================================
-   Η · Contact — "The crank", in 3D (drawn in glyphs by mech3d.js).
+   Plate Η (contact) — a young pulsar in its wind nebula, after the Crab.
+   The picture is a volume: for every texel a ray is marched through glowing,
+   optically thin gas (synchrotron light adds up along the line of sight), in
+   a small off-screen target that a quad in the mech3d scene shows, as the
+   black hole does (engine3d.js). The visitor's drag, swipe or tilt orbits the
+   camera of that march, so the nebula is a real solid seen from any side.
 
-   A crank handle (gold arm, marble knob) on a pinion that meshes a larger
-   spoked wheel. On the wheel's arbor sits a ratchet wheel; a pawl rests in its
-   teeth. A small counting dial to one side shows how far the letter has come.
-   The letter drives it:
-     · every keystroke advances the crank one pinion tooth (spring, ~150 ms;
-       feedback inside one frame: Doherty threshold, design-laws ux-laws.md).
-       The pawl rides the ratchet's ramps as it turns, as a real one would;
-     · a field that passes validation lifts the pawl and drops it back with a
-       short bounce (follow-through, motion.md §6) while it flashes cream, and
-       the dial moves one notch (goal-gradient, ux-laws.md);
-     · only when the form's real success path fires (`letter:sent`, dispatched
-       by contact.astro after the mailto handoff or a Web3Forms success) does
-       the crank make one full turn and the dial read "sent" (peak-end).
-   Idle it is still: no ambient motion while someone is writing (motion.md §0).
-   Reduced motion: every change snaps to its end state; the colour flash stays
-   (it carries meaning, motion.md §14).
+   What is in the volume, in the star's frame (y = spin axis):
+   - the neutron star, a point of blue-white light;
+   - an oblique rotator: the magnetic axis leans ALPHA from the spin axis and
+     turns with the star. Closed dipole field lines r = L sin²θ wrap it, swept
+     back with distance (the pattern is drawn at the retarded phase
+     φ − Ω r / c, so it trails as light takes time to cross it);
+   - two lighthouse beams out of the magnetic poles, gaussian across and
+     falling with distance; with the same light-travel delay each beam is the
+     Archimedean spiral a sweeping beam really traces;
+   - an equatorial torus beyond the wind's termination shock, with wisps that
+     ripple outward and the one-armed spiral of the striped wind (Coroniti,
+     ApJ 349, 1990) locked to the beam: one pulse per turn at each radius;
+   - polar jets along the spin axis, kinked, with knots running outward;
+   - torus and jets are Doppler-boosted: gas flowing at β toward the eye is
+     brighter by δ² with δ = 1 / (γ (1 − β·n)), as in the Chandra pictures of
+     the Crab (Weisskopf et al., ApJ 536, 2000), where the near side of the
+     torus and the approaching jet outshine the far ones;
+   - a shell of thermal filaments (red-orange, with teal knots) around a faint
+     blue synchrotron haze.
 
-   Gears after Freeth et al., "Decoding the ancient Greek astronomical
-   calculator known as the Antikythera Mechanism", Nature 444, 2006
-   (triangular teeth). A wheel of N_c teeth driven by one of N_p turns at
-   ω_c = −ω_p · N_p / N_c; pitch radius r = m·N/2 (mech3d.meshAngle).
+   The letter drives it: every field that passes (`letter:field`) sends a
+   shock out through the nebula and spins the star up for good; `letter:sent`
+   (see contact.astro) is a giant flare. A tap or a shake of the phone is a
+   glitch: a sudden spin-up that relaxes, as real pulsars do. A small readout
+   counts the fields that pass.
    ========================================================================== */
-import { createMechanism, meshAngle, REDUCE } from "./mech3d.js";
-
-const TAU = Math.PI * 2;
-const M = 0.17;                         // module: teeth large enough to read as glyphs
-const N_WHEEL = 24, N_PINION = 10, N_RATCHET = 12;
-const MESH_AT = 1.35;                   // line of centres wheel → pinion: the crank stands above the wheel (tall column)
-const R_WHEEL = (M * N_WHEEL) / 2, R_PINION = (M * N_PINION) / 2;
-const PINION = [(R_WHEEL + R_PINION) * Math.cos(MESH_AT), (R_WHEEL + R_PINION) * Math.sin(MESH_AT)];
-const ARM = 1.35;                       // crank arm, pinion arbor → knob
-const RATCHET_R = 1.3, RATCHET_ROOT = 1.03;  // big saw teeth: the ratchet has to read in glyphs over the spokes
-const PAWL_TIP_AT = 2.35;               // where the pawl's tip meets the ratchet (angle on the ratchet)
-const PAWL_PIVOT = [-2.05, 1.75];        // the pawl's pivot post
-const DIAL = [1.85, -2.4], DIAL_R = 0.62;
-const DIAL_SWEEP = [Math.PI * 1.25, -Math.PI * 0.25]; // pointer travel, over the top, clockwise
-const FIELDS = 4;
-const Z_FRONT = 0.34;                   // plane of the ratchet, pawl and dial (in front of the train)
-const TILT = [-0.32, 0.32, 0.02];       // 3/4 view, the same on every page (one physical model, motion.md §11)
-
-/* Critically damped-ish spring (ζ ≈ 0.85): interruptible by construction (motion.md §13). */
-function spring(s, dt, k, zeta = 0.85) {
-  const c = 2 * zeta * Math.sqrt(k);
-  s.v += (k * (s.to - s.x) - c * s.v) * dt;
-  s.x += s.v * dt;
-}
-const easeInOut = (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
-
-/** Camera distance that fits world-space points in a W×H view, looking at the centre of their box. */
-function fitCamera(camera, W, H, points, margin) {
-  const lo = points[0].clone(), hi = points[0].clone();
-  points.forEach((p) => { lo.min(p); hi.max(p); });
-  const c = lo.add(hi).multiplyScalar(0.5);
-  const tanV = Math.tan((camera.fov * Math.PI) / 360), aspect = W / H;
-  let d = 0;
-  for (const p of points) {
-    const x = Math.abs(p.x - c.x), y = Math.abs(p.y - c.y), z = p.z - c.z;
-    d = Math.max(d, z + x / (tanV * aspect), z + y / tanV);
-  }
-  camera.position.set(c.x, c.y, c.z + d * margin);
-  camera.lookAt(c);
-  camera.updateMatrixWorld();
-}
-
-/** Ratchet outline: saw teeth (a steep face and a ramp), so it only turns one way. */
-function ratchetShape(THREE) {
-  const s = new THREE.Shape();
-  for (let i = 0; i < N_RATCHET; i++) {
-    const a0 = (i / N_RATCHET) * TAU, a1 = ((i + 0.92) / N_RATCHET) * TAU;
-    if (i === 0) s.moveTo(Math.cos(a0) * RATCHET_ROOT, Math.sin(a0) * RATCHET_ROOT);
-    else s.lineTo(Math.cos(a0) * RATCHET_ROOT, Math.sin(a0) * RATCHET_ROOT);
-    s.lineTo(Math.cos(a0) * RATCHET_R, Math.sin(a0) * RATCHET_R);       // the face the pawl holds
-    s.lineTo(Math.cos(a1) * RATCHET_ROOT, Math.sin(a1) * RATCHET_ROOT); // the ramp
-  }
-  s.closePath();
-  const bore = new THREE.Path(); bore.absarc(0, 0, 0.12, 0, TAU, true); s.holes.push(bore);
-  return s;
-}
-
-/** The shared metals, made less mirror-like so their faces take the key light and read as dense glyphs
-    (a full mirror shows only the dark room on a flat face, which the ASCII pass draws as faint dashes);
-    plus a soft fill from the viewer's side. The loupe still shows lit metal. */
-function legible(THREE, scene, shared) {
-  const m = {};
-  for (const [k, v] of Object.entries(shared)) m[k] = v.clone();
-  m.gold.metalness = 0.6; m.gold.roughness = 0.42;
-  m.bronze.metalness = 0.55; m.bronze.roughness = 0.5;
-  const fill = new THREE.DirectionalLight(0xffe2b8, 1.1); fill.position.set(1.5, 1, 8); scene.add(fill);
-  return m;
-}
-
-export function mountCrank(host, form) {
-  const crank = { x: 0, v: 0, to: 0 };    // crank (pinion) angle offset, radians
-  const pawl = { x: 0, v: 0, to: 0 };     // pawl lift about its pivot, radians
-  const dial = { x: 0, v: 0, to: 0 };     // dial progress 0..1 (1 = sent)
-  let turn = null;                        // the full turn on send: { t0 }
-  let sent = false, flashUntil = 0;
-  const valid = new Set();
-  const parts = {};
-  const fitPoints = [];
-
-  const mech = createMechanism(host, ({ THREE, scene, group, gear, materials: shared }) => {
-    group.rotation.set(...TILT);
-    const materials = legible(THREE, scene, shared);
-    const arbor = (x, y, z, len, r = M * 0.5) => {
-      const a = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 20), materials.marble);
-      a.rotation.x = Math.PI / 2; a.position.set(x, y, z); group.add(a); return a;
-    };
-    // the train
-    parts.wheel = gear({ n: N_WHEEL, module: M, spokes: 4, material: materials.gold });
-    parts.pinion = gear({ n: N_PINION, module: M, spokes: 0, material: materials.bronze });
-    parts.pinion.position.set(PINION[0], PINION[1], 0);
-    group.add(parts.wheel, parts.pinion);
-    arbor(0, 0, 0.05, 0.9); arbor(PINION[0], PINION[1], 0.2, 0.8);
-
-    // the crank: boss on the pinion's arbor, gold arm, marble knob standing toward the viewer
-    parts.crank = new THREE.Group(); parts.crank.position.set(PINION[0], PINION[1], 0.5); group.add(parts.crank);
-    const boss = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.14, 24), materials.gold);
-    boss.rotation.x = Math.PI / 2; parts.crank.add(boss);
-    const armGeo = new THREE.BoxGeometry(ARM, 0.24, 0.1); armGeo.translate(ARM / 2, 0, 0);
-    parts.crank.add(new THREE.Mesh(armGeo, materials.gold));
-    const eye = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.12, 20), materials.gold);
-    eye.rotation.x = Math.PI / 2; eye.position.x = ARM; parts.crank.add(eye);
-    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.6, 24), materials.marble);
-    handle.rotation.x = Math.PI / 2; handle.position.set(ARM, 0, 0.34); parts.crank.add(handle);
-    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.15, 24, 16), materials.marble);
-    cap.position.set(ARM, 0, 0.66); parts.crank.add(cap);
-
-    // ratchet on the wheel's arbor, in front of the wheel
-    const rGeo = new THREE.ExtrudeGeometry(ratchetShape(THREE), { depth: 0.12, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.015, bevelSegments: 1, curveSegments: 16 });
-    rGeo.translate(0, 0, -0.06);
-    parts.ratchet = new THREE.Mesh(rGeo, materials.bronze); parts.ratchet.position.z = Z_FRONT; group.add(parts.ratchet);
-
-    // pawl: a lever from its pivot post to a hooked tip that rests on the ratchet
-    const tip = [Math.cos(PAWL_TIP_AT) * (RATCHET_R - 0.02), Math.sin(PAWL_TIP_AT) * (RATCHET_R - 0.02)];
-    const dx = tip[0] - PAWL_PIVOT[0], dy = tip[1] - PAWL_PIVOT[1], len = Math.hypot(dx, dy);
-    parts.pawlRest = Math.atan2(dy, dx);
-    parts.pawl = new THREE.Group(); parts.pawl.position.set(PAWL_PIVOT[0], PAWL_PIVOT[1], Z_FRONT); group.add(parts.pawl);
-    const lever = new THREE.Shape();
-    lever.moveTo(0, -0.15); lever.lineTo(len - 0.3, -0.11); lever.lineTo(len, -0.02); lever.lineTo(len - 0.26, 0.13); lever.lineTo(0, 0.15);
-    lever.absarc(0, 0, 0.15, Math.PI / 2, -Math.PI / 2, false);
-    const lGeo = new THREE.ExtrudeGeometry(lever, { depth: 0.1, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.012, bevelSegments: 1 });
-    lGeo.translate(0, 0, -0.05);
-    parts.lever = new THREE.Mesh(lGeo, materials.gold); parts.pawl.add(parts.lever);
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.7, 16), materials.marble);
-    post.rotation.x = Math.PI / 2; post.position.set(PAWL_PIVOT[0], PAWL_PIVOT[1], 0); group.add(post);
-
-    // counting dial: dark face, gold bezel, five notches (four fields, then "sent"), marble pointer
-    const dg = new THREE.Group(); dg.position.set(DIAL[0], DIAL[1], Z_FRONT - 0.1); group.add(dg);
-    const face = new THREE.Mesh(new THREE.CylinderGeometry(DIAL_R, DIAL_R, 0.06, 64), materials.dark);
-    face.rotation.x = Math.PI / 2; dg.add(face);
-    const bezel = new THREE.Mesh(new THREE.TorusGeometry(DIAL_R, 0.045, 10, 96), materials.gold);
-    bezel.position.z = 0.04; dg.add(bezel);
-    parts.notches = [];
-    for (let i = 0; i <= FIELDS; i++) {
-      const a = DIAL_SWEEP[0] + ((DIAL_SWEEP[1] - DIAL_SWEEP[0]) * (i + 1)) / (FIELDS + 1);
-      const big = i === FIELDS;
-      const nm = new THREE.Mesh(new THREE.BoxGeometry(big ? 0.2 : 0.15, big ? 0.09 : 0.065, 0.06), materials.bronze);
-      nm.position.set(Math.cos(a) * (DIAL_R - 0.17), Math.sin(a) * (DIAL_R - 0.17), 0.06); nm.rotation.z = a;
-      dg.add(nm); parts.notches.push(nm);
-    }
-    const pg = new THREE.BoxGeometry(DIAL_R - 0.2, 0.055, 0.04); pg.translate((DIAL_R - 0.2) / 2, 0, 0);
-    parts.pointer = new THREE.Mesh(pg, materials.marble); parts.pointer.position.z = 0.1; dg.add(parts.pointer);
-    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.1, 16), materials.gold);
-    hub.rotation.x = Math.PI / 2; hub.position.z = 0.1; dg.add(hub);
-    parts.materials = materials;
-
-    // frame: the wheel, everywhere the knob can reach, the pawl post, the dial and its reading
-    const ext = [
-      [-R_WHEEL - 0.4, -R_WHEEL - 0.4], [R_WHEEL + 0.4, R_WHEEL + 0.4],
-      [PINION[0] + ARM + 0.25, PINION[1] + ARM + 0.25], [PINION[0] - ARM - 0.2, PINION[1] + ARM + 0.25],
-      [PAWL_PIVOT[0] - 0.25, PAWL_PIVOT[1] + 0.25], [DIAL[0] + DIAL_R + 0.15, DIAL[1] - DIAL_R - 0.5],
-    ];
-    group.updateMatrixWorld(true);
-    for (const [x, y] of ext) for (const z of [-0.3, 0.7]) fitPoints.push(new THREE.Vector3(x, y, z).applyMatrix4(group.matrixWorld));
-  }, {
-    cell: [5.5, 8], cols: 96,
-    // phones: the column is square-ish, so the camera backs off by aspect (fitCamera)
-    onResize: ({ W, H, camera }) => fitCamera(camera, W, H, fitPoints, W < 480 ? 1.02 : 1.06),
-  });
-  if (!mech) return null;
-  const { THREE } = mech;
-
-  // the dial's reading, in the mono register under the dial (projected DOM text)
-  const read = document.createElement("span");
-  read.className = "crank-read";
-  host.appendChild(read);
-  const readAt = new THREE.Vector3(DIAL[0], DIAL[1] - DIAL_R - 0.32, Z_FRONT);
-  const v = new THREE.Vector3();
-  let readText = "";
-
-  const pStep = TAU / N_PINION;
-  mech.onFrame((t, dt) => {
-    const now = performance.now() / 1000;
-    if (REDUCE) { crank.x = crank.to; pawl.x = pawl.to; dial.x = dial.to; crank.v = pawl.v = dial.v = 0; }
-    else {
-      // timing encodes weight (motion.md §1): tooth steps ~150 ms, the pawl's bounce snappier, the dial heavier (~300 ms)
-      spring(crank, dt, 520); spring(pawl, dt, 900, 0.45); spring(dial, dt, 160, 0.8);
-    }
-    let extra = 0;
-    if (turn) {
-      // one full turn: ease in-out over 1.2 s (a rare authored moment earns the long band, motion.md §1)
-      const u = Math.min(1, (now - turn.t0) / 0.75);   // one quick full turn: the send is the peak, not a wait
-      extra = TAU * easeInOut(u);
-      if (u >= 1) { crank.x += TAU; crank.to += TAU; extra = 0; turn = null; sent = true; dial.to = 1; }
-    }
-    const phiP = crank.x + extra;
-    const phiW = meshAngle(N_PINION, N_WHEEL, phiP, MESH_AT + Math.PI);
-    parts.pinion.rotation.z = phiP;
-    parts.crank.rotation.z = phiP + 0.6;
-    parts.wheel.rotation.z = phiW;
-    parts.ratchet.rotation.z = phiW;
-    // the pawl rides each ramp and drops off its crest: the passive click of a ratchet
-    let ph = ((-phiW * N_RATCHET) / TAU) % 1; if (ph < 0) ph += 1;
-    parts.pawl.rotation.z = parts.pawlRest + 0.07 * ph + Math.max(-0.05, pawl.x);
-    const mats = parts.materials;
-    parts.lever.material = now < flashUntil ? mats.marble : mats.gold;
-    parts.pointer.rotation.z = DIAL_SWEEP[0] + (DIAL_SWEEP[1] - DIAL_SWEEP[0]) * Math.min(1, Math.max(0, dial.x));
-    parts.notches.forEach((nm, i) => { nm.material = sent || i < valid.size ? mats.marble : mats.bronze; });
-    const text = sent ? "sent" : `${valid.size}/${FIELDS}`;
-    if (text !== readText) { readText = text; read.textContent = text; read.classList.toggle("is-sent", sent); }
-    mech.group.updateMatrixWorld(true);
-    v.copy(readAt).applyMatrix4(mech.group.matrixWorld);
-    const [x, y] = mech.project(v);
-    read.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
-  });
-
-  if (form) {
-    // a keystroke advances the crank one tooth: forward only, as a ratchet would
-    form.addEventListener("input", (e) => {
-      if (!e.target.matches || e.target.matches(".hp")) return;
-      crank.to += pStep;
-    });
-    form.addEventListener("letter:field", (e) => {
-      const { name, ok } = e.detail || {};
-      if (!name) return;
-      if (ok && !valid.has(name)) {
-        valid.add(name);
-        // the pawl lifts and drops back into the teeth: one click (follow-through: a short bounce, ζ 0.45)
-        if (!REDUCE) pawl.v = 3.4;
-        flashUntil = performance.now() / 1000 + 0.26;
-        dial.to = Math.min(valid.size, FIELDS) / (FIELDS + 1);
-      } else if (!ok && valid.has(name)) {
-        valid.delete(name);
-        dial.to = valid.size / (FIELDS + 1);
-      }
-    });
-    form.addEventListener("letter:sent", () => {
-      if (REDUCE) { sent = true; dial.to = 1; crank.to += TAU; return; }
-      if (turn) return;
-      // settle pending tooth steps, then turn once from here
-      crank.x = crank.to; crank.v = 0;
-      turn = { t0: performance.now() / 1000 };
-    });
-  }
-  return mech;
-}
+import * as THREE from "three";
+import { createMechanism, REDUCE } from "./mech3d.js";
+import { fitTo, approach } from "./specimen.js";
 
 const host = document.querySelector("[data-crank]");
-if (host) mountCrank(host, document.getElementById("contact-form"));
+const form = document.getElementById("contact-form");
+
+const VIEW = 3.6, R_MAX = 3.45;            // half-width of the quad and radius of the marched sphere (scene units)
+const C_LIGHT = 2.6;                       // scene units per second: sets how far the beams and the wind trail
+const ALPHA = 0.87;                        // magnetic inclination (rad)
+const OMEGA0 = 0.9, WAVE_SPEED = 2.4;      // idle spin (rad/s); speed of a shock through the nebula
+
+const VERT = "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }";
+const MARCH = /* glsl */ `
+  precision highp float;
+  varying vec2 vUv;
+  uniform mat3 uInv;                       // world → star frame
+  uniform float uTime, uPhase, uOmega, uGain, uFlare;
+  uniform vec4 uWave, uWaveA;              // radius and strength of up to four shocks
+  const float VIEW = ${VIEW.toFixed(2)}, RMAX = ${R_MAX.toFixed(2)}, CL = ${C_LIGHT.toFixed(2)}, D = 14., TAU = 6.28318530718;
+  const float INNER = 1.35;
+  const float SA = ${Math.sin(ALPHA).toFixed(4)}, CA = ${Math.cos(ALPHA).toFixed(4)};
+
+  float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float h3(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+  float vn(vec3 x) {
+    vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f);
+    return mix(mix(mix(h3(i), h3(i + vec3(1, 0, 0)), f.x), mix(h3(i + vec3(0, 1, 0)), h3(i + vec3(1, 1, 0)), f.x), f.y),
+               mix(mix(h3(i + vec3(0, 0, 1)), h3(i + vec3(1, 0, 1)), f.x), mix(h3(i + vec3(0, 1, 1)), h3(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+  }
+  float ridge(float v) { return 1. - abs(2. * v - 1.); }
+
+  // light emitted at p toward the eye (n: unit vector from p to the eye)
+  vec3 emit(vec3 P, vec3 n) {
+    vec3 p = P / INNER;                                           // the star's own system, drawn INNER times its modelled size
+    float r = length(p), rho = length(p.xz), ay = abs(p.y), sy = p.y < 0. ? -1. : 1.;
+    vec3 pn = p / max(r, 1e-3), col = vec3(0.);
+    float ph = uPhase - uOmega * r / CL;                          // retarded rotation phase
+    vec3 m = vec3(SA * cos(ph), CA, SA * sin(ph));                // magnetic axis as this point sees it
+    float cm = dot(pn, m);
+
+    // beams: gaussian in angle from the magnetic axis (a bright core in a wide sheath), falling with distance
+    float a2 = 2. * (1. - abs(cm));
+    float beam = (2.1 * exp(-a2 / 0.011) + 0.16 * exp(-a2 / 0.06)) * smoothstep(0.08, 0.3, r) / (1. + 0.3 * r * r);
+    col += mix(vec3(0.05, 0.62, 1.0), vec3(0.6, 1.0, 1.0), exp(-a2 / 0.006)) * beam * uGain;
+
+    // closed dipole field lines, r = L sin²θ about m, on a few shells and meridians
+    if (r < 1.25) {
+      vec3 e1 = normalize(cross(m, vec3(0., 1., 0.))), e2 = cross(m, e1);
+      float s2 = max(1. - cm * cm, 1e-3), L = r / s2;
+      float pm = atan(dot(p, e2), dot(p, e1));
+      float mer = pow(0.5 + 0.5 * cos(5. * pm), 3.);
+      float sh = pow(0.5 + 0.5 * cos(TAU * 1.5 * log2(L)), 3.);
+      float mag = (mer * sh * 0.8 + sh * 0.015) * smoothstep(1.2, 1.02, L) * smoothstep(0.1, 0.28, r) / (0.2 + 1.5 * r * r);
+      col += mix(vec3(1.0, 0.25, 0.8), vec3(0.45, 0.25, 1.0), smoothstep(0.3, 1.2, r)) * mag * (0.8 + 0.2 * uGain);
+    }
+
+    // equatorial torus past the termination shock: wisps running out, the striped wind's spiral
+    float hgt = 0.03 + 0.045 * rho;
+    float tor = exp(-p.y * p.y / (hgt * hgt)) * smoothstep(0.95, 1.12, rho) * exp(-max(rho - 1.12, 0.) / 1.1) * (1. - smoothstep(2.0, 2.5, rho));
+    if (tor > 0.004) {
+      float lump = vn(vec3(p.xz * 1.5, uTime * 0.06) + 3.);
+      float wisp = pow(0.5 + 0.5 * sin(11. * pow(rho, 0.8) - uTime * 2.0 + 4. * lump), 6.);
+      float stripe = 0.5 + 0.5 * cos(atan(p.z, p.x) - ph);
+      vec3 vr = vec3(p.x, 0., p.z) / max(rho, 1e-3);
+      float dop = 1. / (1.1547 * (1. - 0.5 * dot(vr, n)));        // β = 0.5
+      float I = tor * (0.03 + 2.2 * wisp) * (0.5 + 1.0 * stripe * stripe) * dop * dop * (0.6 + 0.8 * lump);
+      col += mix(vec3(0.7, 0.9, 1.0), vec3(0.08, 0.25, 1.0), smoothstep(1.05, 2.2, rho)) * I * 0.8;
+    }
+
+    // polar jets: narrow, kinked further out, knots moving outward, ending in a plume
+    float kph = 2.6 * ay - uTime * 1.3;
+    vec2 jc = 0.022 * ay * ay * vec2(cos(kph), sy * sin(kph));
+    float jw = 0.045 + 0.04 * ay, jd = length(p.xz - jc);
+    float jet = exp(-jd * jd / (jw * jw)) * smoothstep(0.1, 0.4, ay) * (1. - smoothstep(1.5, 2.3, ay)) / (0.55 + 0.5 * ay);
+    float plume = 0.3 * exp(-(ay - 1.95) * (ay - 1.95) / 0.07 - jd * jd / 0.12) * (0.5 + vn(p * 2.3 + uTime * 0.1));
+    if (jet + plume > 0.003) {
+      float knots = 0.5 + 1.0 * pow(0.5 + 0.5 * sin(5.5 * ay - uTime * 3.), 2.);
+      float dj = 1. / (1.1198 * (1. - 0.45 * sy * n.y));          // β = 0.45 along the axis
+      col += mix(vec3(0.7, 0.75, 1.0), vec3(0.5, 0.2, 1.0), smoothstep(0.2, 1.6, ay)) * (jet * knots * 1.0 + plume) * dj * dj;
+    }
+
+    // thermal filaments in a prolate shell, over a faint synchrotron haze
+    vec3 q = P * vec3(1., 0.86, 1.); float rq = length(q);
+    float rs = rq - 2.8 + 0.45 * vn(P * 0.9 + 90.);                  // a thin, dented shell: sheets of the noise cut it in a web of lines
+    float shell = exp(-rs * rs / 0.03);
+    if (shell > 0.02) {
+      vec3 w = P * 1.05 + 0.7 * vec3(vn(P * 0.8 + 11.), vn(P * 0.8 + 23.), vn(P * 0.8 + 37.)) + uTime * 0.008;
+      float f1 = ridge(vn(w)), f2 = ridge(vn(w * 1.13 + 41.)), f3 = ridge(vn(w * 2.6 + 7.));
+      float gaps = smoothstep(0.3, 0.62, vn(P * 0.55 + 71.));           // the shell is broken: whole sides are bare
+      float fil = (smoothstep(0.82, 0.98, f1) + 0.7 * smoothstep(0.84, 0.98, f2) + 0.5 * smoothstep(0.85, 0.98, f3) * smoothstep(0.5, 0.9, f1)) * (0.05 + gaps);
+      float tint = vn(P * 0.75 + 50.);
+      vec3 fc = mix(vec3(1.0, 0.3, 0.1), vec3(1.0, 0.22, 0.42), smoothstep(0.3, 0.5, tint));
+      fc = mix(fc, vec3(0.15, 0.95, 0.62), smoothstep(0.56, 0.7, tint));
+      col += fc * fil * shell * 0.14;
+    }
+    col += vec3(0.1, 0.2, 0.55) * exp(-rq * rq / 2.4) * 0.018;
+
+    // shocks from the letter: a shell that lights whatever it crosses
+    float R = length(P);
+    vec4 dw = (vec4(R) - uWave) / 0.17, wv = uWaveA * exp(-dw * dw);
+    float ws = wv.x + wv.y + wv.z + wv.w;
+    col = col * (1. + 1.5 * min(ws, 1.6)) + vec3(0.3, 0.75, 1.0) * min(ws, 1.6) * 0.035;
+    return col * (1. - smoothstep(RMAX * 0.86, RMAX, R));
+  }
+
+  void main() {
+    vec2 p = vUv * 2. - 1.;
+    vec3 ro = uInv * vec3(0., 0., D), rd = uInv * normalize(vec3(p * VIEW, -D));
+    float b = dot(ro, rd), bm2 = dot(ro, ro) - b * b, disc = RMAX * RMAX - bm2;
+    if (disc <= 0.) { gl_FragColor = vec4(0.); return; }
+    float h = sqrt(disc), jit = h2(gl_FragCoord.xy);
+    vec3 col = vec3(0.), n = -rd;
+    // samples crowd toward the middle of the chord, where the star, jets and field lines are fine
+    for (int i = 0; i < STEPS; i++) {
+      float s = (float(i) + jit) / float(STEPS) * 2. - 1.;
+      float t = -b + h * (0.6 * s + 0.4 * s * s * s);
+      col += emit(ro + rd * t, n) * h * (0.6 + 1.2 * s * s) * (2. / float(STEPS));
+    }
+    // exposure that keeps the hue: the brightest channel is compressed toward 1, so faint gas lifts and nothing bleaches
+    float m0 = max(col.r, max(col.g, col.b));
+    col *= 1.6 * (1. - exp(-pow(m0, 1.25) * 3.0)) / max(m0, 1e-4);
+    // the star: far under a cell, so it is drawn as the glare around a point
+    col += vec3(0.8, 0.9, 1.0) * (0.016 / (bm2 + 0.006) + 0.05 * exp(-bm2 / 0.1)) * (1. + 2.5 * uFlare)
+         + vec3(0.5, 0.8, 1.0) * uFlare * 0.35 * exp(-bm2 / (0.15 + 0.6 * uFlare));
+    // four faint diffraction spikes, as a telescope draws any point this bright
+    vec2 sp = abs(p);
+    col += vec3(0.75, 0.88, 1.0) * (exp(-sp.y * 38. - sp.x * 6.) + exp(-sp.x * 38. - sp.y * 6.)) * (0.9 + 1.5 * uFlare);
+    float mx = max(col.r, max(col.g, col.b)), a = smoothstep(0.06, 0.3, mx);
+    gl_FragColor = vec4(col * a, a);                              // premultiplied, as mech3d's glyph pass expects
+  }
+`;
+
+if (host) {
+  const phone = innerWidth < 600, coarse = matchMedia("(pointer: coarse)").matches;
+  let quad, fitPts = [], yaw = 0, pitch = 0, portrait = false, dirty = true, fitK = 0.9;
+  let speed = OMEGA0, omega = OMEGA0, glitch = 0, phase = 0.35, pulse = 0, flare = 0, slot = 0;
+  const waves = [-9, -9, -9, -9], amps = [0, 0, 0, 0];
+  const read = document.createElement("span"); read.className = "crank-read"; read.textContent = "0 / 4"; host.append(read);
+
+  const rt = new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+  const uniforms = {
+    uInv: { value: new THREE.Matrix3() }, uTime: { value: 20 }, uPhase: { value: phase }, uOmega: { value: omega }, uGain: { value: 1 }, uFlare: { value: 0 },
+    uWave: { value: new THREE.Vector4(-9, -9, -9, -9) }, uWaveA: { value: new THREE.Vector4() },
+  };
+  const marchMat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: MARCH, uniforms, defines: { STEPS: phone ? 44 : 64 }, depthTest: false, depthWrite: false, blending: THREE.NoBlending });
+  const marchScene = new THREE.Scene(); marchScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), marchMat));
+  const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  let base = 256, quality = 1, slow = 0;
+  const sizeRt = () => { const n = Math.round(base * quality); if (rt.width !== n) { rt.setSize(n, n); dirty = true; } };
+
+  const mech = createMechanism(host, ({ group, scene }) => {
+    scene.environmentIntensity = 0;
+    scene.children.forEach((o) => { if (o.isLight) o.intensity = 0; });          // the picture carries its own light
+    quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+      vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
+      fragmentShader: "uniform sampler2D tMap; varying vec2 vUv; void main(){ gl_FragColor = texture2D(tMap, vUv); }",
+      uniforms: { tMap: { value: rt.texture } }, blending: THREE.NoBlending, depthWrite: false, side: THREE.DoubleSide,
+    }));
+    group.add(quad);
+  }, {
+    onSpin: (y, p) => { if (y !== yaw || p !== pitch) dirty = true; yaw = y; pitch = p; },   // the march orbits its own camera
+    onResize: ({ W, H, camera }) => {
+      portrait = W < 700 || W / H < 1.15;
+      // wide head: the nebula at about two-thirds of the height (fitTo); phone plate: the whole nebula across the width,
+      // or, if the plate is tall, larger with the jets up the long side
+      const k = W / H < 0.8 ? 0.64 : portrait ? 0.86 : 0.9;
+      fitK = k; fitPts = []; for (let i = 0; i < 32; i++) { const a = (i / 32) * Math.PI * 2; fitPts.push(new THREE.Vector3(Math.cos(a) * k, Math.sin(a) * k, 0)); }
+      fitTo(camera, fitPts, W, H, { dir: new THREE.Vector3(0, 0, 1), margin: 0.98 });
+      base = Math.min(W < 600 ? 300 : 432, Math.max(208, Math.round(Math.min(W, H) * (portrait ? 0.9 : 0.6))));
+      sizeRt(); dirty = true;
+    },
+  });
+
+  if (!mech) { rt.dispose(); marchMat.dispose(); }
+  else {
+    const shock = (amp) => { waves[slot] = 0.05; amps[slot] = amp; slot = (slot + 1) % 4; dirty = true; };
+    const passed = new Set();
+    if (form) {
+      form.addEventListener("letter:field", (e) => {
+        if (!e.detail || !e.detail.ok || passed.has(e.detail.name)) return;
+        passed.add(e.detail.name); read.textContent = `${passed.size} / 4`; pulse = 1; speed += 0.45; shock(1); dirty = true;
+      });
+      form.addEventListener("letter:sent", () => { read.classList.add("is-sent"); read.textContent = "Sent"; pulse = 2.2; flare = 1; speed += 1.5; shock(1.8); dirty = true; });
+    }
+    // a glitch: the crust slips, the star spins up at once and relaxes (tap the plate, or shake the phone)
+    let lastGlitch = 0;
+    const doGlitch = () => {
+      const now = performance.now(); if (REDUCE || now - lastGlitch < 450) return;
+      lastGlitch = now; glitch = Math.min(3, glitch + 1.6); pulse = Math.max(pulse, 0.6); shock(0.75);
+      if (coarse && navigator.vibrate) { try { navigator.vibrate(14); } catch (err) { /* ignore */ } }
+    };
+    let down = null, motionOn = false;
+    host.addEventListener("pointerdown", (e) => { down = [e.clientX, e.clientY]; });
+    host.addEventListener("click", (e) => {
+      if (e.target.closest && e.target.closest("a, button, input, textarea, label")) return;
+      if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 8) doGlitch();
+      if (coarse && !motionOn && !REDUCE && "DeviceMotionEvent" in window) {
+        motionOn = true;
+        const onShake = (ev) => { const a = ev.acceleration; if (a && Math.hypot(a.x || 0, a.y || 0, a.z || 0) > 14) doGlitch(); };
+        const listen = () => addEventListener("devicemotion", onShake, { passive: true });
+        if (typeof DeviceMotionEvent.requestPermission === "function") DeviceMotionEvent.requestPermission().then((s) => { if (s === "granted") listen(); }, () => {});
+        else listen();
+      }
+    });
+
+    const m4 = new THREE.Matrix4(), tiltM = new THREE.Matrix4(), eul = new THREE.Euler(), below = new THREE.Vector3();
+    mech.onFrame((t, dt) => {
+      if (!REDUCE) {
+        // drop the march resolution if frames run long (weak GPUs); never below about one texel per cell
+        if (quality > 0.55) { slow = dt > 1 / 38 ? slow + 1 : Math.max(0, slow - 2); if (slow > 45) { quality = Math.max(0.55, quality * 0.8); slow = 0; sizeRt(); } }
+        glitch *= Math.exp(-dt * 0.9);
+        omega = approach(omega, speed + glitch, dt, 3);
+        phase += dt * omega;
+        pulse = Math.max(0, pulse - dt * 1.4); flare = Math.max(0, flare - dt * 0.55);
+        for (let i = 0; i < 4; i++) if (amps[i] > 0) { waves[i] += dt * WAVE_SPEED; if (waves[i] > R_MAX + 0.6) amps[i] = 0; }
+      }
+      const charge = passed.size / 4;                                 // what the letter has given the star so far
+      uniforms.uTime.value = 20 + t; uniforms.uPhase.value = phase; uniforms.uOmega.value = omega;
+      uniforms.uGain.value = 1 + 0.35 * charge + 0.9 * Math.min(1.6, pulse) + (REDUCE && read.classList.contains("is-sent") ? 0.8 : 0);
+      uniforms.uFlare.value = REDUCE && read.classList.contains("is-sent") ? 0.5 : flare;
+      uniforms.uWave.value.fromArray(waves);
+      uniforms.uWaveA.value.set(...amps.map((a, i) => (REDUCE ? 0 : a * Math.min(1, 1.25 - waves[i] / R_MAX))));
+      // the star's pose: spin axis leaning a little and tipped toward the eye, so the torus opens into an ellipse;
+      // then the visitor's turn, and a slow sway so no side stays hidden
+      tiltM.makeRotationFromEuler(eul.set(0.5, 0, portrait ? -0.14 : -0.32, "ZXY"));
+      m4.makeRotationFromEuler(eul.set(pitch, yaw + (REDUCE ? 0 : 0.22 * Math.sin(t * 0.13)), 0, "XYZ")).multiply(tiltM);
+      uniforms.uInv.value.setFromMatrix4(m4).transpose();
+      if (!REDUCE || dirty) {                                         // reduced motion: one still frame, redrawn only when something changes
+        const r = mech.renderer, prev = r.getRenderTarget();
+        r.setRenderTarget(rt); r.render(marchScene, ortho); r.setRenderTarget(prev); dirty = false;
+      }
+      // the readout sits just over the nebula, clear of its light (the head runs on below the fold, so not under it)
+      const [px, py] = mech.project(below.set(0, fitK * 1.03, 0).applyMatrix4(mech.group.matrixWorld));
+      read.style.transform = `translate3d(${px.toFixed(1)}px, ${Math.max(14, py).toFixed(1)}px, 0) translate(-50%, -100%)`;
+    });
+  }
+}

@@ -19,10 +19,9 @@ const thanksUrl = site.url ? `${site.url}/thanks.html` : null;
       keystroke's tooth step is in view while typing (Doherty: feedback where the eye already is).
       The form keeps its big full-width fields with visible labels (Fitts; recognition over recall). */}
   <PageHero pageKey="contact" hero={contact.hero}>
-    <div slot="stage" class={contact.form.show ? "desk" : "desk desk--solo"}>
-      <div class="crank" data-crank aria-hidden="true"></div>
+    <div slot="stage" class="crank" data-crank aria-hidden="true"></div>
       {contact.form.show && (
-        <form class="letter" id="contact-form" data-to={person.email} data-key={key ?? undefined} data-hold={SENT_HOLD_MS}
+        <form slot="entry" class="letter" id="contact-form" data-to={person.email} data-key={key ?? undefined} data-hold={SENT_HOLD_MS}
           action={key ? "https://api.web3forms.com/submit" : undefined} method={key ? "POST" : undefined} novalidate>
           {key && <>
             <input type="hidden" name="access_key" value={key} />
@@ -44,7 +43,6 @@ const thanksUrl = site.url ? `${site.url}/thanks.html` : null;
           {key && <p class="form-note">{contact.form.privacy}</p>}
         </form>
       )}
-    </div>
   </PageHero>
 
   <section class="section contact-lines">

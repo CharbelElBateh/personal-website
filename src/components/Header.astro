@@ -1,34 +1,28 @@
 ---
-/* The instrument's fixed controls: a left rail where the pages are a dial scale
-   (Greek ordinals, a pointer at the current page) and a top readout strip with
-   the page's name and the two actions every audience needs (CV, contact).
-   Fitts: both actions sit in the same top-right spot on every page;
-   Hick: seven destinations, two actions, nothing else in the chrome. */
-import { site, pages, page } from "../lib/content";
+/* The top line: the name (home), the seven pages in words with their fragment
+   codes, and the CV. Under 1080px the pages fold into an "Index" disclosure.
+   The current page is bright and underlined; nothing carries a colour. */
+import { site, pages } from "../lib/content";
 
 interface Props { active: string }
 const { active } = Astro.props;
-const contact = page("contact");
-const current = page(active);
 const { person } = site;
 const short: Record<string, string> = { publications: "Papers", curiosities: "Look" };
-const year = (site.footer.base || "").split(/\s/)[0];
+const list = pages.map((p) => ({ ...p, word: short[p.key] ?? p.label, current: p.key === active }));
 ---
-<nav class="rail" aria-label="Primary">
-  <a class="rail-mark" href="index.html" aria-label={`${person.name}, home`}><span aria-hidden="true">C·B</span></a>
-  <ol class="rail-scale">
-    {pages.map((p) => (
-      <li><a href={p.href} aria-current={p.key === active ? "page" : undefined}><b aria-hidden="true">{p.greek}</b><span>{short[p.key] ?? p.label}</span></a></li>
-    ))}
-  </ol>
-  <i class="rail-pointer" aria-hidden="true"></i>
-  <span class="rail-foot" aria-hidden="true">{year}</span>
-</nav>
-<header class="readout">
-  <span class="ro-page">{current ? <><b>{current.greek}</b>{current.label}</> : <><b>·</b>{person.name}</>}</span>
-  {current && <span class="ro-fact hide-sm">{person.name}</span>}
-  <span class="ro-fact hide-md">{person.role}</span>
-  <span class="ro-grow"></span>
-  {person.cv && <a class="key hide-sm" href={person.cv} download={person.cvDownloadName}>Download CV</a>}
-  {contact && active !== "contact" && <a class="key key-gold" href={contact.href}>Write a letter</a>}
+<header class="site-header">
+  <a class="tl-name" href="index.html" aria-current={active === "home" ? "page" : undefined}>{person.name}</a>
+  <nav class="tl-nav" aria-label="Primary">
+    <ol>
+      {list.map((p) => <li><a href={p.href} aria-current={p.current ? "page" : undefined}><span class="code" aria-hidden="true">{p.greek}</span>{p.word}</a></li>)}
+    </ol>
+  </nav>
+  {person.cv && <a class="key tl-cv" href={person.cv} download={person.cvDownloadName}>CV</a>}
+  <details class="tl-menu">
+    <summary>Index</summary>
+    <ol>
+      {list.map((p) => <li><a href={p.href} aria-current={p.current ? "page" : undefined}><span class="code" aria-hidden="true">{p.greek}</span>{p.label}</a></li>)}
+      {person.cv && <li><a href={person.cv} download={person.cvDownloadName}><span class="code" aria-hidden="true">PDF</span>Download CV</a></li>}
+    </ol>
+  </details>
 </header>

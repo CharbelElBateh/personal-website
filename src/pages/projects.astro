@@ -3,7 +3,7 @@ import Base from "../layouts/Base.astro";
 import PageHero from "../components/PageHero.astro";
 import Listing from "../components/Listing.astro";
 import ListingModals from "../components/ListingModals.astro";
-import { projects } from "../lib/content";
+import { projects, page } from "../lib/content";
 import "../styles/pages/projects.css";
 // Edit content/projects.yaml
 // The back dial (public/assets/mech-projects.js, a 3D scene drawn in ASCII by mech3d.js) places
@@ -21,7 +21,7 @@ const dialData = JSON.stringify(projects.items.map(({ id, title, org, placeholde
       </div>
     </div>
   </PageHero>
-  <Listing items={projects.items} />
+  <Listing items={projects.items} code={page("projects")?.greek} />
   <script type="application/json" id="mech-projects-data" set:html={dialData} />
   <ListingModals slot="after" items={projects.items} />
   <script is:inline type="module" src="assets/mech-projects.js"></script>

@@ -3,7 +3,7 @@ import Base from "../layouts/Base.astro";
 import PageHero from "../components/PageHero.astro";
 import Listing from "../components/Listing.astro";
 import ListingModals from "../components/ListingModals.astro";
-import { publications, publicationsLd } from "../lib/content";
+import { publications, publicationsLd, page } from "../lib/content";
 import "../styles/pages/publications.css";
 // Edit content/publications.yaml (page text) and content/publications.bib (entries)
 
@@ -29,31 +29,25 @@ const dial = publications.items.map((p) => {
       <script type="application/json" is:inline data-pubdial-data set:html={JSON.stringify(dial)}></script>
       <div class="pd-dial"></div>
     </div>
+  <div slot="entry" class="pd-key is-docked" data-pd-key>
+      <ol class="pd-list">
+        {publications.items.map((p, i) => (
+          <li>
+            <a class="pd-entry" href={`#${p.id}`} data-id={p.id}>
+              <span class="pd-tick" data-status={dial[i].status} aria-hidden="true"></span>
+              <span class="pd-meta">{dial[i].meta}</span>
+              <span class="pd-title">{p.title}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <p class="pd-legend">
+        <span><i class="pd-swatch" data-status="preprint" aria-hidden="true"></i>Bright star: preprint on arXiv</span>
+        <span><i class="pd-swatch" data-status="inprep" aria-hidden="true"></i>Faint star: in preparation (PREP)</span>
+      </p>
+    </div>
   </PageHero>
-  <!-- The dial's key: a named index of the papers (recognition over recall), each entry a
-       ≥44px target (Fitts) that deep-links to its paper (#key opens the modal), so a reader
-       reaches a paper in one step from the first screen. It is written below the head and, with
-       scripts on, moved into the copy pane beside the dial before first paint, so hovering an
-       entry turns the ring in view and the key never covers the mechanism panel. -->
-  <div class="pd-key rise" data-pd-key>
-    <ol class="pd-list">
-      {publications.items.map((p, i) => (
-        <li>
-          <a class="pd-entry" href={`#${p.id}`} data-id={p.id}>
-            <span class="pd-tick" data-status={dial[i].status} aria-hidden="true"></span>
-            <span class="pd-meta">{dial[i].meta}</span>
-            <span class="pd-title">{p.title}</span>
-          </a>
-        </li>
-      ))}
-    </ol>
-    <p class="pd-legend">
-      <span><i class="pd-swatch" data-status="preprint" aria-hidden="true"></i>Solid arm: preprint, at its arXiv month</span>
-      <span><i class="pd-swatch" data-status="inprep" aria-hidden="true"></i>Bead chain: in preparation, undated (PREP)</span>
-    </p>
-  </div>
-  <script is:inline>(function () { var k = document.currentScript.previousElementSibling, c = document.querySelector(".ihead-copy .ihead-caption"); if (k && c) { c.before(k); k.classList.add("is-docked"); } })();</script>
-  <Listing items={publications.items} />
+  <Listing items={publications.items} code={page("publications")?.greek} />
   <ListingModals slot="after" items={publications.items} />
   <script is:inline type="module" src="assets/mech-publications.js"></script>
 </Base>

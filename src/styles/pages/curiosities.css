@@ -14,8 +14,8 @@
 .cabinet-mark {
   position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none;
   display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
-  font: 400 0.6875rem/1 var(--mono, "JetBrains Mono", monospace); letter-spacing: 0.16em; text-transform: uppercase;
-  color: var(--gold, #c9a96e);
+  font: 500 0.6875rem/1 var(--f-body); letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--fg-dim);
   /* a black halo, so a label stays legible where it must cross glyphs */
   text-shadow: 0 0 4px #000, 0 0 10px #000, 0 0 18px #000;
   /* placed by the script with translate3d at a point just outside its ring; data-side says which way
@@ -41,3 +41,27 @@
   .cabinet-mark--plate { font-size: 0.6875rem; letter-spacing: 0.12em; white-space: normal; width: 13em; justify-content: center; text-align: center; line-height: 1.5; }
   .cabinet-mark--plate svg { display: none; }
 }
+
+/* the cards: hairline frames on black, one tone (the yaml's tones are kept, not drawn) */
+.curio-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gutter); }
+.col-4 { grid-column: span 4; } .col-6 { grid-column: span 6; } .col-8 { grid-column: span 8; } .col-12 { grid-column: 1 / -1; }
+.curio {
+  position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 40px;
+  min-height: 320px; padding: clamp(22px, 2.4vw, 34px); border: 1px solid var(--line); color: var(--fg);
+}
+.curio-title { font: 400 clamp(1.7rem, 2.4vw, 2.4rem)/1.02 var(--f-display); letter-spacing: -0.02em; max-width: 18ch; }
+.curio-body { margin-top: 14px; max-width: 46ch; color: var(--fg-dim); }
+.curio .source { font: 500 0.6875rem/1.4 var(--f-body); letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-muted); }
+.curio-visual { position: absolute; right: -4%; top: -6%; width: 50%; height: 66%; color: var(--fg-muted); opacity: 0.55; pointer-events: none; }
+.curio-visual svg { width: 100%; height: 100%; }
+.curio > :not(.curio-visual) { position: relative; z-index: 1; }
+.curio-image { margin: calc(-1 * clamp(22px, 2.4vw, 34px)) calc(-1 * clamp(22px, 2.4vw, 34px)) 0; aspect-ratio: 16 / 10; overflow: hidden; }
+.curio-image img { width: 100%; height: 100%; object-fit: cover; }
+a.curio { transition: border-color 160ms ease; }
+@media (hover: hover) { a.curio:hover { border-color: var(--fg); } }
+.curio .source-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.curio .go-out { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--line-strong); }
+.curio-quote { grid-column: 1 / -1; padding: clamp(56px, 10vw, 140px) 0; text-align: center; }
+.curio-quote .quote { font: 400 clamp(2rem, 4vw, 3.6rem)/1.1 var(--f-display); letter-spacing: -0.02em; max-width: 24ch; margin-inline: auto; text-wrap: balance; }
+.curio-quote .by { display: block; margin-top: 22px; font: 500 0.6875rem/1 var(--f-body); letter-spacing: 0.14em; text-transform: uppercase; color: var(--fg-muted); }
+@media (max-width: 900px) { .curio-grid { grid-template-columns: 1fr; } .col-12, .col-8, .col-6, .col-4 { grid-column: auto; } .curio { min-height: 240px; } }
