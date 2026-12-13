@@ -3,7 +3,7 @@ import Base from "../layouts/Base.astro";
 import PageHero from "../components/PageHero.astro";
 import Listing from "../components/Listing.astro";
 import ListingModals from "../components/ListingModals.astro";
-import { work } from "../lib/content";
+import { work, page } from "../lib/content";
 import "../styles/pages/work.css";
 // Edit content/work.yaml
 // The train of roles (public/assets/mech-work.js, a 3D scene drawn in ASCII by mech3d.js) reads
@@ -23,7 +23,7 @@ const trainData = JSON.stringify(work.items.map(({ id, title, org, date }) => ({
       </p>
     </div>
   </PageHero>
-  <Listing items={work.items} />
+  <Listing items={work.items} code={page("work")?.greek} />
   <script type="application/json" id="mech-work-data" set:html={trainData} />
   <ListingModals slot="after" items={work.items} />
   <script is:inline type="module" src="assets/mech-work.js"></script>

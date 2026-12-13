@@ -21,7 +21,7 @@
   display: grid; gap: 6px; justify-items: center; text-align: center; margin: 0; width: max-content; max-width: 46%; pointer-events: none;
 }
 .mech-readout-k { font: 400 0.7rem/1.4 var(--f-mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
-.mech-readout-v { font: italic 400 clamp(1.3rem, 2vw, 2rem)/1.08 var(--f-display); letter-spacing: -0.01em; color: var(--fg); }
+.mech-readout-v { font: italic 400 clamp(1.2rem, 1.8vw, 1.8rem)/1.1 var(--f-display); letter-spacing: -0.01em; color: var(--fg); }
 
 /* Wheel labels: links placed by projecting each wheel (mech-work.js sets the transform).
    44 px tall hit area (Fitts); only the lit one is cream (Von Restorff). */
@@ -42,7 +42,6 @@
 .train-label.is-on span { color: var(--accent); }
 
 /* A wheel hovered on the panel marks its row with a gold rule (one lit thing at a time). */
-.listing-item.is-mech-lit { box-shadow: inset 2px 0 0 var(--accent); }
 
 /* Phones: the panel stacks under the copy (instrument.css); give the arch a taller window,
    keep the key to its title and the labels to their names (years live in the readout). */
@@ -55,3 +54,9 @@
 }
 .mech-work.is-narrow .train-label { min-height: 32px; padding: 2px 4px; font-size: 0.6875rem; letter-spacing: 0.1em; }
 .mech-work.is-narrow .train-label span { display: none; }
+
+/* catalogue: the plate carries only its part labels; the legend and readout left it */
+.mech-work .mech-key, .mech-work .mech-readout { display: none; }
+.train-label { font-family: var(--f-body); font-weight: 500; letter-spacing: 0.12em; }
+.train-label span { font-family: var(--f-mono); letter-spacing: 0.06em; }
+@media (max-width: 900px) { .train-labels { display: none; } }

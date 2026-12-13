@@ -45,14 +45,14 @@
 }
 .pd-tick { grid-row: 1 / span 2; align-self: center; width: 18px; height: 0; border-top: 1px solid var(--accent); transition: border-color 150ms ease; }
 .pd-tick[data-status="inprep"] { border-top-style: dotted; border-top-width: 2px; }
-.pd-meta { font-family: var(--f-mono); font-size: 0.6875rem; letter-spacing: 0.06em; color: var(--fg-muted); transition: color 150ms ease; }
+.pd-meta { font-family: var(--f-body); font-weight: 500; font-variant-numeric: tabular-nums; font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-muted); transition: color 150ms ease; }
 .pd-title {
-  font-family: var(--f-display); font-weight: 400; font-size: clamp(1rem, 1.2vw, 1.18rem); line-height: 1.15; letter-spacing: -0.01em;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-wrap: balance;
-  color: var(--fg-dim); transition: color 150ms ease;
+  font-family: var(--f-display); font-weight: 400; font-size: 1.2rem; line-height: 1.2; letter-spacing: -0.01em;
+  text-wrap: pretty; color: var(--fg); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.2em; text-decoration-thickness: 1px;
+  transition: text-decoration-color 150ms ease;
 }
 /* one lit entry, mirroring the one lit (cream) arm — hover response in 150 ms (motion §1) */
-.pd-entry.is-lit .pd-title, .pd-entry:focus-visible .pd-title { color: var(--fg); }
+.pd-entry.is-lit .pd-title, .pd-entry:focus-visible .pd-title { text-decoration-color: var(--fg); }
 .pd-entry.is-lit .pd-meta { color: var(--accent); }
 .pd-entry.is-lit .pd-tick { border-color: var(--fg); }
 .pd-entry:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -78,3 +78,7 @@
 @media (prefers-reduced-motion: reduce) {
   .pd-labels > span { transition: none; }
 }
+
+/* catalogue: the dial's labels name it; the readout left the plate */
+.pd-readout { display: none; }
+@media (max-width: 900px) { .pd-labels { display: none; } }

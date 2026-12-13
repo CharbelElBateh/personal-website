@@ -1,0 +1,17 @@
+---
+/* Cybersigil, kept small: a thorned bracket on each corner of a plate. Two edges
+   and a curved stem set with barbs whose points lean back toward the corner
+   (thorns, not flourishes). Drawn once for the top-left corner, mirrored by CSS. */
+const thorn = (px: number, py: number, tx: number, ty: number, nx: number, ny: number, h: number) => {
+  const b = h * 0.34, r = (v: number) => v.toFixed(2);
+  return `M${r(px - tx * b)} ${r(py - ty * b)}L${r(px + nx * h - tx * h * 0.75)} ${r(py + ny * h - ty * h * 0.75)}L${r(px + tx * b)} ${r(py + ty * b)}Z`;
+};
+const barbs: string[] = [];
+for (const [d, h] of [[9, 3.2], [17, 3.8], [25, 2.8]] as const) barbs.push(thorn(d, 1, 1, 0, 0, 1, h), thorn(1, d, 0, 1, 1, 0, h));
+const L = Math.hypot(13, 13), tx = 13 / L, ty = 13 / L;
+for (const [u, h] of [[0.45, 2.8], [0.8, 2.4]] as const) { const px = 1 + 13 * u, py = 1 + 13 * u; barbs.push(thorn(px, py, tx, ty, ty, -tx, h), thorn(px, py, tx, ty, -ty, tx, h)); }
+const svg = `<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">`
+  + `<path d="M1 30V1h29" stroke-width="1.2"/><path d="M1 1c4 5 8 9 13 13" stroke-width="1"/>`
+  + `<path d="${barbs.join("")}" fill="currentColor" stroke="none"/></svg>`;
+---
+{["tl", "tr", "bl", "br"].map((c) => <span class={`plate-sigil ${c}`} aria-hidden="true" set:html={svg} />)}

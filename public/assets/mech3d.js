@@ -5,9 +5,9 @@
    reliquary — warm key, gold rim, room reflections — rendered to a target, then
    redrawn as glyphs by a fragment shader: glyph density from the lit luminance
    (light → @, shade → .), directional glyphs | / - \ on strong edges (edge pass
-   after Acerola's ASCII shader), ink from the metal's own colour lifted from
-   burnished gold to cream. A loupe under the pointer shows the lit metal.
-   Every glyph casts a soft glow; gold stars drift on the empty ground; on first
+   after Acerola's ASCII shader), ink in bone from
+   shade to bone highlight. A loupe under the pointer shows the lit metal.
+   Every glyph casts a soft glow; bone stars drift on the empty ground; on first
    view the parts grow in from the bottom up behind a decoding glyph front.
 
    Gear teeth are triangular, as on the surviving fragments (Freeth et al.,
@@ -82,11 +82,14 @@ export function meshAngle(np, nc, phiParent, at) {
 }
 
 /* ------------------------------------------------------------ ascii pass */
-const RAMP = " .:-=+*#%@";
-const EDGES = "|/-\\";
-const GLYPHS = RAMP + EDGES;
+// A dense ramp: every cell an object covers draws a solid glyph from the upper half; the colour,
+// not the line work, carries the picture (a photo made of text). The first seven stay as before
+// (" .:-=+*") because the stars index them.
+const RAMP = " .:-=+*xoaO#%&8@";
+const GLYPHS = RAMP;
+const CELL_ASPECT = 1.75;                 // cell height / width
 function glyphAtlas() {
-  const W = 48, H = 96, c = document.createElement("canvas");
+  const W = 48, H = Math.round(48 * CELL_ASPECT), c = document.createElement("canvas");
   c.width = W * GLYPHS.length; c.height = H;
   const tex = new THREE.CanvasTexture(c);
   tex.minFilter = tex.magFilter = THREE.LinearFilter; tex.generateMipmaps = false;
@@ -94,12 +97,12 @@ function glyphAtlas() {
     const g = c.getContext("2d");
     g.fillStyle = "#000"; g.fillRect(0, 0, c.width, c.height);
     g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle";
-    g.font = `500 ${H * 0.78}px "JetBrains Mono", ui-monospace, monospace`;
-    [...GLYPHS].forEach((ch, i) => g.fillText(ch, (i + 0.5) * W, H * 0.54));
+    g.font = `600 ${H * 0.86}px "JetBrains Mono", ui-monospace, monospace`;
+    [...GLYPHS].forEach((ch, i) => g.fillText(ch, (i + 0.5) * W, H * 0.55));
     tex.needsUpdate = true;
   };
   draw();
-  if (document.fonts) document.fonts.load(`500 40px "JetBrains Mono"`).then(draw, () => {});
+  if (document.fonts) document.fonts.load(`600 40px "JetBrains Mono"`).then(draw, () => {});
   return tex;
 }
 const FRAG = /* glsl */ `
@@ -107,45 +110,47 @@ const FRAG = /* glsl */ `
   uniform sampler2D tScene, tGlyphs;
   uniform vec2 uRes, uCell;
   uniform vec3 uPointer;
-  uniform float uLens, uTime, uGrow, uGlow, uStars;
+  uniform float uLens, uTime, uGrow, uGlow, uStars, uColour;
   varying vec2 vUv;
-  const float NR = ${RAMP.length.toFixed(1)}, NA = ${GLYPHS.length.toFixed(1)};
-  const vec3 GOLD = vec3(0.79, 0.66, 0.43), CREAM = vec3(0.91, 0.886, 0.82), DEEP = vec3(0.37, 0.29, 0.17);
+  const float NR = ${RAMP.length.toFixed(1)}, NA = ${GLYPHS.length.toFixed(1)}, ASPECT = ${CELL_ASPECT.toFixed(2)};
+  // bone ramp for uColour = 0: shade, mid, highlight
+  const vec3 GOLD = vec3(0.66, 0.64, 0.59), CREAM = vec3(0.93, 0.91, 0.86), DEEP = vec3(0.24, 0.235, 0.22);
   vec4 cellC(vec2 cell) {
     vec2 c = (cell + 0.5) * uCell / uRes, o = 0.25 * uCell / uRes;
     return 0.25 * (texture2D(tScene, c - o) + texture2D(tScene, c + o) + texture2D(tScene, c + vec2(o.x, -o.y)) + texture2D(tScene, c + vec2(-o.x, o.y)));
   }
   float lum(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
-  float toneOf(float L) { return clamp(pow(L / (1.0 + L), 0.8) * 1.5, 0.0, 0.999); }   // Reinhard L/(1+L), lifted
-  // ink: deep burnished gold in shade, gold in light, cream in highlights, tinted by the metal itself
-  vec3 inkOf(vec3 c, float tone) {
-    vec3 hue = c / max(max(c.r, max(c.g, c.b)), 1e-3);
-    vec3 ramp = tone < 0.55 ? mix(DEEP, GOLD, tone / 0.55) : mix(GOLD, CREAM * 1.12, (tone - 0.55) / 0.45);
-    return mix(ramp, ramp * hue * 1.15, 0.35);
+  // a cell's true colour: un-premultiplied (edges are partly covered), exposed with a soft shoulder, a touch more saturated
+  vec3 colourOf(vec4 c) {
+    vec3 base = c.a > 0.002 ? c.rgb / c.a : vec3(0.);
+    vec3 col = 1.0 - exp(-base * 1.4);
+    return max(mix(vec3(lum(col)), col, 1.22), 0.0);
   }
+  vec3 boneOf(float t) { return t < 0.55 ? mix(DEEP, GOLD, t / 0.55) : mix(GOLD, CREAM * 1.12, (t - 0.55) / 0.45); }
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float glyphMask(float idx, vec2 lc) { return texture2D(tGlyphs, vec2((idx + lc.x) / NA, lc.y)).r; }
   void main() {
     vec2 px = vUv * uRes, cell = floor(px / uCell), lc = fract(px / uCell);
 
-    // 3 × 3 cells: luminance for the edge pass, ink for the glow every glyph casts on the ground round it
-    float Ls[9]; vec4 cc = vec4(0.); vec3 glow = vec3(0.); float near = 0.;
+    // 3 × 3 cells: this cell's colour, and a soft image of the neighbourhood that glows behind the glyphs
+    vec4 cc = vec4(0.); vec3 soft = vec3(0.); float wsum = 0., near = 0.;
     for (int j = 0; j < 9; j++) {
       vec2 o = vec2(float(j - (j / 3) * 3) - 1., float(j / 3) - 1.);
       vec4 c = cellC(cell + o);
-      float L = lum(c.rgb), tn = toneOf(L);
-      Ls[j] = L; near = max(near, c.a);
+      near = max(near, c.a);
       if (j == 4) cc = c;
-      vec2 d = (o + 0.5 - lc) * vec2(1., 2.);                             // to that cell's centre, in cell widths (cells are 1 × 2)
-      glow += inkOf(c.rgb, tn) * c.a * tn * tn * exp(-dot(d, d) / 0.7);
+      vec2 d = (o + 0.5 - lc) * vec2(1., ASPECT);
+      float w = exp(-dot(d, d) / 1.1);
+      soft += colourOf(c) * smoothstep(0.05, 0.5, c.a) * w; wsum += w;
     }
-    float L = Ls[4], tone = toneOf(L);
-    float gx = (Ls[8] + 2. * Ls[5] + Ls[2]) - (Ls[6] + 2. * Ls[3] + Ls[0]), gy = (Ls[6] + 2. * Ls[7] + Ls[8]) - (Ls[0] + 2. * Ls[1] + Ls[2]);
-    float idx = floor(tone * NR);
-    if (length(vec2(gx, gy)) > 1.4 * (0.25 + L) && cc.a > 0.4) {
-      float e = mod(degrees(atan(gy, gx)) + 90., 180.);
-      idx = NR + (e < 22.5 || e >= 157.5 ? 2. : e < 67.5 ? 1. : e < 112.5 ? 0. : 3.);
-    }
+    soft /= max(wsum, 1e-3);
+    float cover = smoothstep(0.06, 0.42, cc.a);
+    vec3 col = colourOf(cc);
+    float tone = clamp(lum(col) * 1.2, 0.0, 1.0);
+    // every covered cell draws a dense glyph; brighter cells a heavier one
+    float idx = floor(mix(3., NR - 0.01, pow(tone, 0.85)));
+    vec3 ink = mix(boneOf(tone), col * 1.18 + 0.03, uColour);
+    vec3 softInk = mix(boneOf(lum(soft) * 1.2) * step(0.001, lum(soft)), soft, uColour);
 
     // grow-in: glyphs are drawn up the panel behind a ragged front; the newest row burns bright
     float y = (cell.y + 0.5) * uCell.y / uRes.y + hash(vec2(cell.x, 7.)) * 0.05 + hash(cell) * 0.025;
@@ -153,35 +158,34 @@ const FRAG = /* glsl */ `
     float shown = step(y, front);
     float hot = shown * (1. - smoothstep(0.0, 0.08, front - y)) * step(uGrow, 0.999);
 
-    vec3 col = inkOf(cc.rgb, tone) * (1. + 1.6 * hot) * glyphMask(idx, lc) * clamp(cc.a * 1.6, 0.0, 1.0);
-    col = (col + glow * uGlow) * shown;
-    // decode: just ahead of the front the part is already there as scrambled glyphs, cycling until the front fixes them
+    vec3 outCol = (ink * (1. + 1.4 * hot) * glyphMask(idx, lc) * cover + softInk * uGlow) * shown;
+    // decode: just ahead of the front the subject is already there as scrambled glyphs
     float ahead = front + 0.14 - y;
-    if (shown < 0.5 && ahead > 0. && cc.a > 0.05) {
-      float rIdx = 1. + floor(hash(cell + floor(uTime * 16.)) * (NR - 1.));
-      col += inkOf(cc.rgb, 0.4) * (0.25 + 0.5 * ahead / 0.14) * glyphMask(rIdx, lc) * clamp(cc.a * 1.6, 0.0, 1.0);
+    if (shown < 0.5 && ahead > 0. && cover > 0.05) {
+      float rIdx = 7. + floor(hash(cell + floor(uTime * 16.)) * (NR - 7.));
+      outCol += ink * (0.2 + 0.45 * ahead / 0.14) * glyphMask(rIdx, lc) * cover;
     }
 
     // stars on the empty ground: each row drifts at its own slow rate, one cell at a time; they twinkle
     float row = cell.y, rate = 0.12 + 0.3 * hash(vec2(row, 1.7));
     vec2 sc = vec2(cell.x + floor(uTime * rate + 50. * hash(vec2(row, 9.1))), row);
     float hs = hash(sc + 0.37);
-    if (uStars > 0. && hs > 0.986 && near < 0.03) {
+    if (uStars > 0. && hs > 0.994 && near < 0.03) {
       float k = hash(sc + 5.1), tw = 0.55 + 0.45 * sin(uTime * (0.7 + 2.2 * hash(sc + 2.3)) + 6.2832 * k);
-      vec3 sCol = k < 0.6 ? GOLD : k < 0.85 ? CREAM : DEEP * 1.6;
-      float sIdx = hs > 0.997 ? 6. : hs > 0.992 ? 5. : 1.;                // *  +  .
-      vec2 sd = (lc - 0.5) * vec2(1., 2.);
+      vec3 sCol = k < 0.5 ? CREAM : k < 0.7 ? vec3(1.0, 0.82, 0.55) : k < 0.88 ? vec3(0.55, 0.85, 1.0) : vec3(1.0, 0.6, 0.72);
+      float sIdx = hs > 0.9985 ? 6. : hs > 0.9965 ? 5. : 1.;                // *  +  .
+      vec2 sd = (lc - 0.5) * vec2(1., ASPECT);
       float edge = smoothstep(0.0, 0.1, min(min(vUv.x, 1. - vUv.x), min(vUv.y, 1. - vUv.y)));
-      col += sCol * tw * (glyphMask(sIdx, lc) * 0.8 + 0.22 * exp(-dot(sd, sd) * 2.)) * edge * uStars * min(1., uGrow * 2.5);
+      outCol += sCol * tw * (glyphMask(sIdx, lc) * 0.8 + 0.25 * exp(-dot(sd, sd) * 2.)) * edge * uStars * min(1., uGrow * 2.5);
     }
 
-    vec4 outc = vec4(col, 1.);
-    // loupe: the lit metal itself, ringed in gold
+    vec4 outc = vec4(outCol, 1.);
+    // loupe: the lit model itself under the pointer, ringed
     float d = distance(px, uPointer.xy);
     float lens = uPointer.z * smoothstep(uLens, uLens * 0.6, d);
     float ring = uPointer.z * smoothstep(1.5, 0.0, abs(d - uLens * 0.8)) * 0.6;
     outc.rgb = mix(outc.rgb, texture2D(tScene, vUv).rgb, lens * shown);
-    outc.rgb += GOLD * ring;
+    outc.rgb += CREAM * ring;
     gl_FragColor = outc;
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -252,9 +256,9 @@ export function createMechanism(host, build, opts = {}) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.55;
-  const key = new THREE.DirectionalLight(0xffe6c0, 3.4); key.position.set(-4, 6, 7); scene.add(key);
-  const rim = new THREE.DirectionalLight(0xc9a96e, 2.2); rim.position.set(5, -2, -6); scene.add(rim);
-  scene.add(new THREE.AmbientLight(0x3a2f1c, 0.6));
+  const key = new THREE.DirectionalLight(0xfff3e4, 3.0); key.position.set(-4, 6, 7); scene.add(key);
+  const rim = new THREE.DirectionalLight(0x9cc8ff, 2.0); rim.position.set(5, -2, -6); scene.add(rim);   // cool rim against the warm key
+  scene.add(new THREE.AmbientLight(0x2c2a30, 0.7));
   const camera = new THREE.PerspectiveCamera(opts.fov ?? 30, 1, 0.1, 200);
   const group = new THREE.Group(); scene.add(group);
   const materials = makeMaterials();
@@ -269,7 +273,7 @@ export function createMechanism(host, build, opts = {}) {
     vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }",
     fragmentShader: FRAG, transparent: true, depthTest: false, depthWrite: false,
     uniforms: { tScene: { value: target.texture }, tGlyphs: { value: glyphs }, uRes: { value: new THREE.Vector2() }, uCell: { value: new THREE.Vector2(8, 16) }, uPointer: { value: new THREE.Vector3() }, uLens: { value: 120 },
-      uTime: { value: 0 }, uGrow: { value: growth ? 0 : 1 }, uGlow: { value: opts.glow ?? 0.2 }, uStars: { value: opts.stars === false ? 0 : 1 } },
+      uTime: { value: 0 }, uGrow: { value: growth ? 0 : 1 }, uGlow: { value: opts.glow ?? 0.2 }, uStars: { value: opts.stars === false ? 0 : 1 }, uColour: { value: opts.colour === false ? 0 : 1 } },
   });
   mat.toneMapped = true;
   const screen = new THREE.Scene(); screen.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat));
@@ -284,10 +288,12 @@ export function createMechanism(host, build, opts = {}) {
     mat.uniforms.uRes.value.copy(size);
     const dpr = renderer.getPixelRatio();
     // phones: their screens are dense (dpr ≥ 2), so a smaller cell still draws a crisp glyph and the parts keep their teeth
-    const minCell = Math.min(opts.cell?.[0] ?? 6.5, innerWidth < 600 ? 4.4 : Infinity);
-    const cw = Math.round(Math.max(minCell, Math.min(opts.cell?.[1] ?? 9, W / (opts.cols ?? 120))) * dpr);
-    mat.uniforms.uCell.value.set(cw, cw * 2);
+    // small, dense cells (the reel's look): ~4.2 css px wide on desktop, 3.4 on phones, never under 3 device px
+    const cw = Math.max(6, Math.round((innerWidth < 600 ? 3.6 : 4.4) * dpr));   // ≥ 6 device px so each glyph still reads as a character
+    mat.uniforms.uCell.value.set(cw, Math.round(cw * CELL_ASPECT));
     mat.uniforms.uLens.value = Math.min(size.x, size.y) * 0.2;
+    // small cells on phones: a glow sized for desktop cells smears them into streaks
+    mat.uniforms.uGlow.value = opts.glow ?? 0.24;   // the soft colour image behind the glyphs
     if (opts.onResize) opts.onResize({ W, H, camera });
   }
   const ro = new ResizeObserver(resize); ro.observe(host); resize();

@@ -10,8 +10,8 @@ const others = ["work", "publications", "curiosities"].map(page).filter((p) => p
 <Base title={t.title} description={t.description} pageKey="thanks" noindex bodyClass="pg-thanks">
   <SimpleHero eyebrow={t.eyebrow} heading={t.heading} sub={t.sub}>
     {/* "Home": a pinion drops into mesh and clicks into place once, then the page is still (peak-end) */}
-    <div class="home-mech" data-home-gear aria-hidden="true"></div>
-    <div class="btn-row reveal">
+    <div slot="plate" class="home-mech" data-home-gear aria-hidden="true"></div>
+    <div class="btn-row">
       <a class="pill pill-accent" href={t.back.href}>{t.back.label}</a>
       {others.map((p) => <a class="pill pill-light" href={p.href}>{p.label}</a>)}
     </div>

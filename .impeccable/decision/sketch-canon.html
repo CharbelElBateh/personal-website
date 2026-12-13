@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}body{width:1440px;height:900px;background:#000;color:#e8e2d1;font-family:Georgia,serif;overflow:hidden}
+.mono{font-family:ui-monospace,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;font-size:12px;color:#9e9887}
+.key{display:inline-block;font-family:ui-monospace,Consolas,monospace;font-size:13px;letter-spacing:.16em;text-transform:uppercase;padding:14px 22px;border:1px solid rgba(232,226,209,.26);color:#e8e2d1}
+.key.gold{background:#c9a96e;color:#000;border-color:#c9a96e}em{color:#c9a96e}</style></head><body>
+<style>body{font-family:system-ui,Segoe UI,sans-serif;background:#0a0a0a}</style>
+<nav style="display:flex;gap:28px;padding:32px 96px;font-size:15px;color:#9e9e9e"><b style="color:#ededed;flex:1">charbel.dev</b><span>Work</span><span>Papers</span><span>Projects</span><span>About</span><span>Contact</span></nav>
+<section style="padding:90px 96px 0;width:900px"><h1 style="font-size:72px;font-weight:700;letter-spacing:-.03em;line-height:1">Charbel Al Bateh</h1>
+<p style="font-size:24px;color:#a0a0a0;margin:26px 0 36px;line-height:1.4">Building systems that learn, reason, and — occasionally — <em>surprise their maker.</em> AI Engineer at INMIND.AI, Computer Engineering at LAU.</p>
+<span class="key gold" style="border-radius:8px;font-family:inherit;text-transform:none;letter-spacing:0">Download CV</span> <span class="key" style="border-radius:8px;font-family:inherit;text-transform:none;letter-spacing:0">Get in touch</span></section>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding:80px 96px">
+<div style="height:220px;border-radius:14px;background:#151515;border:1px solid #222;padding:24px"><canvas data-gear data-cell="5" data-r=".4" style="width:120px;height:110px"></canvas><p style="font-size:22px;margin-top:12px">Project one</p></div>
+<div style="height:220px;border-radius:14px;background:#151515;border:1px solid #222;padding:24px"><p style="font-size:22px;margin-top:122px">Project two</p></div>
+<div style="height:220px;border-radius:14px;background:#151515;border:1px solid #222;padding:24px"><p style="font-size:22px;margin-top:122px">Project three</p></div></div>
+<script>
+// Draws a glyph-per-cell spoked gear (gold ramp) into every canvas[data-gear].
+document.querySelectorAll("canvas[data-gear]").forEach((cv) => {
+  const W = cv.width = cv.clientWidth, H = cv.height = cv.clientHeight, g = cv.getContext("2d");
+  const cw = +cv.dataset.cell || 7, ch = cw * 2, R = Math.min(W, H) * (+cv.dataset.r || 0.42), N = 28;
+  const ramp = " .:-=+*#%@", cx = W / 2, cy = H / 2;
+  g.fillStyle = "#000"; g.fillRect(0, 0, W, H);
+  g.font = `500 ${ch * 0.9}px ui-monospace, Menlo, Consolas, monospace`; g.textAlign = "center"; g.textBaseline = "middle";
+  const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+  const DEEP = [94, 74, 43], GOLD = [201, 169, 110], CREAM = [232, 226, 209];
+  for (let y = ch / 2; y < H; y += ch) for (let x = cw / 2; x < W; x += cw) {
+    const dx = x - cx, dy = y - cy, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx);
+    const tooth = Math.abs(((a / (2 * Math.PI)) * N % 1 + 1) % 1 - 0.5) * 2;   // triangle wave
+    const rOut = R * (0.9 + 0.1 * (1 - tooth)), rim = R * 0.74, hub = R * 0.2;
+    const spoke = Math.abs(Math.sin(2 * a)) < 0.16 * R / Math.max(r, 1);
+    const solid = r < rOut && (r > rim || r < hub || spoke) && r > R * 0.06;
+    if (!solid) { if (Math.random() < 0.006) { g.fillStyle = "rgba(201,169,110,.5)"; g.fillText(".", x, y); } continue; }
+    let t = 0.55 + 0.45 * Math.cos(a + 2.3) * (r / R);                        // light from the upper left
+    t = Math.max(0.08, Math.min(0.99, t));
+    const c = t < 0.55 ? mix(DEEP, GOLD, t / 0.55) : mix(GOLD, CREAM, (t - 0.55) / 0.45);
+    g.fillStyle = `rgb(${c})`; g.fillText(ramp[Math.floor(t * ramp.length)], x, y);
+  }
+});
+</script></body></html>

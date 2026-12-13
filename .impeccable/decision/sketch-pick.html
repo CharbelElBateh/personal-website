@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}body{width:1440px;height:900px;background:#000;color:#e8e2d1;font-family:Georgia,serif;overflow:hidden}
+.mono{font-family:ui-monospace,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;font-size:12px;color:#9e9887}
+.key{display:inline-block;font-family:ui-monospace,Consolas,monospace;font-size:13px;letter-spacing:.16em;text-transform:uppercase;padding:14px 22px;border:1px solid rgba(232,226,209,.26);color:#e8e2d1}
+.key.gold{background:#c9a96e;color:#000;border-color:#c9a96e}em{color:#c9a96e}</style></head><body>
+<nav style="position:absolute;top:28px;left:0;right:0;display:flex;justify-content:center;gap:40px"><span class="mono" style="color:#e8e2d1">Home</span><span class="mono">About</span><span class="mono">Work</span><span class="mono">Papers</span><span class="mono">Projects</span><span class="mono">Look</span><span class="mono">Contact</span></nav>
+<div style="position:absolute;left:470px;top:70px;width:500px;height:560px;background:radial-gradient(ellipse at 50% 0%,rgba(232,226,209,.07),transparent 70%)"></div>
+<canvas data-gear data-cell="6" data-r="0.46" style="position:absolute;left:420px;top:80px;width:600px;height:560px"></canvas>
+<div style="position:absolute;left:0;right:0;top:672px;text-align:center">
+<h1 style="font-weight:400;font-size:44px;letter-spacing:-.02em">Charbel Al <em style="font-style:italic">Bateh</em></h1>
+<p style="font-size:22px;margin:14px 0 28px;color:#9e9887">Building systems that learn, reason, and — occasionally — <em>surprise their maker.</em></p>
+<span class="key gold">Explore the work</span> <span class="key">Download CV</span></div>
+<script>
+// Draws a glyph-per-cell spoked gear (gold ramp) into every canvas[data-gear].
+document.querySelectorAll("canvas[data-gear]").forEach((cv) => {
+  const W = cv.width = cv.clientWidth, H = cv.height = cv.clientHeight, g = cv.getContext("2d");
+  const cw = +cv.dataset.cell || 7, ch = cw * 2, R = Math.min(W, H) * (+cv.dataset.r || 0.42), N = 28;
+  const ramp = " .:-=+*#%@", cx = W / 2, cy = H / 2;
+  g.fillStyle = "#000"; g.fillRect(0, 0, W, H);
+  g.font = `500 ${ch * 0.9}px ui-monospace, Menlo, Consolas, monospace`; g.textAlign = "center"; g.textBaseline = "middle";
+  const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+  const DEEP = [94, 74, 43], GOLD = [201, 169, 110], CREAM = [232, 226, 209];
+  for (let y = ch / 2; y < H; y += ch) for (let x = cw / 2; x < W; x += cw) {
+    const dx = x - cx, dy = y - cy, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx);
+    const tooth = Math.abs(((a / (2 * Math.PI)) * N % 1 + 1) % 1 - 0.5) * 2;   // triangle wave
+    const rOut = R * (0.9 + 0.1 * (1 - tooth)), rim = R * 0.74, hub = R * 0.2;
+    const spoke = Math.abs(Math.sin(2 * a)) < 0.16 * R / Math.max(r, 1);
+    const solid = r < rOut && (r > rim || r < hub || spoke) && r > R * 0.06;
+    if (!solid) { if (Math.random() < 0.006) { g.fillStyle = "rgba(201,169,110,.5)"; g.fillText(".", x, y); } continue; }
+    let t = 0.55 + 0.45 * Math.cos(a + 2.3) * (r / R);                        // light from the upper left
+    t = Math.max(0.08, Math.min(0.99, t));
+    const c = t < 0.55 ? mix(DEEP, GOLD, t / 0.55) : mix(GOLD, CREAM, (t - 0.55) / 0.45);
+    g.fillStyle = `rgb(${c})`; g.fillText(ramp[Math.floor(t * ramp.length)], x, y);
+  }
+});
+</script></body></html>
