@@ -33,7 +33,7 @@
    counts the fields that pass.
    ========================================================================== */
 import * as THREE from "three";
-import { createMechanism, REDUCE } from "./mech3d.js";
+import { createMechanism, REDUCE, rawRes, onGlyphsResize, lagging } from "./mech3d.js";
 import { fitTo, approach } from "./specimen.js";
 
 const host = document.querySelector("[data-crank]");
@@ -181,7 +181,8 @@ if (host) {
   const marchScene = new THREE.Scene(); marchScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), marchMat));
   const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   let base = 256, quality = 1, slow = 0;
-  const sizeRt = () => { const n = Math.round(base * quality); if (rt.width !== n) { rt.setSize(n, n); dirty = true; } };
+  const sizeRt = () => { const n = Math.round(base * quality * rawRes(1.5)); if (rt.width !== n) { rt.setSize(n, n); dirty = true; } };   // finer with the glyphs off
+  onGlyphsResize(() => { quality = 1; slow = 0; sizeRt(); });   // a step-down earned by the finer plain render must not outlive it
 
   const mech = createMechanism(host, ({ group, scene }) => {
     scene.environmentIntensity = 0;
@@ -193,6 +194,7 @@ if (host) {
     }));
     group.add(quad);
   }, {
+    warm: [[marchScene, ortho, rt]],                                   // its trace shader compiles before the first frame, off the main thread
     onSpin: (y, p) => { if (y !== yaw || p !== pitch) dirty = true; yaw = y; pitch = p; },   // the march orbits its own camera
     onResize: ({ W, H, camera }) => {
       portrait = W < 700 || W / H < 1.15;
@@ -242,7 +244,7 @@ if (host) {
     mech.onFrame((t, dt) => {
       if (!REDUCE) {
         // drop the march resolution if frames run long (weak GPUs); never below about one texel per cell
-        if (quality > 0.55) { slow = dt > 1 / 38 ? slow + 1 : Math.max(0, slow - 2); if (slow > 45) { quality = Math.max(0.55, quality * 0.8); slow = 0; sizeRt(); } }
+        if (quality > 0.55) { slow = lagging(dt) ? slow + 1 : Math.max(0, slow - 2); if (slow > 45) { quality = Math.max(0.55, quality * 0.8); slow = 0; sizeRt(); } }
         glitch *= Math.exp(-dt * 0.9);
         omega = approach(omega, speed + glitch, dt, 3);
         phase += dt * omega;

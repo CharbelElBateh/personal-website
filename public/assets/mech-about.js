@@ -31,7 +31,7 @@
    (opts.onSpin). A tap or click swings a cratered moon past the eye.
    ========================================================================== */
 import * as THREE from "three";
-import { createMechanism, REDUCE } from "./mech3d.js";
+import { createMechanism, REDUCE, lagging } from "./mech3d.js";
 
 const host = document.querySelector(".ip-plate") || document.querySelector(".ip");
 
@@ -333,6 +333,7 @@ if (host) {
     quad.frustumCulled = false;
     group.add(quad);
   }, {
+    warm: [[traceScene, ortho, rt]],                                   // its trace shader compiles before the first frame, off the main thread
     stars: true,
     onSpin: (y, p) => { yaw = y; pitch = p; },
     onResize: ({ W, H }) => {
@@ -362,7 +363,7 @@ if (host) {
     ];
     let intro = REDUCE ? 1 : 0, shown = false, idle = 0;
     mech.onFrame((t, dt) => {
-      if (!REDUCE && quality > 0.55) { slow = dt > 1 / 38 ? slow + 1 : Math.max(0, slow - 2); if (slow > 45) { quality = Math.max(0.55, quality * 0.8); slow = 0; sizeRt(); } }
+      if (!REDUCE && quality > 0.55) { slow = lagging(dt) ? slow + 1 : Math.max(0, slow - 2); if (slow > 45) { quality = Math.max(0.55, quality * 0.8); slow = 0; sizeRt(); } }
       // arrival: the planet draws nearer and brightens as the glyph front climbs the panel
       const g = host.dataset.grow;
       if (intro < 1 && (g === "on" || g === "done" || g === undefined)) intro = Math.min(1, intro + dt / 2.6);

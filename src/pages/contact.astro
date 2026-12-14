@@ -14,7 +14,7 @@ const key = site.web3formsKey;
 // Without JavaScript, Web3Forms redirects here after sending (needs the site's address).
 const thanksUrl = site.url ? `${site.url}/thanks.html` : null;
 ---
-<Base title={contact.title} description={contact.description} pageKey="contact" bodyClass="pg-contact">
+<Base title={contact.title} description={contact.description} pageKey="contact" bodyClass="pg-contact" plate="mech-contact">
   {/* Η · "The crank": the letter sits on the stage beside the mechanism it drives, so every
       keystroke's tooth step is in view while typing (Doherty: feedback where the eye already is).
       The form keeps its big full-width fields with visible labels (Fitts; recognition over recall). */}
@@ -141,5 +141,4 @@ const thanksUrl = site.url ? `${site.url}/thanks.html` : null;
       });
     });
   });</script>
-  <script is:inline type="module" slot="after" src="assets/mech-contact.js"></script>
 </Base>

@@ -213,3 +213,14 @@
   if (!skip || !main) return;
   skip.addEventListener("click", function (e) { e.preventDefault(); main.focus(); });
 })();
+
+/* ---- Pinned plates: --hs runs 0 → 1 as the head scrolls away; the scrim over the fixed plate follows it */
+(function () {
+  var head = document.querySelector(".entry--pinned");
+  if (!head) return;
+  var root = document.documentElement, queued = 0;
+  function set() { queued = 0; root.style.setProperty("--hs", Math.min(1, Math.max(0, window.scrollY / (head.offsetHeight * 0.7))).toFixed(3)); }
+  window.addEventListener("scroll", function () { if (!queued) queued = requestAnimationFrame(set); }, { passive: true });
+  window.addEventListener("resize", set, { passive: true });
+  set();
+})();

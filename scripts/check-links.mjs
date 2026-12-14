@@ -1,8 +1,10 @@
-/* Checks every link in the built site (dist/). Run after `npm run build`:
+/* Checks every link in the built site (dist/). Run after `npm run build`
+   (and `npm run build:editions`, when the earlier editions are part of the build):
      npm run check:links              internal links, files and #anchors
-     npm run check:links -- --external   also asks every outside site whether its link still works */
-import { readFileSync, readdirSync, existsSync } from "node:fs";
-import { join } from "node:path";
+     npm run check:links -- --external   also asks every outside site whether its link still works
+   Covers the pages at the top of dist/ and each earlier edition in dist/editions/<slug>/. */
+import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
+import { join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const dist = fileURLToPath(new URL("../dist/", import.meta.url));
@@ -11,7 +13,10 @@ const external = process.argv.includes("--external");
 // Builds for a GitHub Pages project site prefix root links with /<repo>/ (see astro.config.mjs).
 const base = (process.env.BASE_PATH || "").replace(/\/+$/, "");
 
-const pages = readdirSync(dist).filter((f) => f.endsWith(".html"));
+const htmlIn = (dir) => readdirSync(join(dist, dir)).filter((f) => f.endsWith(".html")).map((f) => posix.join(dir, f));
+const editionsDir = join(dist, "editions");
+const editionSlugs = existsSync(editionsDir) ? readdirSync(editionsDir).filter((d) => statSync(join(editionsDir, d)).isDirectory()) : [];
+const pages = [...htmlIn("."), ...editionSlugs.flatMap((slug) => htmlIn(`editions/${slug}`))];
 const html = Object.fromEntries(pages.map((p) => [p, readFileSync(join(dist, p), "utf8")]));
 const ids = Object.fromEntries(pages.map((p) => [p, new Set([...html[p].matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]))]));
 
@@ -19,6 +24,23 @@ const problems = [];
 const notes = [];
 const outside = new Map(); // url -> pages using it
 const attr = /<(a|link|script|img|source|form)\b[^>]*?\s(href|src|action)="([^"]*)"/g;
+let unbuilt = 0;
+
+/** The file in dist/ a link on `page` points at: root links lose the base, the rest resolve from the page's folder. */
+function resolve(page, path) {
+  if (path === "") return page;
+  let target;
+  if (path.startsWith("/")) {
+    if (base && (path === base || path.startsWith(`${base}/`))) path = path.slice(base.length);
+    target = posix.normalize(path.replace(/^\/+/, "") || ".");
+  } else {
+    // the 404 page carries <base href="<site root>">: its links resolve from the root
+    const rooted = /<base\s[^>]*href=/i.test(html[page]);
+    target = posix.normalize(posix.join(rooted ? "." : posix.dirname(page), path));
+  }
+  if (target === "." || path.endsWith("/")) target = posix.join(target, "index.html");
+  return target;
+}
 
 for (const page of pages) {
   for (const [, tag, , raw] of html[page].matchAll(attr)) {
@@ -27,12 +49,12 @@ for (const page of pages) {
     if (/^(mailto:|tel:|data:|javascript:)/.test(url)) continue;
     if (/^https?:\/\//.test(url)) { if (!outside.has(url)) outside.set(url, new Set()); outside.get(url).add(page); continue; }
     const [pathAndQuery, hash] = url.split("#");
-    let path = pathAndQuery.split("?")[0];
-    if (base && path.startsWith(`${base}/`)) path = path.slice(base.length);
-    path = path.replace(/^\.?\//, "");
-    const target = path === "" ? page : path;
+    const target = resolve(page, pathAndQuery.split("?")[0]);
+    if (target.startsWith("..")) { problems.push(`${page}: ${tag} → ${url} (points outside the site)`); continue; }
+    // `npm run build` alone leaves the earlier editions out: their links are counted, not failed
+    if (!editionSlugs.length && target.startsWith("editions/")) { unbuilt++; continue; }
     if (!existsSync(join(dist, target))) { problems.push(`${page}: ${tag} → ${url} (no such file)`); continue; }
-    if (hash && target.endsWith(".html") && !ids[target]?.has(hash)) problems.push(`${page}: ${url} (no element with id "${hash}")`);
+    if (hash && target.endsWith(".html") && !(ids[target] ?? new Set([...readFileSync(join(dist, target), "utf8").matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]))).has(hash)) problems.push(`${page}: ${url} (no element with id "${hash}")`);
   }
 }
 
@@ -57,7 +79,9 @@ if (external) {
   }
 }
 
-console.log(`Checked ${pages.length} pages${external ? ` and ${outside.size} outside links` : ` (${outside.size} outside links skipped; add --external)`}.`);
+const inEditions = pages.filter((p) => p.startsWith("editions/")).length;
+console.log(`Checked ${pages.length} pages${inEditions ? ` (${inEditions} of them in ${editionSlugs.length} earlier editions)` : ""}${external ? ` and ${outside.size} outside links` : ` (${outside.size} outside links skipped; add --external)`}.`);
+if (unbuilt) notes.push(`${unbuilt} link(s) to earlier editions were not checked: dist/editions/ is not built (npm run build:editions)`);
 if (notes.length) console.log(`\nNote:\n  ${notes.join("\n  ")}`);
 if (problems.length) {
   console.log(`\n${problems.length} problem(s):\n  ${problems.join("\n  ")}`);

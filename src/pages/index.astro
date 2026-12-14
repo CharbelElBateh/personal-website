@@ -2,36 +2,28 @@
 import Base from "../layouts/Base.astro";
 import { home, page, md, personLd } from "../lib/content";
 import PlateSigils from "../components/PlateSigils.astro";
+import "../styles/pages/home.css";
 // Edit content/home.yaml
 
 const { intro, now, recent, finale } = home;
-// The preprints figure links to the publications page.
-const pubHref = page("publications")?.href;
 const arrow = '<svg class="arrow" width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 6h14M10 1l5 5-5 5"/></svg>';
 ---
 <Base title={home.title} description={home.description} pageKey="home" jsonLd={[personLd()]} bodyClass="is-home no-finale">
-  <section class="entry ihead--home" aria-labelledby="home-name">
+  <section class="entry entry--pinned ihead--home" aria-labelledby="home-name">
     <figure class="plate-wrap">
       <div class="ihead-panel stage" data-mechanism="home">
         <div class="engine" data-engine></div>
         <PlateSigils />
       </div>
-      <figcaption class="plate-cap"><span class="code" aria-hidden="true">Plate {page("home")?.greek}</span><span>{intro.caption}</span></figcaption>
+      <figcaption class="plate-cap">{intro.caption}</figcaption>
     </figure>
+    <div class="pin-scrim" aria-hidden="true"></div>
     <div class="entry-text">
       <h1 class="home-name" id="home-name">{intro.name.map((line) => <span class="line-reveal hero-line"><span set:html={md(line)} /></span>)}</h1>
       <p class="home-stmt rise" set:html={md(intro.statement)} />
       <div class="keys rise">
         <a class="key key-gold" href={intro.cta.href}>{intro.cta.label}</a>
-        {recent.more && <a class="key" href={recent.more.href}>{recent.more.label}</a>}
       </div>
-      {now.show && now.figures.length > 0 && (
-        <dl class="facts rise">
-          {now.figures.map((f) => /preprint/i.test(f.v) && pubHref
-            ? <a href={pubHref}><dt>{f.k}</dt><dd>{f.v}</dd></a>
-            : <div><dt>{f.k}</dt><dd>{f.v}</dd></div>)}
-        </dl>
-      )}
     </div>
   </section>
 
@@ -77,8 +69,9 @@ const arrow = '<svg class="arrow" width="16" height="12" viewBox="0 0 16 12" fil
   )}
 
   {finale.show && (
-    <section class="closing">
+    <section class="closing closing--quiet">
       <p class="reveal" set:html={finale.statement.map(md).join(" ")} />
     </section>
   )}
+
 </Base>

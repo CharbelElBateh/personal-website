@@ -16,7 +16,7 @@ const inscription = { name: person.name };
 // The Tools fact reads as separate instruments, so it is set as tags (same words, split on "·").
 const isTools = (k: string) => k.trim().toLowerCase() === "tools";
 ---
-<Base title={about.title} description={about.description} pageKey="about" jsonLd={[{ "@context": "https://schema.org", "@type": "ProfilePage", mainEntity: personLd() }]}>
+<Base title={about.title} description={about.description} pageKey="about" jsonLd={[{ "@context": "https://schema.org", "@type": "ProfilePage", mainEntity: personLd() }]} plate="mech-about">
   <PageHero pageKey="about" hero={about.hero}>
     <div slot="stage" class="ip">
       <script type="application/json" is:inline data-plate-data set:html={JSON.stringify(inscription)}></script>
@@ -80,5 +80,4 @@ const isTools = (k: string) => k.trim().toLowerCase() === "tools";
       </div>
     </section>
   )}
-  <script is:inline type="module" src="assets/mech-about.js"></script>
 </Base>

@@ -72,11 +72,11 @@ export function orbit(r, colour = "#6f7aa8", tube = 0.012) {
 }
 
 /** Hot-body colour for t in 0 (white-hot) … 1 (dull red, fading). */
+const HEAT = [[0, "#fffaf0"], [0.18, "#ffe39a"], [0.4, "#ffab3d"], [0.65, "#ff5a1f"], [0.85, "#a3200e"], [1, "#1a0300"]].map(([t, h]) => [t, C(h)]);   // parsed once: plates call heat() per particle, per frame
 export function heat(c, t) {
-  const stops = [[0, "#fffaf0"], [0.18, "#ffe39a"], [0.4, "#ffab3d"], [0.65, "#ff5a1f"], [0.85, "#a3200e"], [1, "#1a0300"]];
-  let i = 0; while (i < stops.length - 2 && t > stops[i + 1][0]) i++;
-  const [t0, h0] = stops[i], [t1, h1] = stops[i + 1];
-  return c.set(h0).lerp(C(h1), Math.min(1, Math.max(0, (t - t0) / (t1 - t0))));
+  let i = 0; while (i < HEAT.length - 2 && t > HEAT[i + 1][0]) i++;
+  const [t0, c0] = HEAT[i], [t1, c1] = HEAT[i + 1];
+  return c.copy(c0).lerp(c1, Math.min(1, Math.max(0, (t - t0) / (t1 - t0))));
 }
 
 /** Points scattered in a soft blob (gaussian-ish), for nebulae and comae. */

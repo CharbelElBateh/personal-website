@@ -10,6 +10,12 @@
    Every glyph casts a soft glow; bone stars drift on the empty ground; on first
    view the parts grow in from the bottom up behind a decoding glyph front.
 
+   The visitor can switch the glyphs off (prefs.js: window.sitePrefs.glyphs, the
+   "glyphs:change" event). The pass then shows the scene itself; the change
+   spreads cell by cell from the key that was pressed, each cell flickering
+   through a scrambled glyph as it turns. With the glyphs off the loupe shows
+   the glyph drawing instead, and the stars are points.
+
    Gear teeth are triangular, as on the surviving fragments (Freeth et al.,
    Nature 444, 2006); meshing wheels turn at ω_c = −ω_p · N_p / N_c.
 
@@ -17,6 +23,14 @@
      createMechanism(host, build, opts) → { scene, camera, group, three: THREE,
         setPointer, dispose, onFrame(fn), project(v3) → [x, y] }
        build({ THREE, scene, group, gear, materials, camera }) adds objects.
+       The returned object also has `glyphs` (boolean, the live state).
+     glyphsOn() → boolean: the visitor's choice (true = glyphs)
+     rawRes(k) → 1 under the glyphs, k with the plain render on: a self-traced plate's extra resolution
+     onGlyphsResize(fn): fn runs when such a plate should re-size its picture for the new state
+     lagging(dt, limit?) → true when a frame ran long on its own account (never while the plate is
+       deliberately drawn at a low rate): what a plate's adaptive quality should count
+     opts.warm: [[scene, camera, renderTarget], …] extra passes (a plate's own trace) whose shaders
+       are compiled with the scene's before the first frame
      gear({ n, module, thickness, spokes, material }) → THREE.Mesh (axis = z)
      meshAngle(parent, child, phiParent, at) → child angle so teeth interleave
    ========================================================================== */
@@ -25,6 +39,25 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 export const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const TAU = Math.PI * 2;
+/** The visitor's choice, kept by prefs.js: true = plates drawn as glyphs, false = the plain render. */
+export const glyphsOn = () => (window.sitePrefs ? window.sitePrefs.glyphs !== false : document.documentElement.dataset.glyphs !== "off");
+const SWITCH_S = 0.85;                    // glyphs ↔ render, start to finish
+/** How much finer a self-traced plate should draw its own picture: 1 under the glyphs (a few texels a cell is all
+    they show), `k` while the plain render is on screen. */
+export const rawRes = (k) => (glyphsOn() ? 1 : k);
+/** Calls fn when a plate should re-size its own picture for the glyph state: at once when the plain render
+    comes on, and only after the switch has played when the glyphs come back (so the picture stays fine while it shows). */
+export function onGlyphsResize(fn) {
+  let timer = 0;
+  addEventListener("glyphs:change", (e) => { clearTimeout(timer); if (e.detail && e.detail.on && !REDUCE) timer = setTimeout(fn, SWITCH_S * 1000 + 60); else fn(); });
+}
+
+/* A pinned plate (catalogue.css, .entry--pinned) stays on screen under the reading sections, dimmed by the
+   scrim. Once the scrim is nearly full (--hs → 1, set in shared.js) and nobody is touching it, it is drawn at
+   CALM_FPS instead of every frame. Plates must not take those long frames for a slow machine. */
+const CALM_FPS = 20;
+let calmFrame = false;
+export const lagging = (dt, limit = 1 / 38) => !calmFrame && dt > limit;
 
 /* ------------------------------------------------------------- materials */
 export function makeMaterials() {
@@ -111,6 +144,8 @@ const FRAG = /* glsl */ `
   uniform vec2 uRes, uCell;
   uniform vec3 uPointer;
   uniform float uLens, uTime, uGrow, uGlow, uStars, uColour;
+  uniform vec3 uOrigin;                    // xy: where the glyph switch spreads from (px), z: distance to the farthest corner
+  uniform float uMix, uRaw;                // progress of the current switch (0 → 1, eased), and what it leads to (1 = plain render)
   varying vec2 vUv;
   const float NR = ${RAMP.length.toFixed(1)}, NA = ${GLYPHS.length.toFixed(1)}, ASPECT = ${CELL_ASPECT.toFixed(2)};
   // bone ramp for uColour = 0: shade, mid, highlight
@@ -159,12 +194,24 @@ const FRAG = /* glsl */ `
     float hot = shown * (1. - smoothstep(0.0, 0.08, front - y)) * step(uGrow, 0.999);
 
     vec3 outCol = (ink * (1. + 1.4 * hot) * glyphMask(idx, lc) * cover + softInk * uGlow) * shown;
+    // the plain render: the scene as it was drawn (premultiplied, so it sits over the black ground as it is)
+    vec3 scenePx = texture2D(tScene, vUv).rgb;
+    vec3 rawCol = scenePx * (1. + 0.5 * hot) * shown;
     // decode: just ahead of the front the subject is already there as scrambled glyphs
     float ahead = front + 0.14 - y;
+    float rIdx = 7. + floor(hash(cell + floor(uTime * 16.)) * (NR - 7.));
+    float scramble = glyphMask(rIdx, lc) * cover;
     if (shown < 0.5 && ahead > 0. && cover > 0.05) {
-      float rIdx = 7. + floor(hash(cell + floor(uTime * 16.)) * (NR - 7.));
-      outCol += ink * (0.2 + 0.45 * ahead / 0.14) * glyphMask(rIdx, lc) * cover;
+      vec3 dec = ink * (0.2 + 0.45 * ahead / 0.14) * scramble;
+      outCol += dec; rawCol += dec;
     }
+
+    // glyphs ↔ render: the change spreads from uOrigin, ragged by a per-cell hash; a cell cross-fades
+    // and flickers through a bright scrambled glyph while it turns
+    float ord = clamp(0.72 * distance((cell + 0.5) * uCell, uOrigin.xy) / uOrigin.z + 0.28 * hash(cell + 3.3), 0., 1.);
+    float turned = smoothstep(ord * 0.76, ord * 0.76 + 0.24, uMix);
+    float rawK = mix(1. - turned, turned, uRaw);
+    vec3 flick = ink * scramble * shown * turned * (1. - turned) * 5.;
 
     // stars on the empty ground: each row drifts at its own slow rate, one cell at a time; they twinkle
     float row = cell.y, rate = 0.12 + 0.3 * hash(vec2(row, 1.7));
@@ -176,15 +223,19 @@ const FRAG = /* glsl */ `
       float sIdx = hs > 0.9985 ? 6. : hs > 0.9965 ? 5. : 1.;                // *  +  .
       vec2 sd = (lc - 0.5) * vec2(1., ASPECT);
       float edge = smoothstep(0.0, 0.1, min(min(vUv.x, 1. - vUv.x), min(vUv.y, 1. - vUv.y)));
-      outCol += sCol * tw * (glyphMask(sIdx, lc) * 0.8 + 0.25 * exp(-dot(sd, sd) * 2.)) * edge * uStars * min(1., uGrow * 2.5);
+      vec3 star = sCol * tw * edge * uStars * min(1., uGrow * 2.5);
+      outCol += star * (glyphMask(sIdx, lc) * 0.8 + 0.25 * exp(-dot(sd, sd) * 2.));
+      // in the plain render a star is a point, the brighter ones a little larger
+      rawCol += star * (0.55 + 0.1 * sIdx) * exp(-dot(sd, sd) * uCell.x * uCell.x / (0.5 + 0.12 * sIdx));
     }
 
-    vec4 outc = vec4(outCol, 1.);
-    // loupe: the lit model itself under the pointer, ringed
+    vec4 outc = vec4(mix(outCol, rawCol, rawK) + flick, 1.);
+    // loupe: under the pointer the other drawing shows, ringed: the lit model through the glyphs,
+    // or the glyphs through the plain render
     float d = distance(px, uPointer.xy);
     float lens = uPointer.z * smoothstep(uLens, uLens * 0.6, d);
     float ring = uPointer.z * smoothstep(1.5, 0.0, abs(d - uLens * 0.8)) * 0.6;
-    outc.rgb = mix(outc.rgb, texture2D(tScene, vUv).rgb, lens * shown);
+    outc.rgb = mix(outc.rgb, mix(scenePx, outCol, rawK), lens * shown);
     outc.rgb += CREAM * ring;
     gl_FragColor = outc;
     #include <tonemapping_fragment>
@@ -275,7 +326,8 @@ export function createMechanism(host, build, opts = {}) {
     vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }",
     fragmentShader: FRAG, transparent: true, depthTest: false, depthWrite: false,
     uniforms: { tScene: { value: target.texture }, tGlyphs: { value: glyphs }, uRes: { value: new THREE.Vector2() }, uCell: { value: new THREE.Vector2(8, 16) }, uPointer: { value: new THREE.Vector3() }, uLens: { value: 120 },
-      uTime: { value: 0 }, uGrow: { value: growth ? 0 : 1 }, uGlow: { value: opts.glow ?? 0.2 }, uStars: { value: opts.stars === false ? 0 : 1 }, uColour: { value: opts.colour === false ? 0 : 1 } },
+      uTime: { value: 0 }, uGrow: { value: growth ? 0 : 1 }, uGlow: { value: opts.glow ?? 0.2 }, uStars: { value: opts.stars === false ? 0 : 1 }, uColour: { value: opts.colour === false ? 0 : 1 },
+      uOrigin: { value: new THREE.Vector3(0, 0, 1) }, uMix: { value: 1 }, uRaw: { value: glyphsOn() ? 0 : 1 } },
   });
   mat.toneMapped = true;
   const screen = new THREE.Scene(); screen.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat));
@@ -300,10 +352,27 @@ export function createMechanism(host, build, opts = {}) {
   }
   const ro = new ResizeObserver(resize); ro.observe(host); resize();
 
+  /* glyphs ↔ plain render, following the visitor's choice live. The change spreads from where the
+     toggle was pressed (or from the middle of the plate); a reversed switch picks up where the last one was. */
+  let switchK = 1;
+  const onGlyphs = (e) => {
+    const raw = e.detail && e.detail.on === false ? 1 : 0, u = mat.uniforms;
+    if (raw === u.uRaw.value) return;
+    const r = host.getBoundingClientRect(), dpr = renderer.getPixelRatio(), at = e.detail.origin;
+    const ox = (at ? at[0] - r.left : r.width / 2) * dpr, oy = (at ? r.height - (at[1] - r.top) : r.height / 2) * dpr;
+    u.uOrigin.value.set(ox, oy, Math.max(1, Math.hypot(Math.max(ox, size.x - ox), Math.max(oy, size.y - oy))));
+    u.uRaw.value = raw;
+    switchK = REDUCE || !visible ? 1 : 1 - switchK;
+    u.uMix.value = switchK;
+  };
+  addEventListener("glyphs:change", onGlyphs);
+
   let pointer = null, lensOn = 0;
   const onMove = (e) => {
     const r = host.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-    pointer = x >= 0 && y >= 0 && x <= r.width && y <= r.height && !REDUCE ? [x, y] : null;
+    // only over the plate itself: a fixed plate lies under other sections, and the loupe must not follow the pointer there
+    const over = e.target instanceof Node && host.contains(e.target);
+    pointer = over && x >= 0 && y >= 0 && x <= r.width && y <= r.height && !REDUCE ? [x, y] : null;
   };
   addEventListener("pointermove", onMove, { passive: true });
   host.addEventListener("pointerleave", () => { pointer = null; });
@@ -357,6 +426,7 @@ export function createMechanism(host, build, opts = {}) {
   }
 
   let visible = true, raf = 0, last = performance.now(), t = 0, disposed = false;
+  const pinned = !!host.closest(".entry--pinned"), rootStyle = document.documentElement.style;
   const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; }, { rootMargin: "120px" });
   io.observe(host);
   // the grow-in plays once, when a fifth of the panel is on screen and any preloader has lifted
@@ -372,13 +442,19 @@ export function createMechanism(host, build, opts = {}) {
     /** Project a world point to host pixels. */
     project(v) { v3.copy(v).project(camera); return [(v3.x * 0.5 + 0.5) * W, (-v3.y * 0.5 + 0.5) * H]; },
     get pointer() { return pointer; },
-    dispose() { disposed = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); seenIo.disconnect(); removeEventListener("pointermove", onMove); target.dispose(); glyphs.dispose(); renderer.dispose(); canvas.remove(); },
+    /** True while this plate is drawn (or is turning back) into glyphs. */
+    get glyphs() { return mat.uniforms.uRaw.value === 0; },
+    dispose() { disposed = true; cancelAnimationFrame(raf); removeEventListener("glyphs:change", onGlyphs); ro.disconnect(); io.disconnect(); seenIo.disconnect(); removeEventListener("pointermove", onMove); target.dispose(); glyphs.dispose(); renderer.dispose(); canvas.remove(); },
   };
   function frame(now) {
     if (disposed) return;
     raf = requestAnimationFrame(frame);
+    if (!visible || document.hidden) { last = now; return; }
+    // under the full scrim, untouched and at rest: a few frames a second are enough
+    const calm = pinned && !pointer && !sp.drag && switchK >= 1 && !(growth && growT < GROW_S) && parseFloat(rootStyle.getPropertyValue("--hs")) > 0.97;
+    if (calm && now - last < 1000 / CALM_FPS - 4) return;
+    calmFrame = calm;
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    if (!visible) return;
     t += REDUCE ? 0 : dt;
     if (growth && growT < GROW_S) {
       if (!growing && seen && preloaded()) { growing = true; host.dataset.grow = "on"; }
@@ -388,6 +464,7 @@ export function createMechanism(host, build, opts = {}) {
       if (growT >= GROW_S) host.dataset.grow = "done";
     }
     mat.uniforms.uTime.value = t;
+    if (switchK < 1) { switchK = Math.min(1, switchK + dt / SWITCH_S); mat.uniforms.uMix.value = switchK * switchK * (3 - 2 * switchK); }
     stepSpin(REDUCE ? 0 : dt);
     frameFns.forEach((fn) => fn(t, dt));
     lensOn += ((pointer ? 1 : 0) - lensOn) * (1 - Math.exp(-dt * 8));
@@ -399,7 +476,16 @@ export function createMechanism(host, build, opts = {}) {
     if (REDUCE && t === 0 && api._drewStill) return;
     api._drewStill = true;
   }
-  const start = () => { last = performance.now(); raf = requestAnimationFrame(frame); };
-  if (renderer.compileAsync) renderer.compileAsync(scene, camera).then(start, start); else start();
+  const start = () => { if (disposed) return; last = performance.now(); raf = requestAnimationFrame(frame); };
+  /* Shaders are compiled before the first frame, without holding the page. A program is specific to the kind
+     of target it draws into (a float target takes no tone mapping or sRGB encoding), so each pass is compiled
+     with its own target bound: the scene into the cell target, the glyph pass to the canvas, and any pass the
+     plate draws itself (opts.warm). */
+  if (renderer.compileAsync) {
+    const passes = [[scene, camera, target], [screen, ortho, null], ...(opts.warm || [])];
+    const warm = passes.map(([sc, cam, rt]) => { renderer.setRenderTarget(rt); try { return renderer.compileAsync(sc, cam).catch(() => {}); } catch (e) { return null; } });
+    renderer.setRenderTarget(null);
+    Promise.all(warm).then(start, start);
+  } else start();
   return api;
 }

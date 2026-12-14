@@ -12,6 +12,9 @@ interface Props {
 const { pageKey, hero } = Astro.props;
 const current = page(pageKey);
 const home = page("home");
+// Plates you fly into (Work, Projects) keep a normal head; every other plate is pinned: it stays as the
+// page's ground while the text scrolls up over it (catalogue.css, .entry--pinned).
+const pinned = !["work", "projects"].includes(pageKey);
 // Breadcrumb trail for search engines (needs absolute addresses, so only once site.url is set)
 const crumbLd = current && home && absolute(home.href) ? JSON.stringify({
   "@context": "https://schema.org", "@type": "BreadcrumbList",
@@ -21,15 +24,16 @@ const crumbLd = current && home && absolute(home.href) ? JSON.stringify({
   ],
 }) : null;
 ---
-<section class="entry page-hero">
+<section class:list={["entry page-hero", { "entry--pinned": pinned }]}>
   {crumbLd && <script type="application/ld+json" is:inline set:html={crumbLd} />}
   <figure class="plate-wrap">
     <div class="ihead-panel stage page-stage page-stage--mech">
       {Astro.slots.has("stage") && <slot name="stage" />}
       <PlateSigils />
     </div>
-    <figcaption class="plate-cap"><span class="code" aria-hidden="true">Plate {current?.greek}</span><span>{hero.caption}</span></figcaption>
+    <figcaption class="plate-cap">{hero.caption}</figcaption>
   </figure>
+  {pinned && <div class="pin-scrim" aria-hidden="true"></div>}
   <div class="entry-text">
     <h1 class="entry-title">{hero.title.map((line) => <span class="line-reveal hero-line"><span set:html={md(line)} /></span>)}</h1>
     <p class="entry-sub rise" set:html={md(hero.sub)} />

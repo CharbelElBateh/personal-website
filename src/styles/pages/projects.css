@@ -58,3 +58,64 @@
 .mech-projects .mech-readout { display: none; }
 .dial-label { font-family: var(--f-body); font-weight: 500; letter-spacing: 0.12em; }
 @media (max-width: 900px) { .dial-labels { display: none; } }
+
+/* ---------------------------------------------------------------- the visited cluster's label
+   Visiting a cluster (mech-projects.js) sets the project beside it as a museum label, as the Work
+   plate does for a world: catalogue code, name, what it is, status and year, a summary and a link
+   to the full entry. Plain type on the plate, no card and no scrim: a soft local shade and a text
+   shadow keep it legible over the glyphs. The script places it with a transform each frame; lines
+   rise in one after another once the eye has settled, and leave together, faster, when the visitor
+   zooms out or picks another cluster. */
+.mech-projects .visit {
+  position: absolute; left: 0; top: 0; width: clamp(240px, 23%, 340px); margin: 0;
+  pointer-events: none; will-change: transform; white-space: normal; color: var(--fg);
+  text-shadow: 0 0 6px #000, 0 0 2px #000, 0 0 16px #000;
+}
+.mech-projects .visit.is-below { width: min(100% - 40px, 420px); }
+.mech-projects .visit.is-idle { visibility: hidden; }
+.mech-projects .visit.is-on { pointer-events: auto; }
+.mech-projects .visit::before {
+  content: ""; position: absolute; inset: -10px -24px; z-index: -1; pointer-events: none;
+  background: rgba(0, 0, 0, 0.9); filter: blur(22px);                  /* a shade with no edge: the glyphs behind the words go quiet */
+  opacity: 0; transition: opacity 180ms ease;
+}
+.mech-projects .visit.is-on::before { opacity: 1; transition: opacity 520ms var(--ease-out); }
+.mech-projects .visit > * { margin: 0; opacity: 0; transform: translateY(7px); transition: opacity 180ms ease, transform 180ms ease; }
+.mech-projects .visit.is-on > * {
+  opacity: 1; transform: none;
+  transition: opacity 440ms var(--ease-out) calc(var(--i, 0) * 60ms), transform 560ms var(--ease-out) calc(var(--i, 0) * 60ms);
+}
+.mech-projects .visit-code { font: 400 0.6875rem/1 var(--f-mono); letter-spacing: 0.1em; color: var(--fg-dim); font-variant-numeric: tabular-nums; }
+.mech-projects .visit-code::before { content: ""; display: block; width: 28px; height: 1px; margin-bottom: 14px; background: var(--fg-dim); }
+.mech-projects .visit > .visit-title { margin-top: 10px; font: 400 clamp(1.5rem, 2.1vw, 2.1rem)/1.06 var(--f-display); letter-spacing: -0.02em; text-wrap: balance; }
+.mech-projects .visit > .visit-org { margin-top: 12px; font: 500 0.6875rem/1.4 var(--f-body); letter-spacing: 0.14em; text-transform: uppercase; }
+.mech-projects .visit > .visit-date { margin-top: 6px; font: 400 0.75rem/1.4 var(--f-mono); color: var(--fg-dim); font-variant-numeric: tabular-nums; }
+.mech-projects .visit-date span { display: inline-block; white-space: nowrap; }
+/* sample text is marked on the plate as it is in the rows (.ph-tag) */
+.mech-projects .visit-date .visit-ph { font: 500 0.6875rem/1 var(--f-body); letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg); }
+.mech-projects .visit > .visit-sum { margin-top: 14px; font: 400 0.9rem/1.5 var(--f-body); color: var(--fg-dim); text-wrap: pretty; }
+.mech-projects .visit > .visit-go { display: flex; flex-wrap: wrap; align-items: center; column-gap: 22px; margin-top: 8px; }
+.mech-projects .visit [hidden] { display: none; }
+.mech-projects .visit-full, .mech-projects .visit-back {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer;
+  font: 500 0.6875rem/1 var(--f-body); letter-spacing: 0.14em; text-transform: uppercase; color: var(--fg); text-shadow: inherit;
+  text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 0.4em; text-decoration-thickness: 1px;
+  transition: text-decoration-color 150ms ease, color 150ms ease;
+}
+.mech-projects .visit-full:focus-visible, .mech-projects .visit-back:focus-visible { outline-offset: 6px; }
+.mech-projects .visit-full svg { transition: transform 200ms var(--ease-out); }
+.mech-projects .visit-back { color: var(--fg-dim); }
+@media (hover: hover) and (pointer: fine) {
+  .mech-projects .visit-full:hover, .mech-projects .visit-back:hover { color: var(--fg); text-decoration-color: var(--fg); }
+  .mech-projects .visit-full:hover svg { transform: translateX(4px); }
+}
+.mech-projects .visit.is-below > .visit-title { margin-top: 8px; font-size: 1.4rem; }
+.mech-projects .visit.is-below > .visit-org { margin-top: 8px; }
+.mech-projects .visit.is-below > .visit-sum { margin-top: 10px; font-size: 0.875rem; line-height: 1.45; }
+.mech-projects .visit.is-below > .visit-go { margin-top: 2px; }
+.mech-projects .visit.is-below .visit-code::before { margin-bottom: 10px; }
+/* a cluster's own tag is a button (it visits the cluster): the pointer says so */
+.mech-projects .spec-label { cursor: pointer; }
+@media (prefers-reduced-motion: reduce) {
+  .mech-projects .visit > *, .mech-projects .visit.is-on > *, .mech-projects .visit::before, .mech-projects .visit.is-on::before { transition: none; transform: none; }
+}

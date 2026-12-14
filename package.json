@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:editions": "node scripts/build-editions.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "og": "node scripts/og-image.mjs",

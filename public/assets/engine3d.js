@@ -27,7 +27,7 @@
    Kept as mountEngine/engine3d.js: boot.js mounts it on .engine[data-engine].
    ========================================================================== */
 import * as THREE from "three";
-import { createMechanism, REDUCE } from "./mech3d.js";
+import { createMechanism, REDUCE, rawRes, onGlyphsResize, lagging } from "./mech3d.js";
 import { approach } from "./specimen.js";
 
 // lengths in Schwarzschild radii (r_s = 1): horizon 1, photon sphere 1.5, ISCO 3
@@ -189,10 +189,12 @@ export function mountEngine(host) {
   const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   let rtW = 256, rtH = 256, quality = 1, slow = 0;
   const sizeRt = () => {
-    const w = Math.round(rtW * quality), h = Math.round(rtH * quality); if (rt.width !== w || rt.height !== h) rt.setSize(w, h);
+    // with the glyphs off the trace is what the visitor sees: draw it finer, and the stars as points
+    const fine = rawRes(1.6), w = Math.round(rtW * quality * fine), h = Math.round(rtH * quality * fine); if (rt.width !== w || rt.height !== h) rt.setSize(w, h);
     // a star is about one glyph cell wide (mech3d's cell width, as an angle), and never under 1.3 texels
-    uniforms.uStarR.value = Math.max((view.W < 600 ? 3.6 : 4.4) * 0.8, (1.3 * view.W) / w) / view.ppr / CAM_D;
+    uniforms.uStarR.value = Math.max(fine > 1 ? 1.5 : (view.W < 600 ? 3.6 : 4.4) * 0.8, (1.3 * view.W) / w) / view.ppr / CAM_D;
   };
+  onGlyphsResize(() => { quality = 1; slow = 0; sizeRt(); });   // a step-down earned by the finer plain render must not outlive it
 
   const mech = createMechanism(host, ({ group, scene }) => {
     scene.environmentIntensity = 0;
@@ -204,6 +206,7 @@ export function mountEngine(host) {
     }));
     group.add(quad);
   }, {
+    warm: [[traceScene, ortho, rt]],                                   // its trace shader compiles before the first frame, off the main thread
     stars: false,                              // the sky is traced here, through the lens
     onSpin: () => {},                          // the trackball below turns the traced system; the quad itself never turns
     onResize: ({ W, H, camera }) => {
@@ -232,7 +235,7 @@ export function mountEngine(host) {
 
   mech.onFrame((t, dt) => {
     // drop the trace resolution if frames run long (weak GPUs); never below about one texel per cell
-    if (!REDUCE && quality > 0.5) { slow = dt > 1 / 38 ? slow + 1 : Math.max(0, slow - 2); if (slow > 45) { quality = Math.max(0.5, quality * 0.8); slow = 0; sizeRt(); } }
+    if (!REDUCE && quality > 0.5) { slow = lagging(dt) ? slow + 1 : Math.max(0, slow - 2); if (slow > 45) { quality = Math.max(0.5, quality * 0.8); slow = 0; sizeRt(); } }
     tilt = approach(tilt, crank, dt, 5);
     uniforms.uTime.value = 40 + t;
     if (!REDUCE) {

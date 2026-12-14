@@ -20,6 +20,7 @@ now:
   label: Currently
   lede: "Most of my recent work lives at the seam between retrieval, reasoning, and restraint — the craft of building agents that know *when* to answer, when to ask, and when to defer."
   small: "I write up what I learn, open-source the useful bits, and keep a small commonplace book of beautiful things — see [Look at this](curiosities.html)."
+  # figures: no longer shown on the home page (dropped 2026-12-14); kept for reuse
   figures:
     - { k: "2", v: preprints on arXiv }
     - { k: "2", v: papers in preparation }
@@ -58,7 +59,7 @@ finale:
   statement:
     - Good systems,
     - like good philosophers,
-    - earn their *confidence*.
+    - earn their confidence.
   eyebrow: Contact
   title: ["Write a *letter*,", "I'll write back."]
   cta: { label: Write a letter, href: contact.html }

@@ -99,6 +99,11 @@ main { display: block; outline: none; }
 @media (hover: hover) { .tl-nav a:hover::after { transform: none; } }
 @media (hover: hover) { .tl-nav a:hover { color: var(--fg); } }
 .tl-cv { min-height: 36px; padding: 0 14px; }
+/* the ASCII key: plates as glyphs (pressed: bright, filled mark) or as the plain render (dim, hollow mark) */
+.tl-ascii { min-height: 36px; padding: 0 12px; gap: 8px; margin-right: calc(12px - clamp(16px, 2.4vw, 40px)); }
+.tl-ascii::before { content: ""; width: 7px; height: 7px; border: 1px solid currentColor; background: currentColor; transition: background-color 160ms ease; }
+.tl-ascii[aria-pressed="false"], .tl-ascii-row[aria-pressed="false"] .tl-state { color: var(--fg-muted); }
+.tl-ascii[aria-pressed="false"]::before { background: transparent; }
 .tl-menu { display: none; margin-left: auto; position: relative; }
 .tl-menu summary {
   list-style: none; cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; gap: 10px;
@@ -112,10 +117,16 @@ main { display: block; outline: none; }
   display: grid; align-content: start; padding: 12px var(--gutter) 40px; background: #000;
 }
 .tl-menu li { border-bottom: 1px solid var(--line); }
-.tl-menu a { width: 100%; min-height: 64px; font: 400 1.75rem/1 var(--f-display); color: var(--fg); gap: 14px; }
+.tl-menu a, .tl-ascii-row { width: 100%; min-height: 64px; font: 400 1.75rem/1 var(--f-display); color: var(--fg); gap: 14px; }
+.tl-ascii-row { display: inline-flex; align-items: center; text-align: left; }
+.tl-ascii-row .code { font-size: 0.6875rem; letter-spacing: 0.08em; }
+.tl-state { margin-left: auto; font: 500 0.75rem/1 var(--f-body); letter-spacing: 0.1em; text-transform: uppercase; }
+.tl-state::after { content: "On"; }
+.tl-ascii-row[aria-pressed="false"] .tl-state::after { content: "Off"; }
 @media (max-width: 1080px) {
   .tl-nav, .tl-cv { display: none; }
-  .tl-menu { display: block; }
+  .tl-ascii { margin-left: auto; margin-right: 0; min-height: 44px; }
+  .tl-menu { display: block; margin-left: 0; }
 }
 
 /* ---------------------------------------------------------------- the entry (page head) */
@@ -136,12 +147,8 @@ main { display: block; outline: none; }
 .ihead-panel > :not(canvas) { position: absolute; inset: 0; }
 .ihead-panel.is-spinnable { cursor: grab; }
 .ihead-panel.is-dragging { cursor: grabbing; }
-.plate-cap {
-  position: absolute; z-index: 2; right: var(--gutter); bottom: 22px;
-  display: flex; gap: 12px; align-items: baseline; pointer-events: none;
-  text-shadow: 0 0 8px #000, 0 0 2px #000;
-}
-.plate-cap .code { color: var(--fg-dim); }
+/* the plate's name is for screen readers only: the object speaks for itself */
+.plate-cap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .entry-text {
   grid-column: 1 / span 4; position: relative; z-index: 2; align-self: center;
   padding: clamp(48px, 8vh, 96px) 0; text-shadow: 0 0 18px #000, 0 0 4px #000;
@@ -168,7 +175,27 @@ main { display: block; outline: none; }
   .entry::after { display: none; }
   .entry-text { order: -1; align-self: stretch; padding: 44px var(--gutter) 12px; }
   .plate-wrap { position: relative; inset: auto; align-self: stretch; height: min(108vw, 620px); }
-  .plate-cap { right: auto; left: var(--gutter); bottom: 14px; }
+}
+
+/* pinned plates: the object stays as the page's ground while the text scrolls up over it.
+   A black scrim (opacity from --hs: 0 at the top, 1 once the head has scrolled away; set in
+   shared.js) dims it under the reading sections; the footer closes over it on solid black.
+   Plates you fly into (Work, Projects) keep a normal head. */
+.entry--pinned { overflow: visible; isolation: auto; border-bottom: 0; }
+.entry--pinned .plate-wrap { position: fixed; inset: 0; z-index: 0; }
+.pin-scrim { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: #000; opacity: calc(var(--hs, 0) * 0.7); }
+main:has(> .entry--pinned) > :not(.entry--pinned) { position: relative; z-index: 2; text-shadow: 0 0 14px #000, 0 0 3px #000; }
+main:has(> .entry--pinned) > :not(.entry--pinned) :is(.key, .pill, input, textarea, button, .row .date) { text-shadow: none; }
+body:has(.entry--pinned) .site-footer { position: relative; z-index: 2; background: #000; }
+@media (max-width: 900px), (max-width: 1080px) and (orientation: portrait) {
+  /* phones: the object sits high in the screen, the entry text below it */
+  .entry--pinned { min-height: calc(100svh - var(--top)); justify-content: flex-end; }
+  .entry--pinned .plate-wrap { position: fixed; inset: auto 0 auto 0; top: -16svh; height: 100svh; }
+  .entry--pinned .entry-text { order: 0; padding: 0 var(--gutter) clamp(34px, 6svh, 55px); }
+  .entry--pinned::after {
+    display: block; background: linear-gradient(0deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.62) 34%, rgba(0, 0, 0, 0) 58%);
+  }
+  .entry--pinned .plate-sigil { display: none; }
 }
 
 /* reveal grammar: one authored moment per entry (title lines rise, then the rest), the plate grows itself */

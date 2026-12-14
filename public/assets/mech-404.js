@@ -15,7 +15,7 @@
    from /assets/ at any depth).
    ========================================================================== */
 import * as THREE from "three";
-import { createMechanism, REDUCE } from "./mech3d.js";
+import { createMechanism, REDUCE, lagging } from "./mech3d.js";
 import { fitTo, approach } from "./specimen.js";
 import { cloud, heat, hash, TAU } from "./cosmos.js";
 
@@ -368,7 +368,7 @@ if (host) {
       const tt = REDUCE ? 7.3 : t;
       if (!REDUCE) {
         // weak GPUs and busy phones: if frames run long, thin the embers (down to a quarter)
-        if (liveEmbers > N_EMBER / 4) { slow = dt > 1 / 38 ? slow + 1 : Math.max(0, slow - 2); if (slow > 45) { slow = 0; liveEmbers = Math.round(liveEmbers * 0.6); emberPts.geometry.setDrawRange(0, liveEmbers); } }
+        if (liveEmbers > N_EMBER / 4) { slow = lagging(dt) ? slow + 1 : Math.max(0, slow - 2); if (slow > 45) { slow = 0; liveEmbers = Math.round(liveEmbers * 0.6); emberPts.geometry.setDrawRange(0, liveEmbers); } }
         // the world arrives whole (the grow-in), holds for a beat, then breaks
         if (!armed && (host.dataset.grow === "done" || host.dataset.grow === undefined)) { armT += dt; if (armT > 0.45) armed = true; }
         if (press && !press.moved && performance.now() - press.t > 260) hold = true;

@@ -6,12 +6,15 @@ import ListingModals from "../components/ListingModals.astro";
 import { projects, page } from "../lib/content";
 import "../styles/pages/projects.css";
 // Edit content/projects.yaml
-// The back dial (public/assets/mech-projects.js, a 3D scene drawn in ASCII by mech3d.js) places
-// one station per item, in file order, from the centre of the spiral outwards; it reads only id,
-// title, org and placeholder.
-const dialData = JSON.stringify(projects.items.map(({ id, title, org, placeholder }) => ({ id, title, org, placeholder })));
+// The plate (public/assets/mech-projects.js, a 3D scene drawn in ASCII by mech3d.js) places one
+// cluster per item, in file order, from the centre of the spiral outwards. Visiting a cluster sets
+// the project's label beside it, so the plate also reads the catalogue code (as Listing makes it),
+// date, summary and the placeholder mark.
+const greek = page("projects")?.greek ?? "";
+const code = (n: number) => `${greek}${greek ? "." : ""}${String(n + 1).padStart(2, "0")}`;
+const dialData = JSON.stringify(projects.items.map(({ id, title, org, date, summary, placeholder }, i) => ({ id, code: code(i), title, org, date, summary, placeholder })));
 ---
-<Base title={projects.title} description={projects.description} pageKey="projects" listing>
+<Base title={projects.title} description={projects.description} pageKey="projects" listing plate="mech-projects">
   <PageHero pageKey="projects" hero={projects.hero}>
     <div slot="stage" class="mech mech-projects" data-mech-projects>
       <div class="mech-readout" data-mech-readout aria-hidden="true">
@@ -24,5 +27,4 @@ const dialData = JSON.stringify(projects.items.map(({ id, title, org, placeholde
   <Listing items={projects.items} code={page("projects")?.greek} />
   <script type="application/json" id="mech-projects-data" set:html={dialData} />
   <ListingModals slot="after" items={projects.items} />
-  <script is:inline type="module" src="assets/mech-projects.js"></script>
 </Base>

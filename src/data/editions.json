@@ -1,0 +1,35 @@
+{
+  "current": { "n": 6, "name": "The Catalogue", "date": "December 2026" },
+  "editions": [
+    {
+      "n": 1, "slug": "reliquary", "commit": "3c47efb", "word": "origin",
+      "name": "The Reliquary", "date": "October 2026", "iso": "2026-10-09",
+      "medium": "WebGL relics, glass panels, gold serif",
+      "description": "The first site: polished 3D relics turning on a dark stage, a counting preloader, and gold italics."
+    },
+    {
+      "n": 2, "slug": "instrument", "commit": "0ba5340", "word": "gold",
+      "name": "The Instrument", "date": "6 December 2026", "iso": "2026-12-06",
+      "medium": "Gold ASCII gear trains, bezel, rail and sigils",
+      "description": "An Antikythera engine typed in gold glyphs. The front dial was the navigation, and every page had its own mechanism."
+    },
+    {
+      "n": 3, "slug": "chroma", "commit": "d27b03e", "word": "chroma",
+      "name": "Chroma Gears", "date": "12 December 2026", "iso": "2026-12-12",
+      "medium": "Full-colour glyph ink on the Instrument",
+      "description": "An experiment: the same gear trains inked in full colour, with glow, drifting stars and a decoding grow-in."
+    },
+    {
+      "n": 4, "slug": "afterglow", "commit": "1414bc5", "word": "ember",
+      "name": "Gilt Afterglow", "date": "12 December 2026", "iso": "2026-12-12",
+      "medium": "Gold glyphs with glow and drifting stars",
+      "description": "The Instrument at its most finished: the gold ink kept, each mechanism glowing and decoding itself into place."
+    },
+    {
+      "n": 5, "slug": "herbarium", "commit": "2e6ebe6", "word": "bloom",
+      "name": "The Herbarium", "date": "13 December 2026", "iso": "2026-12-13",
+      "medium": "Bone-white catalogue, flower specimen plates",
+      "description": "The first catalogue: bone white on black, with a flower specimen in dense colour glyphs on every plate."
+    }
+  ]
+}

@@ -60,3 +60,68 @@
 .train-label { font-family: var(--f-body); font-weight: 500; letter-spacing: 0.12em; }
 .train-label span { font-family: var(--f-mono); letter-spacing: 0.06em; }
 @media (max-width: 900px) { .train-labels { display: none; } }
+
+/* ---------------------------------------------------------------- the visited world's label
+   Visiting a world (mech-work.js) sets the role beside it as a museum label: catalogue code,
+   title, organisation, dates, a summary and a link to the full entry. Plain type on the plate,
+   no card and no scrim: a soft local shade and a text shadow keep it legible over the glyphs.
+   The script places it with a transform each frame; lines rise in one after another once the
+   flight has settled, and leave together, faster, when the visitor zooms out or picks another. */
+.visit {
+  position: absolute; left: 0; top: 0; width: clamp(240px, 23%, 340px); margin: 0;
+  pointer-events: none; will-change: transform; white-space: normal; color: var(--fg);
+  text-shadow: 0 0 6px #000, 0 0 2px #000, 0 0 16px #000;
+}
+.visit.is-below { width: min(100% - 40px, 420px); }
+.visit.is-idle { visibility: hidden; }
+.visit.is-on { pointer-events: auto; }
+.visit::before {
+  content: ""; position: absolute; inset: -6px -18px; z-index: -1; pointer-events: none;
+  background: rgba(0, 0, 0, 0.86); filter: blur(20px);                 /* a shade with no edge: the glyphs behind the words go quiet */
+  opacity: 0; transition: opacity 180ms ease;
+}
+.visit.is-on::before { opacity: 1; transition: opacity 520ms var(--ease-out); }
+.visit > * { margin: 0; opacity: 0; transform: translateY(7px); transition: opacity 180ms ease, transform 180ms ease; }
+.visit.is-on > * {
+  opacity: 1; transform: none;
+  transition: opacity 440ms var(--ease-out) calc(var(--i, 0) * 60ms), transform 560ms var(--ease-out) calc(var(--i, 0) * 60ms);
+}
+.visit-code { font: 400 0.6875rem/1 var(--f-mono); letter-spacing: 0.1em; color: var(--fg-dim); font-variant-numeric: tabular-nums; }
+.visit-code::before { content: ""; display: block; width: 28px; height: 1px; margin-bottom: 14px; background: var(--fg-dim); }
+.visit > .visit-title { margin-top: 10px; font: 400 clamp(1.5rem, 2.1vw, 2.1rem)/1.06 var(--f-display); letter-spacing: -0.02em; text-wrap: balance; }
+.visit > .visit-org { margin-top: 12px; font: 500 0.6875rem/1.3 var(--f-body); letter-spacing: 0.14em; text-transform: uppercase; }
+.visit > .visit-date { margin-top: 6px; font: 400 0.75rem/1.4 var(--f-mono); color: var(--fg-dim); font-variant-numeric: tabular-nums; }
+.visit-date span { display: inline-block; white-space: nowrap; }
+.visit > .visit-sum { margin-top: 14px; font: 400 0.9rem/1.5 var(--f-body); color: var(--fg-dim); text-wrap: pretty; }
+.visit > .visit-go { display: flex; flex-wrap: wrap; align-items: center; column-gap: 22px; margin-top: 8px; }
+.visit-full, .visit-back {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer;
+  font: 500 0.6875rem/1 var(--f-body); letter-spacing: 0.14em; text-transform: uppercase; color: var(--fg); text-shadow: inherit;
+  text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 0.4em; text-decoration-thickness: 1px;
+  transition: text-decoration-color 150ms ease, color 150ms ease;
+}
+.visit-full:focus-visible, .visit-back:focus-visible { outline-offset: 6px; }
+.visit-full svg { transition: transform 200ms var(--ease-out); }
+.visit-back { color: var(--fg-dim); }
+@media (hover: hover) and (pointer: fine) {
+  .visit-full:hover, .visit-back:hover { color: var(--fg); text-decoration-color: var(--fg); }
+  .visit-full:hover svg { transform: translateX(4px); }
+}
+/* set on the world's left (the star is on its right): the lines lean toward the world */
+.visit.is-left { text-align: right; }
+.visit.is-left .visit-code::before { margin-left: auto; }
+.visit.is-left > .visit-go { justify-content: flex-end; }
+.visit.is-below > .visit-title { margin-top: 8px; font-size: 1.4rem; }
+.visit.is-below > .visit-org { margin-top: 8px; }
+.visit.is-below > .visit-sum { margin-top: 10px; font-size: 0.875rem; line-height: 1.45; }
+.visit.is-below > .visit-go { margin-top: 2px; }
+.visit.is-below .visit-code::before { margin-bottom: 10px; }
+.mech-work.is-visiting .visit-hint { opacity: 0 !important; }
+/* the world's own tag is a button now (it visits the world): the pointer says so, and keyboard focus is always seen */
+.mech-work .spec-label { cursor: pointer; }
+/* narrow plates: the text sits under the world, where the plate's caption is; the caption steps aside meanwhile */
+.entry:has(.mech-work) .plate-cap { transition: opacity 260ms ease; }
+.entry:has(.mech-work.is-visit-below) .plate-cap { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .visit > *, .visit.is-on > *, .visit::before, .visit.is-on::before, .entry:has(.mech-work) .plate-cap { transition: none; transform: none; }
+}

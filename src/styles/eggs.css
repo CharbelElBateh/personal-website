@@ -1,0 +1,62 @@
+/* Easter eggs and the editions drawer (public/assets/eggs.js). Same ink as the catalogue:
+   bone on black, hairlines, square corners. Nothing here flashes; motion is one short drift. */
+
+/* the quiet door in the footer's base line */
+.ed-mark { color: inherit; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.3em; text-decoration-thickness: 1px; transition: color 150ms ease, text-decoration-color 150ms ease; }
+.ed-mark { position: relative; display: inline-block; padding: 12px 6px; margin: -12px -6px; }
+@media (hover: hover) { .ed-mark:hover { color: var(--fg); text-decoration-color: var(--fg); } }
+.egg-whisper { margin-top: 14px; font: 500 0.6875rem/1.4 var(--f-body); letter-spacing: 0.14em; text-transform: uppercase; color: var(--fg-muted); }
+
+/* toast: a polite status line, bottom left */
+.egg-toast {
+  position: fixed; left: var(--gutter); bottom: 24px; z-index: 170; max-width: min(440px, calc(100vw - 2 * var(--gutter)));
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; align-items: baseline;
+  padding: 14px 18px; background: #000; border: 1px solid var(--line-strong); color: var(--fg);
+  opacity: 0; visibility: hidden; transform: translateY(8px); pointer-events: none;
+  transition: opacity 180ms ease, transform 260ms var(--ease-out), visibility 0s 260ms;
+}
+.egg-toast.show { opacity: 1; visibility: visible; transform: none; transition: opacity 180ms ease, transform 260ms var(--ease-out), visibility 0s; }
+.egg-toast .code { color: var(--fg-dim); white-space: nowrap; }
+.egg-toast .msg { font: 400 1.05rem/1.35 var(--f-display); letter-spacing: -0.005em; text-wrap: pretty; }
+.egg-toast .msg span { display: block; }
+.egg-toast .msg span + span { margin-top: 2px; }
+.egg-toast.steps.show .msg span { animation: egg-step 320ms var(--ease-out) backwards; }
+.egg-toast.steps.show .msg span:nth-child(2) { animation-delay: 650ms; }
+.egg-toast.steps.show .msg span:nth-child(3) { animation-delay: 1300ms; }
+.egg-toast .hint { grid-column: 2; font: 500 0.6875rem/1.3 var(--f-body); letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-muted); }
+@keyframes egg-step { from { opacity: 0; transform: translateY(6px); } }
+
+/* the editions drawer: a native dialog docked to the right edge */
+.egg-drawer {
+  position: fixed; inset: 0 0 0 auto; width: min(460px, 100vw); height: 100dvh; max-width: none; max-height: none; margin: 0;
+  padding: clamp(24px, 3vw, 40px); overflow: auto; overscroll-behavior: contain;
+  background: #000; color: var(--fg); border: 0; border-left: 1px solid var(--line-strong);
+}
+.egg-drawer[open] { animation: egg-drawer-in 320ms var(--ease-out); }
+.egg-drawer::backdrop { background: rgba(0, 0, 0, 0.74); }
+.egg-drawer[open]::backdrop { animation: egg-fade 240ms ease; }
+@keyframes egg-drawer-in { from { opacity: 0; transform: translateX(28px); } }
+@keyframes egg-fade { from { opacity: 0; } }
+.egg-drawer header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.egg-drawer h2 { margin-top: 12px; font: 400 clamp(1.9rem, 3vw, 2.5rem)/1.05 var(--f-display); letter-spacing: -0.02em; }
+.egg-drawer h2 em { font-style: italic; }
+.egg-drawer .egg-close { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--line); transition: border-color 150ms ease; }
+@media (hover: hover) { .egg-drawer .egg-close:hover { border-color: var(--fg); } }
+.egg-drawer .egg-lede { margin-top: 14px; color: var(--fg-dim); font-size: 0.95rem; max-width: 40ch; }
+.egg-drawer ol { margin-top: 28px; border-top: 1px solid var(--line-strong); }
+.egg-drawer li { border-bottom: 1px solid var(--line); }
+.egg-drawer li a { display: grid; grid-template-columns: 6ch minmax(0, 1fr); gap: 4px 14px; align-items: baseline; padding: 18px 0; }
+.egg-drawer li .code { grid-row: 1 / span 3; }
+.egg-drawer li .name { font: 400 1.3rem/1.2 var(--f-display); letter-spacing: -0.01em; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.2em; text-decoration-thickness: 1px; transition: text-decoration-color 160ms ease; }
+.egg-drawer li .desc { grid-column: 2; color: var(--fg-dim); font-size: 0.9rem; line-height: 1.45; }
+.egg-drawer li .when { grid-column: 2; margin-top: 4px; font-family: var(--f-mono); font-size: 0.6875rem; letter-spacing: 0.06em; color: var(--fg-muted); }
+.egg-drawer li .when kbd { font: inherit; color: var(--fg-dim); }
+@media (hover: hover) { .egg-drawer li a:hover .name { text-decoration-color: var(--fg); } }
+.egg-drawer .egg-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-top: 26px; }
+.egg-drawer .egg-foot p { font-size: 0.82rem; color: var(--fg-muted); max-width: 26ch; }
+
+@media (max-width: 760px) { .egg-toast { bottom: 16px; } }
+@media (prefers-reduced-motion: reduce) {
+  .egg-toast, .egg-toast.show { transform: none; transition: opacity 120ms ease, visibility 0s; }
+  .egg-toast.steps.show .msg span, .egg-drawer[open], .egg-drawer[open]::backdrop { animation: none; }
+}

@@ -1,0 +1,20 @@
+/* Home (Α). The plate is pinned like every non-flying plate (catalogue.css, .entry--pinned). */
+
+/* the line after the head: no rule, the hole shows through */
+.closing--head { border-bottom: 0; }
+
+/* The closing line is said quietly: a sentence, not a poster. */
+.closing--quiet p { font: 400 clamp(1.2rem, 1.55vw, 1.5rem)/1.45 var(--f-display); letter-spacing: -0.005em; max-width: 36ch; color: var(--fg-dim); }
+
+/* Fibonacci proportions (8 · 13 · 21 · 34 · 55 · 89 · 144): "Currently" splits its row 3 : 5 : 5
+   (label, lede, air), so the lede holds a golden share of the line; vertical rhythm steps along the series. */
+@media (min-width: 901px) {
+  .is-home .now { grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 5fr); column-gap: 34px; }
+  .is-home .now > .label { grid-column: 1; }
+  .is-home .now > div { grid-column: 2; }
+}
+.is-home .now .small { margin-top: 21px; }
+.closing--head { padding-block: clamp(89px, 11vw, 144px); }
+.is-home main > .section { padding-block: clamp(89px, 10vw, 144px); }
+.is-home .section-head { margin-bottom: 34px; }
+.closing--quiet { padding-block: clamp(89px, 9vw, 144px); }
