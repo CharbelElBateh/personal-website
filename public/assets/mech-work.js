@@ -20,9 +20,15 @@
 
    Labels (organisation · years) ride with each world, hang away from the star
    and push each other apart. Hovering a row lights its world. Tap or click a
-   world to fly to it (tap again, tap space or press Esc to return); tap the
-   star for a flare whose shock front lights each atmosphere as it passes.
-   Reads id, title, org and date from #mech-work-data (content/work.yaml).
+   world (or its label; the labels are the keyboard's way in) to fly to it:
+   once the eye has settled, the role's label is set beside the world (code,
+   title, organisation, dates, summary, a link to the full entry) and follows
+   it. Tap again, tap space or press Esc to return, and the text fades; pick
+   another world and it is replaced after the next flight. work.html#visit-<id>
+   opens on that world. Tap the star for a flare whose shock front lights each
+   atmosphere as it passes.
+   Reads id, title, org, date, summary, location and code from #mech-work-data
+   (content/work.yaml).
    ========================================================================== */
 import * as THREE from "three";
 import { createMechanism, REDUCE } from "./mech3d.js";
@@ -50,6 +56,9 @@ function months(date) {
 /** Long names ride the plate as initials ("Lebanese American University" → "LAU"); the rows keep the full name. */
 const short = (org) => (String(org).length > 16 ? String(org).split(/\s+/).map((w) => w[0]).join("").toUpperCase() : org);
 
+const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+// the head stacks (copy above, plate below) on phones and portrait tablets: the same query as catalogue.css
+const STACKED = matchMedia("(max-width: 900px), (max-width: 1080px) and (orientation: portrait)");
 const LOW = innerWidth < 600 || matchMedia("(pointer: coarse)").matches;   // phones: fewer noise octaves, fewer points
 const STAR_R = 1.9, CORONA = 3.4;                                           // corona quad half-size, in star radii
 const PHASE = [0.45, 2.9, 5.4, 1.8, 3.75, 6.03, 0.95, 4.9];                       // where each world starts: spread out, clear of the page's text
@@ -300,6 +309,8 @@ if (host && roles.length) {
   const ROLL = -0.12;
   let sys, starBody, flareRing, flareU, belt, comet, Rfit = 1, tilt = 0.52, elevation = 0.52;
   const fitPts = [], base = { target: new THREE.Vector3(), dist: 10 };
+  // the visited world's label: which world its text is for, whether it is showing, its measured size and damped place
+  const visit = { w: null, on: false, offAt: 0, pw: 300, ph: 190, x: 0, y: 0, snap: true, dirty: true, below: false };
 
   const mech = createMechanism(host, ({ group, scene }) => {
     sys = group;
@@ -358,8 +369,8 @@ if (host && roles.length) {
       trail.rotation.x = Math.PI / 2;
       group.add(trail); group.add(holder);
       worlds.push({
-        id: r.id, title: r.title, R, rad, kind, holder, axis, body, ring, trail, pu, a: PHASE[i] ?? 0.5 + i * 2.38, w: 0, spin: 0.25 + 0.3 * hash(i + 4), s: 1, lit: 0,
-        k: short(r.org), v: years(r.date), cw: new THREE.Vector3(), scale: 1, sx: 0, sy: 0, pr: 10, ndcz: 0, side: "r", oy: 0, fade: 1, lx: 0, ly: 0, shown: false,
+        id: r.id, title: r.title, org: r.org, date: r.date, summary: r.summary || "", place: r.location || "", code: r.code || "", vis: 1, bx0: 0, bx1: 0, by: 0, bh: 0, R, rad, kind, holder, axis, body, ring, trail, pu, a: PHASE[i] ?? 0.5 + i * 2.38, w: 0, spin: 0.25 + 0.3 * hash(i + 4), s: 1, lit: 0,
+        k: short(r.org), v: years(r.date), cw: new THREE.Vector3(), tside: "r", scale: 1, sx: 0, sy: 0, pr: 10, ndcz: 0, side: "r", oy: 0, fade: 1, lx: 0, ly: 0, shown: false,
       });
     });
     worlds.forEach((w) => w.holder.position.set(Math.cos(w.a) * w.R, 0, Math.sin(w.a) * w.R));   // in place before the grow-in measures each part
@@ -396,6 +407,7 @@ if (host && roles.length) {
       sys.rotation.set(elevation, yaw, 0); U.uYaw.value = yaw;
     },
     onResize: ({ W, H, camera }) => {
+      visit.dirty = true;
       tilt = W / H < 1.25 ? 0.92 : 0.52;                              // tall panels look down on the system so it fills them
       fitPts.length = 0;
       const e = new THREE.Euler(tilt, 0, 0), z = new THREE.Vector3(0, 0, 1);
@@ -409,8 +421,8 @@ if (host && roles.length) {
   if (mech) {
     mech.spin.rotation.z = ROLL;
     const cam = mech.camera, v = new THREE.Vector3(), v2 = new THREE.Vector3(), q = new THREE.Quaternion();
-    const starW = new THREE.Vector3(), right = new THREE.Vector3(), tgt = new THREE.Vector3(), focusPt = new THREE.Vector3();
-    let focus = null, foc = 0, focusDist = 10, hoverId = null, flareAge = 99, nextFlare = 14, first = true, starS = [0, 0, 40], cometM = 0.5;
+    const starW = new THREE.Vector3(), right = new THREE.Vector3(), camT = new THREE.Vector3(), camV = new THREE.Vector3(), goalT = new THREE.Vector3();
+    let focus = null, foc = 0, camD = 10, camDv = 0, goalD = 10, camSet = false, hoverId = null, flareAge = 99, nextFlare = 14, first = true, starS = [0, 0, 40], cometM = 0.5;
     const rowLit = linkRows(() => {});
 
     /* tap or click: a world → fly to it; the star → a flare; anything else → back to the whole system */
@@ -420,40 +432,83 @@ if (host && roles.length) {
       for (const w of worlds) { const d = Math.hypot(x - w.sx, y - w.sy); if (d < Math.max(w.pr * 1.25, 24) && d < bd) { bd = d; best = w; } }
       return best || (Math.hypot(x - starS[0], y - starS[1]) < starS[2] ? "star" : null);
     };
-    const isUi = (el) => el && el.closest && el.closest("a, button, input, textarea, label, .spec-label");
-    let down = null;
-    if (!REDUCE) {
+    const isUi = (el) => el && el.closest && el.closest("a, button, input, textarea, label, .spec-label, .visit");
+    let down = null, kb = null, focusAt = 0, pending = null;
+    /** Visit a world (fly to it; its label follows once the eye settles), or null to return to the whole system. */
+    const setFocus = (w) => {
+      if (w === focus) return;
+      const prev = focus; focus = w; focusAt = performance.now();
+      if (w) {
+        // the text goes on the world's right, unless the star would sit under it there: then on its left (decided once per visit)
+        const W = host.clientWidth, H = host.clientHeight; w.tside = "r";
+        // (the star as it will be seen from the visiting eye: its offset and size shrink with its depth behind the world; 1.6: its bright inner corona)
+        const c = compose(w, W, H), d = (w.rad * (H / 2)) / (c.rpx * Math.tan((cam.fov * Math.PI) / 360)), k = (c.rpx / w.rad) * (d / Math.max(0.2 * d, d + w.cw.z - starW.z));
+        const dx = (starW.x - w.cw.x) * k, dy = (starW.y - w.cw.y) * k, sr = STAR_R * 1.6 * k;
+        if (!c.below && dx > 0 && dx - sr < c.reach + c.gap + c.pw && Math.abs(dy) < sr + Math.max(visit.ph, 230) / 2 + 40) w.tside = "l";
+      }
+      els.forEach((el, i) => el.setAttribute("aria-pressed", String(worlds[i] === w)));
+      // leaving by keyboard from inside the label: hand the focus back to the world's own label
+      if (!w && prev && panel.contains(document.activeElement)) els[worlds.indexOf(prev)].focus({ preventScroll: true });
+      if (w) history.replaceState(null, "", `#visit-${w.id}`);
+      else if (/^#visit-/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
+    };
+    {
       // a one-line hint, gone after the first tap or a few seconds
       const hint = document.createElement("p");
-      hint.setAttribute("aria-hidden", "true");
-      hint.textContent = matchMedia("(pointer: coarse)").matches ? "Tap a world to visit it · tap the star" : "Click a world to visit it · click the star";
+      hint.className = "visit-hint"; hint.setAttribute("aria-hidden", "true");
+      hint.textContent = (matchMedia("(pointer: coarse)").matches ? "Tap a world to visit it" : "Click a world to visit it") + (REDUCE ? "" : matchMedia("(pointer: coarse)").matches ? " · tap the star" : " · click the star");
       hint.style.cssText = "position:absolute;z-index:2;left:50%;top:clamp(14px,3vh,28px);transform:translateX(-50%);margin:0;white-space:nowrap;pointer-events:none;font:400 0.6875rem/1 var(--f-mono,monospace);letter-spacing:0.14em;text-transform:uppercase;color:var(--fg-dim,#9a968c);text-shadow:0 0 6px #000;opacity:0;transition:opacity 600ms ease";
       host.append(hint);
       const hideHint = () => { hint.style.opacity = "0"; };
-      setTimeout(() => { hint.style.opacity = "0.85"; }, 4200); setTimeout(hideHint, 14000);
+      setTimeout(() => { if (!focus) hint.style.opacity = "0.85"; }, 4200); setTimeout(hideHint, 14000);
       host.addEventListener("pointerdown", hideHint, { once: true });
       host.addEventListener("pointerdown", (e) => { down = isUi(e.target) ? null : { x: e.clientX, y: e.clientY, t: performance.now() }; });
       host.addEventListener("pointerup", (e) => {
         if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 7 || performance.now() - down.t > 600) { down = null; return; }
         down = null;
         const hit = pick(e);
-        if (hit === "star") flareAge = 0;
-        else focus = hit && hit !== focus ? hit : null;
+        if (hit === "star") { if (!REDUCE) flareAge = 0; }               // reduced motion: time stands still, so a flare would never fade
+        else setFocus(hit && hit !== focus ? hit : null);
       });
       host.addEventListener("pointermove", (e) => {
         if (e.pointerType === "touch") return;
         const hit = isUi(e.target) ? null : pick(e), id = hit && hit !== "star" ? hit.id : null;
-        host.style.cursor = hit ? "pointer" : "";
+        host.style.cursor = hit && !(REDUCE && hit === "star") ? "pointer" : "";
         if (id !== hoverId) { hoverId = id; if (!rowLit()) document.querySelectorAll(".listing-item").forEach((el) => el.classList.toggle("is-mech-lit", el.id === id)); }
       }, { passive: true });
       host.addEventListener("pointerleave", () => { hoverId = null; host.style.cursor = ""; });
-      addEventListener("keydown", (e) => { if (e.key === "Escape") focus = null; });
+      // Esc returns to the system, unless a dialog is open (then Esc belongs to the dialog); capture, so this is read before the dialog closes
+      addEventListener("keydown", (e) => { if (e.key === "Escape" && focus && !document.querySelector(".modal-backdrop.open")) setFocus(null); }, true);
     }
+
+    /* where the visited world and its label sit in the plate, as a pair: side by side in the room right of the page's copy,
+       or (narrow plates) the world above and the text under it. Returns the world's centre and on-screen radius, in px. */
+    const lay = { below: false, left: false, cx: 0, cy: 0, rpx: 60, reach: 60, gap: 32, pw: 300, drop: 0, L: 0, pad: 24 };
+    const compose = (w, W, H) => {
+      const copy = !STACKED.matches, pad = W < 640 ? 20 : 28, hasRing = !!w.kind.ring;
+      const wide = hasRing ? w.kind.ring.out * 0.95 : 1;                     // half-width in body radii, rings included
+      let rpx = (0.3 * Math.min(1, W / H) * (H / 2)) / (hasRing ? 1.5 : 1);  // the globe's radius on screen
+      const L = copy ? 0.37 * W : pad, R = W - pad, pw = clamp(0.23 * W, 240, 340), gap = clamp(0.028 * W, 24, 48) + (w.kind.moons ? rpx * 0.22 : 0);
+      const total = 2 * rpx * wide + gap + pw;
+      lay.L = copy ? 0.36 * W : pad; lay.pad = pad; lay.gap = gap; lay.pw = pw; lay.reach = rpx * wide;
+      lay.below = W < 640 || R - L < total; lay.left = !lay.below && w.tside === "l";
+      if (!lay.below) { const slack = (R - L - total) / 2; lay.cx = lay.left ? R - slack - rpx * wide : L + slack + rpx * wide; lay.cy = H * 0.5; }
+      else {
+        const tall = hasRing ? 1.25 : 1.1, gapV = 12;                        // half-height in body radii, with a little air
+        rpx = Math.max(30, Math.min(rpx, (H - 2 * pad - gapV - visit.ph) / 2 / tall));
+        const block = 2 * rpx * tall + gapV + visit.ph;
+        lay.cx = W / 2; lay.cy = Math.max(pad, (H - block) / 2) + rpx * tall; lay.drop = rpx * tall + gapV;
+      }
+      lay.rpx = rpx;
+      return lay;
+    };
 
     // this runs before pinLabels' own frame hook, so the labels are placed with this frame's camera
     mech.onFrame((t, dtReal) => {
       const dt = REDUCE ? 0 : dtReal, id = rowLit() || hoverId;
-      foc = approach(foc, focus ? 1 : 0, dtReal, 3.4);
+      const W = host.clientWidth, H = host.clientHeight;
+      if (pending && !first && host.dataset.grow !== "wait" && host.dataset.grow !== "on") { setFocus(pending); pending = null; }   // a #visit-<id> link, once the system has grown in
+      foc = REDUCE ? (focus ? 1 : 0) : approach(foc, focus ? 1 : 0, dtReal, 3.4);
       const slow = 1 - 0.8 * foc;                                      // time runs slow near a world you are visiting
       U.uTime.value = REDUCE ? 6.5 : t;                               // the still frame: a moment in, not t = 0 (shader noise at 0 is degenerate on Direct3D)
       /* flare */
@@ -496,19 +551,31 @@ if (host && roles.length) {
           w.ring.material.uniforms.uR.value = w.rad * w.scale;
         }
       }
-      /* camera: the fitted pose, or a close pass that follows the chosen world */
+      /* camera: the fitted pose, or a close pass that follows the chosen world. One eye, always on a critically damped
+         spring (aim and distance): system → world, world → world and a change of mind mid-flight are all the same
+         continuous move, with no jump in place or speed. A far world is reached in an arc: the eye draws back by
+         as much as the distance still to cover, and closes in as it arrives. */
+      goalT.copy(base.target); goalD = base.dist;
       if (focus) {
-        const tanV = Math.tan((cam.fov * Math.PI) / 360), d = (focus.rad * (focus.ring ? 1.5 : 1)) / (0.3 * tanV * Math.min(1, cam.aspect));
-        v.copy(focus.cw).lerp(starW, 0.1);
-        if (host.clientWidth > 900) v.x -= 0.2 * d * tanV * cam.aspect;      // wide heads: the visited world sits right of centre, clear of the copy
-        if (foc < 0.02) { focusPt.copy(v); focusDist = d; } else { focusPt.lerp(v, 1 - Math.exp(-dtReal * 7)); focusDist = approach(focusDist, d, dtReal, 5); }
+        // the world is framed where compose() wants it, so it and its label read as a pair, clear of the page's copy
+        const c = compose(focus, W, H), tanV = Math.tan((cam.fov * Math.PI) / 360), d = (focus.rad * (H / 2)) / (c.rpx * tanV);
+        goalT.copy(focus.cw);
+        goalT.x -= ((c.cx / W) * 2 - 1) * d * tanV * cam.aspect; goalT.y -= (1 - (c.cy / H) * 2) * d * tanV;
+        goalD = d;
       }
-      const e = foc * foc * (3 - 2 * foc), dist = base.dist + (focusDist - base.dist) * e;
-      tgt.lerpVectors(base.target, focusPt, e);
-      cam.position.set(tgt.x, tgt.y, tgt.z + dist); cam.lookAt(tgt); cam.updateMatrixWorld();
+      if (!camSet || REDUCE) { camT.copy(goalT); camV.set(0, 0, 0); camD = goalD; camDv = 0; camSet = true; }
+      else {
+        // x'' = −ω²(x − g) − 2ω x', stepped exactly, so it is steady at any frame rate
+        const far = focus ? Math.min(Math.max(goalD, base.dist), Math.max(goalD, 0.7 * camT.distanceTo(goalT))) : goalD;
+        const wT = focus ? 5.2 : 4.2, eT = Math.exp(-wT * dtReal), wD = focus ? 4.6 : 4.2, eD = Math.exp(-wD * dtReal);
+        v.subVectors(camT, goalT); v2.copy(camV).addScaledVector(v, wT).multiplyScalar(dtReal);
+        camT.copy(goalT).add(v.add(v2).multiplyScalar(eT)); camV.addScaledVector(v2, -wT).multiplyScalar(eT);
+        const dd = camD - far, td = (camDv + wD * dd) * dtReal;
+        camD = far + (dd + td) * eD; camDv = (camDv - wD * td) * eD;
+      }
+      cam.position.set(camT.x, camT.y, camT.z + camD); cam.lookAt(camT); cam.updateMatrixWorld();
 
       /* labels: beside each world, on the side away from the star, pushed apart where they would overlap */
-      const W = host.clientWidth, H = host.clientHeight;
       right.setFromMatrixColumn(cam.matrixWorld, 0);
       const ss = mech.project(starW), se = mech.project(v.copy(starW).addScaledVector(right, STAR_R));
       starS = [ss[0], ss[1], Math.abs(se[0] - ss[0])];
@@ -520,12 +587,15 @@ if (host && roles.length) {
         const el = els[i], lw = el.offsetWidth, lh = el.offsetHeight || 28, off = w.pr * (focus === w ? 1.12 : 1) + 5;
         // away from the star, unless that would run off the plate or (wide heads) under the page's copy on the left
         let want = w.sx >= ss[0] ? "r" : "l";
-        if (want === "l" && w.sx - off - lw < (W > 900 ? 0.31 * W : 6)) want = "r"; else if (want === "r" && w.sx + off + lw > W - 6) want = "l";
-        if (want !== w.side && (first || Math.abs(w.sx - ss[0]) > 16)) { w.side = want; items[i].side = want; el.dataset.side = want; w.fade = first ? 1 : 0; }
+        if (want === "l" && w.sx - off - lw < (STACKED.matches ? 6 : 0.31 * W)) want = "r"; else if (want === "r" && w.sx + off + lw > W - 6) want = "l";
+        const paired = focus === w && !lay.below;                        // the visited world's text is on one side: its own tag (seen only under keyboard focus) takes the other
+        if (paired) want = lay.left ? "r" : "l";
+        if (want !== w.side && (first || paired || Math.abs(w.sx - ss[0]) > 16)) { w.side = want; items[i].side = want; el.dataset.side = want; w.fade = first ? 1 : 0; }
         w.fade = approach(w.fade, 1, dtReal, 7);
         w.lx = w.sx + (w.side === "r" ? 1 : -1) * off;
         w.shown = w.scale > 0.6 * w.s && v.z < 1 && w.sx > -10 && w.sx < W + 10 && w.sy > 8 && w.sy < H - 8;
-        if (w.shown) boxes.push({ w, x0: w.side === "r" ? w.lx : w.lx - lw, x1: w.side === "r" ? w.lx + lw : w.lx, y: w.sy, h: lh });
+        w.bx0 = w.side === "r" ? w.lx : w.lx - lw; w.bx1 = w.bx0 + lw; w.bh = lh;
+        if (w.shown) boxes.push({ w, x0: w.bx0, x1: w.bx1, y: w.sy, h: lh });
       });
       for (let pass = 0; pass < 6; pass++) for (let a = 0; a < boxes.length; a++) for (let b = a + 1; b < boxes.length; b++) {
         const A = boxes[a], B = boxes[b];
@@ -536,12 +606,39 @@ if (host && roles.length) {
         A.y += sgn * push; B.y -= sgn * push;
       }
       for (const B of boxes) B.w.oy = first ? B.y - B.w.sy : approach(B.w.oy, B.y - B.w.sy, dtReal, 10);
+      /* the visited world's label: filled once the last one has faded, shown once the flight has settled, then it rides with the world */
+      const now = performance.now();
+      if (visit.w !== focus) {
+        if (visit.on) { visit.on = false; visit.offAt = now; panel.classList.remove("is-on"); }
+        if (!visit.w || REDUCE || now - visit.offAt > 220) {
+          visit.w = focus; visit.dirty = true;
+          if (focus) fill(focus); else panel.classList.add("is-idle");
+        }
+      }
+      const vw = visit.w;
+      host.classList.toggle("is-visiting", !!focus);
+      if (vw) {
+        const c = vw === focus ? lay : compose(vw, W, H);
+        if (visit.dirty) {                                                // the only layout read: after new text or a resize
+          panel.classList.toggle("is-below", c.below); panel.classList.toggle("is-left", c.left);
+          visit.pw = panel.offsetWidth; visit.ph = panel.offsetHeight; visit.dirty = false; visit.snap = true; visit.below = c.below;
+          host.classList.toggle("is-visit-below", c.below);
+        }
+        const settled = REDUCE || (now - focusAt > 350 && foc > 0.9 && Math.abs(camD - goalD) < 0.06 * goalD && Math.hypot(vw.sx - c.cx, vw.sy - c.cy) < 0.04 * Math.min(W, H) + 6);
+        if (vw === focus && !visit.on && settled) { visit.on = true; visit.snap = true; panel.classList.add("is-on"); }
+        let tx = c.below ? vw.sx - visit.pw / 2 : c.left ? vw.sx - vw.pr - c.gap - visit.pw : vw.sx + vw.pr + c.gap, ty = c.below ? vw.sy + c.drop : vw.sy - visit.ph / 2;
+        tx = clamp(tx, c.below ? c.pad : c.L, Math.max(c.pad, W - visit.pw - c.pad));
+        ty = clamp(ty, c.pad, Math.max(c.pad, H - visit.ph - (c.below ? 10 : 52)));   // wide heads: clear of the plate's caption
+        visit.x = visit.snap ? tx : approach(visit.x, tx, dtReal, 12); visit.y = visit.snap ? ty : approach(visit.y, ty, dtReal, 12); visit.snap = false;
+        panel.style.transform = `translate3d(${visit.x.toFixed(1)}px, ${visit.y.toFixed(1)}px, 0)`;
+      } else host.classList.remove("is-visit-below");
       worlds.forEach((w, i) => {
-        w.ly = w.sy + w.oy;
-        const el = els[i], op = !w.shown ? 0 : w.fade * (focus && focus !== w ? 0.5 : id && id !== w.id ? 0.6 : 1);
+        w.ly = w.sy + w.oy; w.by = w.ly;
+        // while visiting: the visited world's tag gives way to its text, tags under the text step aside, the rest dim
+        const under = vw && w.bx1 > visit.x - 12 && w.bx0 < visit.x + visit.pw + 12 && w.by + w.bh / 2 > visit.y - 8 && w.by - w.bh / 2 < visit.y + visit.ph + 8;
+        w.vis = approach(w.vis, focus ? (focus === w || under ? 0 : 0.5) : id && id !== w.id ? 0.6 : 1, dtReal, first || REDUCE ? 1e3 : 10);
+        const el = els[i], op = kb === w ? 1 : !w.shown ? 0 : w.fade * w.vis;
         el.style.opacity = op.toFixed(2); el.style.pointerEvents = op < 0.2 ? "none" : "";
-        const sub = focus === w ? `${w.title} · ${w.v}` : w.v;
-        if (w.sub !== sub) { w.sub = sub; const sp = el.querySelector("span"); if (sp) { sp.textContent = sub; sp.style.display = focus === w ? "inline" : ""; } }
       });
       first = false;
     });
@@ -551,5 +648,46 @@ if (host && roles.length) {
       at: (out) => out.set((w.lx / host.clientWidth) * 2 - 1, 1 - (w.ly / host.clientHeight) * 2, w.ndcz).unproject(cam),
     }));
     const els = pinLabels(host, mech, items);
+
+    /* the labels are also the keyboard's (and a screen reader's) way to a world: each is a button that visits it */
+    const layer = els[0].parentNode; layer.removeAttribute("aria-hidden");
+    els.forEach((el, i) => {
+      const w = worlds[i];
+      el.tabIndex = 0; el.setAttribute("role", "button"); el.setAttribute("aria-pressed", "false");
+      el.setAttribute("aria-label", `Visit ${w.org}: ${w.title}, ${w.date}`);
+      el.addEventListener("click", (e) => { e.preventDefault(); setFocus(focus === w ? null : w); });
+      el.addEventListener("keydown", (e) => { if (e.key === " ") { e.preventDefault(); el.click(); } });
+      el.addEventListener("focus", () => { if (el.matches(":focus-visible")) kb = w; });
+      el.addEventListener("blur", () => { if (kb === w) kb = null; });
+    });
+
+    /* the visited world's label: real text beside the world, announced politely; no card, no scrim */
+    const panel = document.createElement("div");
+    panel.className = "visit is-idle"; panel.setAttribute("aria-live", "polite"); panel.setAttribute("aria-atomic", "true");
+    panel.innerHTML = `<p class="visit-code"></p><h2 class="visit-title"></h2><p class="visit-org"></p><p class="visit-date"></p><p class="visit-sum"></p>`
+      + `<p class="visit-go"><a class="visit-full" href="#">Full entry<svg width="16" height="10" viewBox="0 0 16 10" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M1 5h14M11 1l4 4-4 4"/></svg></a><button class="visit-back" type="button">Zoom out</button></p>`;
+    [...panel.children].forEach((el, i) => el.style.setProperty("--i", i));
+    const part = (c) => panel.querySelector(`.visit-${c}`), full = part("full");
+    layer.append(panel);
+    function fill(w) {
+      const at = els[worlds.indexOf(w)];
+      if (panel.previousSibling !== at) at.after(panel);                 // tab order: the world's label, then its text's links
+      part("code").textContent = w.code; part("title").textContent = w.title; part("org").textContent = w.org;
+      // each span of the dates (and the place) is one unbroken piece, so a narrow label breaks between spans, not inside one
+      part("date").replaceChildren(...`${w.date}${w.place ? ` · ${w.place}` : ""}`.split(" · ").flatMap((t, k) => { const sp = document.createElement("span"); sp.textContent = t; return k ? [" · ", sp] : [sp]; }));
+      part("sum").textContent = w.summary; part("sum").hidden = !w.summary;
+      full.href = `#${w.id}`; full.setAttribute("aria-label", `Full entry: ${w.title}, ${w.org}`);
+      panel.classList.remove("is-idle");
+    }
+    panel.addEventListener("pointerdown", (e) => e.stopPropagation());   // reading or selecting the text neither turns the system nor leaves the world
+    full.addEventListener("click", (e) => {
+      if (!focus || typeof window.openModal !== "function") return;     // without the dialog script the link still jumps to the row
+      e.preventDefault(); const id = focus.id; window.openModal(`modal-${id}`, full);
+    });
+    part("back").addEventListener("click", () => setFocus(null));
+
+    /* work.html#visit-<id> opens on that world */
+    const fromHash = () => { const m = location.hash.match(/^#visit-(.+)$/), w = m && worlds.find((x) => x.id === m[1]); if (w) pending = w; };
+    fromHash(); addEventListener("hashchange", fromHash);
   }
 }

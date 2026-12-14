@@ -6,12 +6,17 @@ import ListingModals from "../components/ListingModals.astro";
 import { work, page } from "../lib/content";
 import "../styles/pages/work.css";
 // Edit content/work.yaml
-// The train of roles (public/assets/mech-work.js, a 3D scene drawn in ASCII by mech3d.js) reads
-// only id, title, org and date from the items; wheel sizes come from the dates, so editing the
-// YAML rebuilds the train.
-const trainData = JSON.stringify(work.items.map(({ id, title, org, date }) => ({ id, title, org, date })));
+// The star system (public/assets/mech-work.js, a 3D scene drawn in glyphs by mech3d.js) reads these
+// fields from the items: one world per role, sized by the months held. Visiting a world sets the
+// role's label beside it (code, title, organisation, dates, location if given, summary).
+const greek = page("work")?.greek ?? "";
+const trainData = JSON.stringify(work.items.map((item, i) => {
+  const { id, title, org, date, summary } = item;
+  const location = (item as { location?: string }).location;
+  return { id, title, org, date, summary, ...(location ? { location } : {}), code: `${greek}${greek ? "." : ""}${String(i + 1).padStart(2, "0")}` };
+}));
 ---
-<Base title={work.title} description={work.description} pageKey="work" listing>
+<Base title={work.title} description={work.description} pageKey="work" listing plate="mech-work">
   <PageHero pageKey="work" hero={work.hero}>
     <div slot="stage" class="mech mech-work" data-mech-work>
       <p class="mech-key" aria-hidden="true">
@@ -26,5 +31,4 @@ const trainData = JSON.stringify(work.items.map(({ id, title, org, date }) => ({
   <Listing items={work.items} code={page("work")?.greek} />
   <script type="application/json" id="mech-work-data" set:html={trainData} />
   <ListingModals slot="after" items={work.items} />
-  <script is:inline type="module" src="assets/mech-work.js"></script>
 </Base>

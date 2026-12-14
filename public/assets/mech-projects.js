@@ -19,13 +19,20 @@
    overtake the arms (Lin & Shu, Astrophys. J. 140 (1964) 646).
    Each project is a bright cluster with its nebula on an arm, centre outwards
    in file order, numbered; hovering its row flares the cluster. Tap or click
-   the plate to fly to the nearest cluster; tap again to come back.
+   the plate (or a cluster's label: the labels are the keyboard's way in) to
+   fly to the nearest cluster; a tap on another cluster moves on, any other tap
+   (or Esc) comes back. The eye is a critically damped spring on its look point
+   and its distance, so a change of mind at any moment bends the same move
+   instead of restarting it; between two clusters it draws back a little, so
+   the move reads as one arc. Once the eye has settled the project's label is
+   set beside the cluster (code, title, status, summary, a link to the full
+   entry), as on the Work plate.
    The march runs in a small off-screen target (a few texels per glyph cell)
    through the same camera mech3d draws with, so drag, swipe and tilt turn it.
-   Reads id and title from #mech-projects-data.
+   Reads id, code, title, org, date, summary and placeholder from #mech-projects-data.
    ========================================================================== */
 import * as THREE from "three";
-import { createMechanism, REDUCE } from "./mech3d.js";
+import { createMechanism, REDUCE, rawRes, onGlyphsResize, lagging } from "./mech3d.js";
 import { fitTo, linkRows, approach } from "./specimen.js";
 import { hash, TAU } from "./cosmos.js";
 
@@ -37,6 +44,10 @@ const R_BAR = 0.85, R_DISC = 4.7, TAN_P = 0.27, R_BOUND = 5.3, H_BOUND = 2.1;
 const OMEGA_P = 0.03, R_CORE2 = 0.5, V0 = OMEGA_P * Math.sqrt(9 + R_CORE2);   // corotation at r = 3
 const TILT_X = 0.5, TILT_Z = 0.3, PHASE0 = 2.2;
 const MAX_CL = 12;
+const ZOOM = 0.5;                  // a visited cluster is seen from this share of the overview distance
+const OMEGA = 5.2;                 // natural frequency of the eye's spring (1/s); it settles in about a second
+const PULL = 0.6;                  // draw back this much per unit still to travel sideways (the arc between two clusters)
+const IDLE_S = 40;                 // with no input for this long (and the pointer away from the plate) the eye returns
 
 const VERT = "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }";
 const MARCH = /* glsl */ `
@@ -217,7 +228,9 @@ function stars(positions, colours, size) {
 if (host && items.length) {
   const phone = innerWidth < 600, n = Math.min(items.length, MAX_CL);
   const clusters = [], fitPts = [];
-  let gal, tilt, d0 = 10, W = 1, H = 1, dirty = 3;
+  let gal, tilt, d0 = 10, W = 1, H = 1, dirty = 3, snapEye = true;
+  // the visited cluster's label: which cluster its text is for, whether it is showing, its measured size and damped place
+  const visit = { c: null, on: false, offAt: 0, pw: 300, ph: 200, x: 0, y: 0, snap: true, dirty: true };
   const look0 = new THREE.Vector3(), DIR = new THREE.Vector3(0, 0, 1);
 
   const rt = new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
@@ -230,7 +243,8 @@ if (host && items.length) {
   const marchScene = new THREE.Scene(); marchScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), marchMat));
   const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   let baseW = 64, baseH = 64, quality = 1, slow = 0;
-  const sizeRt = () => { const w = Math.max(8, Math.round(baseW * quality)), h = Math.max(8, Math.round(baseH * quality)); if (rt.width !== w || rt.height !== h) rt.setSize(w, h); dirty = 3; };
+  const sizeRt = () => { const q = quality * rawRes(1.5), w = Math.max(8, Math.round(baseW * q)), h = Math.max(8, Math.round(baseH * q)); if (rt.width !== w || rt.height !== h) rt.setSize(w, h); dirty = 3; };   // finer with the glyphs off
+  onGlyphsResize(() => { quality = 1; slow = 0; sizeRt(); });   // a step-down earned by the finer plain render must not outlive it
 
   const mech = createMechanism(host, ({ group, scene }) => {
     scene.environmentIntensity = 0;
@@ -269,12 +283,18 @@ if (host && items.length) {
         col.set(hash(k * 4.4 + i) < 0.8 ? "#cfe3ff" : "#ffc9a0").multiplyScalar(0.35 + 0.55 * hash(k * 6.1 + i)); sc.push(col.r, col.g, col.b);
       }
       const pts = stars(sp, sc, 0.045); pts.position.copy(pos); gal.add(pts);
-      clusters.push({ id: it.id, pts, pos, lit: 0, world: new THREE.Vector3(), x: 0, y: 0, ly: 0, side: "r", k: String(i + 1).padStart(2, "0"), title: String(it.title).split(/\s+[—–-]\s+/)[0] });
+      const [name, ...rest] = String(it.title).split(/\s+[—–-]\s+/), tag = rest.join(" — ");
+      clusters.push({
+        id: it.id, pts, pos, lit: 0, vis: 1, world: new THREE.Vector3(), wv: new THREE.Vector3(), seen: false, x: 0, y: 0, ly: 0, side: "r",
+        k: String(i + 1).padStart(2, "0"), code: it.code || String(i + 1).padStart(2, "0"), title: name, full: String(it.title),
+        tag: tag ? tag[0].toUpperCase() + tag.slice(1) : "", org: it.org || "", date: it.date || "", summary: it.summary || "", placeholder: !!it.placeholder,
+      });
     });
 
     const R_FIT = phone ? 3.8 : 2.25;                                              // the bright disc fills the frame; the faint rim may run off it
     for (let k = 0; k < 36; k++) { const a = (k / 36) * TAU, cs = Math.cos(a) * R_FIT, sn = Math.sin(a) * R_FIT; fitPts.push(new THREE.Vector3(cs, sn, 0), new THREE.Vector3(cs, 0, sn), new THREE.Vector3(0, cs, sn)); }
   }, {
+    warm: [[marchScene, ortho, rt]],                                   // its trace shader compiles before the first frame, off the main thread
     onResize: ({ W: w, H: h, camera }) => {
       W = w; H = h;
       d0 = fitTo(camera, fitPts, w, h, { dir: DIR, margin: 0.92 });
@@ -284,25 +304,62 @@ if (host && items.length) {
       baseW = (w / cw) * 2; baseH = (h / (cw * 1.75)) * 3;
       const over = Math.sqrt((baseW * baseH) / 230000); if (over > 1) { baseW /= over; baseH /= over; }
       sizeRt();
+      snapEye = true; visit.dirty = true;                                          // a resize re-frames at once, and the label is measured again
     },
   });
 
   if (!mech) { rt.dispose(); marchMat.dispose(); noise.dispose(); }
   else {
     const { camera } = mech;
-    /* ---- labels: number and title beside each cluster, on the side away from the centre, pushed apart when they meet */
-    const layer = document.createElement("div"); layer.className = "spec-labels"; layer.setAttribute("aria-hidden", "true"); layer.style.transition = "opacity 600ms ease"; host.append(layer);
-    let overId = null;
+    const STACKED = matchMedia("(max-width: 900px), (max-width: 1080px) and (orientation: portrait)");   // as catalogue.css: the plate under the copy
+    const clamp = (x, lo, hi) => Math.min(Math.max(x, lo), hi);
+    /* ---- labels: number and title beside each cluster, on the side away from the centre, pushed apart when they meet.
+       They are also the keyboard's (and a screen reader's) way to a cluster: each is a button that visits it. */
+    const layer = document.createElement("div"); layer.className = "spec-labels"; layer.style.transition = "opacity 600ms ease"; host.append(layer);
+    let overId = null, kb = null;
     for (const c of clusters) {
-      const el = document.createElement("a"); el.className = "spec-label"; el.href = `#${c.id}`; el.tabIndex = -1; el.dataset.side = "r";
+      const el = document.createElement("a"); el.className = "spec-label"; el.href = `#${c.id}`; el.dataset.side = "r";
+      el.setAttribute("role", "button"); el.setAttribute("aria-pressed", "false"); el.setAttribute("aria-label", `Visit ${c.code}: ${c.full}`);
       const b = document.createElement("b"); b.textContent = c.k;
       const s = document.createElement("span"); s.textContent = c.title; s.style.transition = "color 160ms ease";
       el.append(b, s); el.style.transition = "opacity 240ms ease"; layer.append(el);
       el.addEventListener("pointerenter", () => { overId = c.id; }); el.addEventListener("pointerleave", () => { if (overId === c.id) overId = null; });
-      c.el = el; c.span = s; c.w = 0; c.h = 0;
+      el.addEventListener("click", (e) => { e.preventDefault(); setFocus(focus === c ? null : c); });
+      el.addEventListener("keydown", (e) => { if (e.key === " ") { e.preventDefault(); el.click(); } });
+      el.addEventListener("focus", () => { if (el.matches(":focus-visible")) kb = c; });
+      el.addEventListener("blur", () => { if (kb === c) kb = null; });
+      c.el = el; c.span = s; c.w = 0; c.h = 0; c.op = "";
     }
     const measure = () => { for (const c of clusters) { c.w = c.el.offsetWidth; c.h = c.el.offsetHeight; } };
-    measure(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure, () => {});
+    measure(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); visit.dirty = true; }, () => {});
+
+    /* ---- the visited cluster's label: real text beside the cluster, announced politely; no card, no scrim */
+    const panel = document.createElement("div");
+    panel.className = "visit is-idle"; panel.setAttribute("aria-live", "polite"); panel.setAttribute("aria-atomic", "true");
+    panel.innerHTML = `<p class="visit-code"></p><h2 class="visit-title"></h2><p class="visit-org"></p><p class="visit-date"></p><p class="visit-sum"></p>`
+      + `<p class="visit-go"><a class="visit-full" href="#">Full entry<svg width="16" height="10" viewBox="0 0 16 10" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M1 5h14M11 1l4 4-4 4"/></svg></a><button class="visit-back" type="button">Zoom out</button></p>`;
+    [...panel.children].forEach((el, i) => el.style.setProperty("--i", i));
+    const part = (k) => panel.querySelector(`.visit-${k}`), full = part("full");
+    layer.append(panel);
+    const fill = (c) => {
+      if (panel.previousSibling !== c.el) c.el.after(panel);                       // tab order: the cluster's label, then its text's links
+      part("code").textContent = c.code; part("title").textContent = c.title;
+      part("org").textContent = c.tag; part("org").hidden = !c.tag;
+      // status and year, each an unbroken piece; a placeholder project says so here too, as its row does
+      const bits = c.org.split(" · ").filter(Boolean); if (c.date && !bits.includes(c.date)) bits.push(c.date);
+      const spans = bits.map((t) => { const sp = document.createElement("span"); sp.textContent = t; return sp; });
+      if (c.placeholder) { const ph = document.createElement("span"); ph.className = "visit-ph"; ph.textContent = "Placeholder"; spans.push(ph); }
+      part("date").replaceChildren(...spans.flatMap((sp, k) => (k ? [" · ", sp] : [sp])));
+      part("sum").textContent = c.summary; part("sum").hidden = !c.summary;
+      full.href = `#${c.id}`; full.setAttribute("aria-label", `Full entry: ${c.full}`);
+      panel.classList.remove("is-idle");
+    };
+    panel.addEventListener("pointerdown", (e) => e.stopPropagation());             // reading or selecting the text neither turns the galaxy nor leaves the cluster
+    full.addEventListener("click", (e) => {
+      if (!focus || typeof window.openModal !== "function") return;               // without the dialog script the link still jumps to the row
+      e.preventDefault(); window.openModal(`modal-${focus.id}`, full);
+    });
+    part("back").addEventListener("click", () => setFocus(null));
 
     /* ---- rows, pointer and taps */
     const rowLit = linkRows(() => { dirty = 3; });
@@ -313,44 +370,117 @@ if (host && items.length) {
       document.querySelectorAll(".listing-item").forEach((el) => el.classList.toggle("is-mech-lit", el.id === id));
     };
     const nearest = (x, y) => { let best = null, bd = Infinity; for (const c of clusters) { const d = Math.hypot(c.x - x, c.y - y); if (d < bd) { bd = d; best = c; } } return [best, bd]; };
-    let focus = null, flown = null, zoom = 0, focusT = 0, down = null;
-    const isUi = (el) => el && el.closest && el.closest("a, button, input, textarea, label, .spec-label");
+    let focus = null, focusAt = 0, down = null, pending = null, lastInput = performance.now();
+    /** Visit a cluster (fly to it; its label follows once the eye settles), or null to return to the whole galaxy. */
+    function setFocus(c) {
+      if (c === focus) return;
+      const prev = focus; focus = c; focusAt = lastInput = performance.now(); dirty = 3;
+      clusters.forEach((k) => k.el.setAttribute("aria-pressed", String(k === c)));
+      // leaving by keyboard from inside the label: hand the focus back to the cluster's own label
+      if (!c && prev && panel.contains(document.activeElement)) prev.el.focus({ preventScroll: true });
+      if (c) history.replaceState(null, "", `#visit-${c.id}`);
+      else if (/^#visit-/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
+    }
+    const isUi = (el) => el && el.closest && el.closest("a, button, input, textarea, label, .spec-label, .visit");
     host.addEventListener("pointerdown", (e) => { down = isUi(e.target) ? null : { x: e.clientX, y: e.clientY, t: e.timeStamp, id: e.pointerId }; });
     host.addEventListener("pointerup", (e) => {
       const d = down; down = null;
-      if (!d || d.id !== e.pointerId || REDUCE || e.timeStamp - d.t > 500 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8) return;
+      if (!d || d.id !== e.pointerId || e.timeStamp - d.t > 500 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8) return;
       const r = host.getBoundingClientRect(), [c, dist] = nearest(e.clientX - r.left, e.clientY - r.top);
       if (!c) return;
       // a tap flies to the nearest cluster; when already there, a tap on another cluster moves on and any other tap comes back
-      if (!focus) focus = c; else if (c !== focus && dist < 90) focus = c; else focus = null;
-      if (focus) { flown = focus; focusT = 0; }
+      setFocus(!focus ? c : c !== focus && dist < 90 ? c : null);
     });
+    // Esc returns to the galaxy, unless a dialog is open (then Esc belongs to the dialog); capture, so this is read before the dialog closes
+    addEventListener("keydown", (e) => { if (e.key === "Escape" && focus && !document.querySelector(".modal-backdrop.open")) setFocus(null); }, true);
+    // the eye comes back by itself only when nobody is there: no input for a while (see the frame), or the plate scrolled away
+    const touch = () => { lastInput = performance.now(); };
+    ["pointermove", "pointerdown", "keydown", "wheel", "touchstart"].forEach((type) => addEventListener(type, touch, { passive: true, capture: true }));
+    addEventListener("scroll", touch, { passive: true });
+    new IntersectionObserver(([en]) => { if (!en.isIntersecting && focus && !host.contains(document.activeElement)) { setFocus(null); snapEye = true; } }).observe(host);
+    /* projects.html#visit-<id> opens on that cluster */
+    const fromHash = () => { const m = location.hash.match(/^#visit-(.+)$/), c = m && clusters.find((x) => x.id === m[1]); if (c) pending = c; };
+    fromHash(); addEventListener("hashchange", fromHash);
 
-    const inv = new THREE.Matrix4(), mat = new THREE.Matrix4(), v = new THREE.Vector3(), centre = new THREE.Vector3(), look = new THREE.Vector3(), aim = new THREE.Vector3();
-    let traced = false;
+    /* where the visited cluster and its label sit in the plate, as a pair: side by side in the room right of the page's copy,
+       or (narrow plates) the cluster above and the text under it. cx, cy: the cluster's place; reach: the radius kept clear about it (px). */
+    const lay = { below: false, cx: 0, cy: 0, reach: 60, gap: 32, drop: 0, L: 0, pad: 24, d: 5, ppu: 100 };
+    const compose = () => {
+      const copy = !STACKED.matches, pad = W < 640 ? 20 : 28;
+      lay.d = d0 * ZOOM; lay.ppu = (H / 2) / (Math.tan((camera.fov * Math.PI) / 360) * lay.d);   // px per unit at the cluster, once there
+      const L = copy ? 0.37 * W : pad, R = W - pad, pw = clamp(0.23 * W, 240, 340);
+      let reach = clamp(0.42 * lay.ppu, 40, 0.17 * Math.min(W, H));
+      lay.gap = clamp(0.022 * W, 20, 40); lay.pad = pad; lay.L = copy ? 0.36 * W : pad;
+      const total = 2 * reach + lay.gap + pw;
+      lay.below = W < 640 || R - L < total;
+      if (!lay.below) { lay.cx = L + (R - L - total) / 2 + reach; lay.cy = H * 0.5; }
+      else {
+        const gapV = 8;
+        reach = clamp((H - 2 * pad - gapV - visit.ph) / 2, 34, reach);
+        lay.cx = W / 2; lay.cy = Math.max(pad, (H - (2 * reach + gapV + visit.ph)) / 2) + reach; lay.drop = reach + gapV;
+      }
+      lay.reach = reach;
+      return lay;
+    };
+
+    /* the eye: a look point and a distance along DIR, each on a critically damped spring (exact step, so any frame rate gives
+       the same path). Position and velocity carry over whenever the goal changes: a new cluster, a third one mid-flight, or home. */
+    const eye = { p: new THREE.Vector3(), v: new THREE.Vector3(), d: 10, dv: 0 };
+    const goal = new THREE.Vector3(), gv = new THREE.Vector3(), rel = new THREE.Vector3(), relV = new THREE.Vector3(), lastCam = new THREE.Vector3(), ZERO = new THREE.Vector3();
+    const inv = new THREE.Matrix4(), mat = new THREE.Matrix4(), v = new THREE.Vector3(), centre = new THREE.Vector3();
+    let traced = false, zoomK = 0;
+    host._eye = eye;                                                               // the eye's state, for the capture scripts that check its path
     mech.onFrame((t, dt) => {
+      const now = performance.now();
       // drop the march resolution if frames run long (weak GPUs)
-      if (!REDUCE && quality > 0.55 && traced) { slow = dt > 1 / 36 ? slow + 1 : Math.max(0, slow - 2); if (slow > 40) { quality = Math.max(0.55, quality * 0.82); slow = 0; sizeRt(); } }
+      if (!REDUCE && quality > 0.55 && traced) { slow = lagging(dt, 1 / 36) ? slow + 1 : Math.max(0, slow - 2); if (slow > 40) { quality = Math.max(0.55, quality * 0.82); slow = 0; sizeRt(); } }
       gal.rotation.y = PHASE0 + t * OMEGA_P;                                       // the wave turns rigidly; the shader moves the stars and gas through it
       tilt.rotation.x = TILT_X + 0.03 * Math.sin(t * 0.17);
       mech.scene.updateMatrixWorld(true);
+      // where each cluster is, and how fast it is carried (the galaxy turns; a drag spins it)
+      for (const c of clusters) {
+        v.copy(c.pos).applyMatrix4(gal.matrixWorld);
+        if (c.seen && dt > 1e-4) c.wv.copy(v).sub(c.world).multiplyScalar(1 / dt); else c.wv.set(0, 0, 0);
+        c.world.copy(v); c.seen = true;
+      }
 
-      // which cluster is lit: a hovered row, a hovered label, the pointer near one, or the one flown to
+      if (pending && host.dataset.grow !== "wait" && host.dataset.grow !== "on") { setFocus(pending); pending = null; }   // a #visit-<id> link, once the galaxy has grown in
+      // nobody there: no input for a while, the pointer not over the plate, the keyboard not in it, no dialog open
+      if (focus && now - Math.max(lastInput, focusAt) > IDLE_S * 1000) {
+        if (host.matches(":hover") || host.contains(document.activeElement) || document.querySelector(".modal-backdrop.open")) lastInput = now;
+        else setFocus(null);
+      }
+
+      // which cluster is lit: a hovered row, a hovered label, the pointer near one, or the one visited
       const ptr = mech.pointer; let near = null;
       if (ptr && !focus) { const [c, d] = nearest(ptr[0], ptr[1]); if (c && d < 30) near = c.id; }
       const fromPlate = overId ?? near ?? (focus ? focus.id : null);
       markRow(fromPlate);
       const lit = rowLit() ?? fromPlate;
 
-      // fly: dolly toward the focused cluster and hold it at the centre; it comes back by itself after a while
-      if (focus) { focusT += dt; if (focusT > 14) focus = null; }
-      const z0 = zoom; zoom = approach(zoom, focus ? 1 : 0, dt, focus ? 2.6 : 3.4);
-      if (zoom < 0.002 && !focus) { zoom = 0; flown = null; }
-      const e = zoom * zoom * (3 - 2 * zoom);
-      look.copy(look0);
-      if (flown) { aim.copy(flown.pos).applyMatrix4(gal.matrixWorld); look.lerp(aim, e); }
-      camera.position.copy(look).addScaledVector(DIR, d0 * (1 - 0.5 * e));
+      /* fly. The goal is the whole galaxy, or the visited cluster held where compose() wants it (so it and its text read as a
+         pair, clear of the page's copy). The spring is stepped in the goal's own moving frame, so a cluster carried by the
+         galaxy's turn is held without lag, and the eye's velocity in the world is kept when the goal changes. */
+      compose();
+      let dGoal = d0;
+      if (focus) {
+        goal.copy(focus.world); goal.x -= (lay.cx - W / 2) / lay.ppu; goal.y += (lay.cy - H / 2) / lay.ppu; gv.copy(focus.wv);
+        // still far to the side: stay drawn back, and close in as the cluster comes to its place (one arc, not a slide)
+        dGoal = Math.min(d0, lay.d + PULL * Math.hypot(eye.p.x - goal.x, eye.p.y - goal.y));
+      } else { goal.copy(look0); gv.copy(ZERO); }
+      if (snapEye || REDUCE) { eye.p.copy(goal); eye.v.copy(gv); eye.d = focus ? lay.d : d0; eye.dv = 0; snapEye = false; }
+      else if (dt > 0) {
+        const k = Math.exp(-OMEGA * dt);
+        rel.copy(eye.p).sub(goal).addScaledVector(gv, dt); relV.copy(eye.v).sub(gv);          // x and x′ relative to the goal, a frame ago
+        v.copy(relV).addScaledVector(rel, OMEGA).multiplyScalar(dt);                           // x(t) = (x + (x′ + ωx)t)·e^(−ωt)
+        eye.p.copy(goal).addScaledVector(rel.add(v), k); eye.v.copy(relV.addScaledVector(v, -OMEGA).multiplyScalar(k)).add(gv);
+        const x = eye.d - dGoal, s = (eye.dv + OMEGA * x) * dt;
+        eye.d = dGoal + (x + s) * k; eye.dv = (eye.dv - OMEGA * s) * k;
+      }
+      camera.position.copy(eye.p).addScaledVector(DIR, eye.d);
       camera.updateMatrixWorld();
+      zoomK = clamp((d0 - eye.d) / Math.max(1e-6, d0 - lay.d), 0, 1);
+      let moving = camera.position.distanceToSquared(lastCam) > 1e-10; lastCam.copy(camera.position);
 
       // the same camera, in the galaxy's own frame
       inv.copy(gal.matrixWorld).invert();
@@ -359,7 +489,6 @@ if (host && items.length) {
       uniforms.uRight.value.set(1, 0, 0).applyQuaternion(camera.quaternion).transformDirection(inv);
       uniforms.uUp.value.set(0, 1, 0).applyQuaternion(camera.quaternion).transformDirection(inv);
       uniforms.uTime.value = 20 + t;
-      let moving = Math.abs(zoom - z0) > 1e-5;
       clusters.forEach((c, i) => {
         const l0 = c.lit; c.lit = approach(c.lit, lit === c.id ? 1 : 0, dt, 9);
         if (Math.abs(c.lit - l0) > 1e-4) moving = true;
@@ -377,12 +506,13 @@ if (host && items.length) {
       layer.style.opacity = host.dataset.grow === "wait" ? "0" : "1";
       if (!clusters[0].w) measure();
       const [cx] = mech.project(centre.set(0, 0, 0).applyMatrix4(gal.matrixWorld));
-      const pxPerUnit = (H / 2) / (Math.tan((camera.fov * Math.PI) / 360) * Math.max(0.1, camera.position.distanceTo(look)));
+      const pxPerUnit = (H / 2) / (Math.tan((camera.fov * Math.PI) / 360) * Math.max(0.1, eye.d));
       for (const c of clusters) {
-        const [x, y] = mech.project(v.copy(c.pos).applyMatrix4(gal.matrixWorld));
+        const [x, y] = mech.project(c.world);
         c.x = x; c.y = y;
         // hang on the side away from the galaxy's centre; switch only once well across, so it never flickers
-        if (c.side === "r" ? x < cx - 26 : x > cx + 26) { c.side = c.side === "r" ? "l" : "r"; c.el.dataset.side = c.side; }
+        // (the visited cluster's text is on its right: its own tag, seen only under keyboard focus, takes the left)
+        if (focus === c && !lay.below ? c.side === "r" : c.side === "r" ? x < cx - 26 : x > cx + 26) { c.side = c.side === "r" ? "l" : "r"; c.el.dataset.side = c.side; }
         const off = Math.max(9, pxPerUnit * 0.13 * (1 + 0.6 * c.lit));
         c.ax = c.side === "r" ? x + off : x - off; c.ty = y;
         const lo = c.side === "l" ? c.w + 8 : 8, hi = c.side === "l" ? W - 8 : W - c.w - 8;
@@ -396,14 +526,42 @@ if (host && items.length) {
         const need = (p.h + q.h) / 2 + 3 - (q.ty - p.ty);
         if (need > 0) { p.ty -= need / 2; q.ty += need / 2; }
       }
+
+      /* the visited cluster's label: filled once the last one has faded, shown once the eye has settled, then it rides with the cluster */
+      if (visit.c !== focus) {
+        if (visit.on) { visit.on = false; visit.offAt = now; panel.classList.remove("is-on"); }
+        if (!visit.c || REDUCE || now - visit.offAt > 220) {
+          visit.c = focus; visit.dirty = true;
+          if (focus) fill(focus); else panel.classList.add("is-idle");
+        }
+      }
+      const vc = visit.c;
+      host.classList.toggle("is-visiting", !!focus);
+      if (vc) {
+        if (visit.dirty) {                                                         // the only layout read: after new text or a resize
+          panel.classList.toggle("is-below", lay.below);
+          visit.pw = panel.offsetWidth; visit.ph = panel.offsetHeight; visit.dirty = false; visit.snap = true;
+          compose();
+        }
+        const off = Math.hypot(vc.x - lay.cx, vc.y - lay.cy);
+        const settled = REDUCE || (now - focusAt > 350 && off < 0.03 * Math.min(W, H) + 6 && Math.abs(eye.d - lay.d) < 0.06 * lay.d);
+        if (vc === focus && !visit.on && settled) { visit.on = true; visit.snap = true; panel.classList.add("is-on"); }
+        let tx = lay.below ? vc.x - visit.pw / 2 : vc.x + lay.reach + lay.gap, ty = lay.below ? vc.y + lay.drop : vc.y - visit.ph / 2;
+        tx = clamp(tx, lay.below ? lay.pad : lay.L, Math.max(lay.pad, W - visit.pw - lay.pad));
+        ty = clamp(ty, lay.pad, Math.max(lay.pad, H - visit.ph - (lay.below ? 10 : lay.pad)));
+        visit.x = visit.snap ? tx : approach(visit.x, tx, dt, 12); visit.y = visit.snap ? ty : approach(visit.y, ty, dt, 12); visit.snap = false;
+        panel.style.transform = `translate3d(${visit.x.toFixed(1)}px, ${visit.y.toFixed(1)}px, 0)`;
+      }
+
       for (const c of clusters) {
         c.ty = Math.min(Math.max(c.ty, 14), H - 14);
         c.ly = c.ly && !REDUCE ? approach(c.ly, c.ty - c.y, dt, 10) : c.ty - c.y || 1e-6;
         c.el.style.transform = `translate3d(${c.ax.toFixed(1)}px, ${(c.y + c.ly).toFixed(1)}px, 0)`;
-        const on = lit === c.id, shown = focus && flown === c;
-        c.el.style.opacity = flown && zoom > 0.3 && flown !== c ? "0.45" : "1";
-        c.span.style.color = on ? "var(--fg)" : "";
-        c.span.style.display = shown ? "inline" : "";                              // phones hide titles; the one flown to shows its own
+        // while visiting: the visited cluster's tag gives way to its text, tags under the text step aside, the rest dim
+        const ly = c.y + c.ly, under = vc && c.x1 > visit.x - 12 && c.x0 < visit.x + visit.pw + 12 && ly + c.h / 2 > visit.y - 8 && ly - c.h / 2 < visit.y + visit.ph + 8;
+        const op = kb === c ? "1" : focus === c || (focus && under) ? "0" : focus && zoomK > 0.3 ? "0.45" : "1";
+        if (op !== c.op) { c.op = op; c.el.style.opacity = op; c.el.style.pointerEvents = op === "0" ? "none" : ""; }
+        c.span.style.color = lit === c.id ? "var(--fg)" : "";
       }
     });
   }
