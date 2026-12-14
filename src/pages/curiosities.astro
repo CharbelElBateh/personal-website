@@ -12,7 +12,7 @@ let n = 0;
 
 // The cabinet (Ζ): an amethyst cluster and a red coral, in coloured glyphs (public/assets/mech-curiosities.js).
 ---
-<Base title={curiosities.title} description={curiosities.description} pageKey="curiosities" bodyClass="pg-curiosities">
+<Base title={curiosities.title} description={curiosities.description} pageKey="curiosities" bodyClass="pg-curiosities" plate="mech-curiosities">
   <PageHero pageKey="curiosities" hero={curiosities.hero}>
     <div slot="stage" class="cabinet" data-cabinet aria-hidden="true"></div>
   </PageHero>
@@ -28,5 +28,4 @@ let n = 0;
       </div>
     </div>
   </section>
-  <script is:inline type="module" slot="after" src="assets/mech-curiosities.js"></script>
 </Base>

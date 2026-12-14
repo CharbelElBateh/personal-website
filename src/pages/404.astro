@@ -6,7 +6,7 @@ import "../styles/pages/notfound.css";
 // Edit content/system.yaml → notFound
 const nf = system.notFound;
 ---
-<Base title={nf.title} description={nf.description} pageKey="404" noindex rooted bodyClass="pg-404">
+<Base title={nf.title} description={nf.description} pageKey="404" noindex rooted bodyClass="pg-404" plate="mech-404">
   <SimpleHero eyebrow={nf.eyebrow} heading={nf.heading} sub={nf.sub}>
     {/* "The missing tooth": beside the apology, never in front of the way out (the list stays the primary path) */}
     <div slot="plate" class="nf-mech" data-missing-tooth aria-hidden="true"></div>
@@ -17,5 +17,4 @@ const nf = system.notFound;
     </ul>
   </SimpleHero>
   {/* rooted: <base> points at the site root, so this resolves from any depth */}
-  <script is:inline type="module" slot="after" src="assets/mech-404.js"></script>
 </Base>

@@ -1,7 +1,9 @@
 ---
 /* The top line: the name (home), the seven pages in words with their fragment
-   codes, and the CV. Under 1080px the pages fold into an "Index" disclosure.
-   The current page is bright and underlined; nothing carries a colour. */
+   codes, the ASCII key and the CV. Under 1080px the pages fold into an "Index"
+   disclosure. The current page is bright and underlined; nothing carries a colour.
+   The ASCII key switches every 3D plate between its glyph drawing and the plain
+   render; assets/prefs.js wires any [data-glyphs-toggle] and keeps aria-pressed. */
 import { site, pages } from "../lib/content";
 
 interface Props { active: string }
@@ -9,6 +11,7 @@ const { active } = Astro.props;
 const { person } = site;
 const short: Record<string, string> = { publications: "Papers", curiosities: "Look" };
 const list = pages.map((p) => ({ ...p, word: short[p.key] ?? p.label, current: p.key === active }));
+const asciiHint = "Draw the 3D plates as ASCII art. Switch off to see the plain 3D render.";
 ---
 <header class="site-header">
   <a class="tl-name" href="index.html" aria-current={active === "home" ? "page" : undefined}>{person.name}</a>
@@ -17,12 +20,14 @@ const list = pages.map((p) => ({ ...p, word: short[p.key] ?? p.label, current: p
       {list.map((p) => <li><a href={p.href} aria-current={p.current ? "page" : undefined}><span class="code" aria-hidden="true">{p.greek}</span>{p.word}</a></li>)}
     </ol>
   </nav>
+  <button type="button" class="key tl-ascii" data-glyphs-toggle aria-pressed="true" aria-label="ASCII art" title={asciiHint}>ASCII</button>
   {person.cv && <a class="key tl-cv" href={person.cv} download={person.cvDownloadName}>CV</a>}
   <details class="tl-menu">
     <summary>Index</summary>
     <ol>
       {list.map((p) => <li><a href={p.href} aria-current={p.current ? "page" : undefined}><span class="code" aria-hidden="true">{p.greek}</span>{p.label}</a></li>)}
       {person.cv && <li><a href={person.cv} download={person.cvDownloadName}><span class="code" aria-hidden="true">PDF</span>Download CV</a></li>}
+      <li><button type="button" class="tl-ascii-row" data-glyphs-toggle aria-pressed="true" title={asciiHint}><span class="code" aria-hidden="true">TXT</span>ASCII art<span class="tl-state" aria-hidden="true"></span></button></li>
     </ol>
   </details>
 </header>

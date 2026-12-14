@@ -34,7 +34,7 @@
    the ion tail disconnects.
    ========================================================================== */
 import * as THREE from "three";
-import { createMechanism, REDUCE } from "./mech3d.js";
+import { createMechanism, REDUCE, lagging } from "./mech3d.js";
 
 const host = document.querySelector("[data-cabinet]");
 
@@ -310,6 +310,7 @@ if (host) {
     quad.frustumCulled = false;                                   // it fills the plate whatever the camera does
     group.add(quad);
   }, {
+    warm: [[traceScene, ortho, rt]],                                   // its trace shader compiles before the first frame, off the main thread
     stars: true,
     onSpin: (y, p) => { yaw = y; pitch = p; },
     onResize: ({ W, H }) => {
@@ -354,7 +355,7 @@ if (host) {
         if (!dirty) return;                                       // one still frame, redrawn only on resize
       } else {
         // fewer texels if frames run long (weak GPUs); never below about one texel per cell
-        if (quality > 0.45) { slow = dt > 1 / 38 ? slow + 1 : Math.max(0, slow - 2); if (slow > 40) { quality = Math.max(0.45, quality * 0.8); slow = 0; sizeRt(); } }
+        if (quality > 0.45) { slow = lagging(dt) ? slow + 1 : Math.max(0, slow - 2); if (slow > 40) { quality = Math.max(0.45, quality * 0.8); slow = 0; sizeRt(); } }
         if (host.dataset.grow !== "wait") introT += dt;
         const k = Math.min(1, introT / 3.4); uniforms.uIntro.value = 1 - (1 - k) ** 3;
         burst[0] += dt; burst[1] += dt; de += dt;

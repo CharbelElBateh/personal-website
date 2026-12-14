@@ -23,7 +23,7 @@
    Reads [data-pubdial-data], derived from the bib.
    ========================================================================== */
 import * as THREE from "three";
-import { createMechanism, REDUCE } from "./mech3d.js";
+import { createMechanism, REDUCE, lagging } from "./mech3d.js";
 import { fitTo, pinLabels, linkRows, approach } from "./specimen.js";
 
 const root = document.querySelector("[data-pubdial]");
@@ -252,6 +252,7 @@ if (host && papers.length) {
     // a stand-in part, so mech3d plays its glyph-front reveal while the picture itself stays put (it is added below)
     const seed = new THREE.Mesh(new THREE.PlaneGeometry(0.01, 0.01), new THREE.MeshBasicMaterial()); seed.visible = false; group.add(seed);
   }, {
+    warm: [[marchScene, ortho, rt]],                                   // its trace shader compiles before the first frame, off the main thread
     stars: true,
     onSpin: (yaw, pitch) => { if (yaw !== spinYaw || pitch !== spinPitch) dirty = true; spinYaw = yaw; spinPitch = pitch; },
     onResize: ({ W, H, camera }) => {
@@ -327,7 +328,7 @@ if (host && papers.length) {
     let ignite = REDUCE ? 1 : 0;
     mech.onFrame((t, dt) => {
       // drop the march resolution if frames run long (weak GPUs)
-      if (!REDUCE && quality > 0.5) { slow = dt > 1 / 38 ? slow + 1 : Math.max(0, slow - 2); if (slow > 45) { quality = Math.max(0.5, quality * 0.8); slow = 0; sizeRt(); } }
+      if (!REDUCE && quality > 0.5) { slow = lagging(dt) ? slow + 1 : Math.max(0, slow - 2); if (slow > 45) { quality = Math.max(0.5, quality * 0.8); slow = 0; sizeRt(); } }
 
       // orbit: the visitor's spin plus a slow sway; the camera circles the volume, the picture plane stays put
       const yaw = YAW0 + spinYaw + (REDUCE ? 0 : Math.sin(t * 0.11) * 0.16), pitch = PITCH0 + spinPitch + (REDUCE ? 0 : Math.sin(t * 0.083 + 1) * 0.035);

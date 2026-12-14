@@ -7,10 +7,11 @@ import "@fontsource/inter/500.css";
 import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/500.css";
 import "../styles/catalogue.css"; // minified and content-hashed by the build
+import "../styles/eggs.css"; // easter eggs and the editions drawer (owned by the eggs work)
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import NextPage from "../components/NextPage.astro";
-import { BUILD_ID } from "../lib/build";
+import { asset, importMap, platePreloads } from "../lib/build";
 import displayFont from "@fontsource/noto-serif-display/files/noto-serif-display-latin-400-normal.woff2?url";
 import bodyFont from "@fontsource/inter/files/inter-latin-400-normal.woff2?url";
 import { site, page, absolute } from "../lib/content";
@@ -28,15 +29,19 @@ interface Props {
   jsonLd?: object[];
   /** Resolve relative links from the site root (for the 404 page, served at any depth). */
   rooted?: boolean;
+  /** The page's 3D plate: a module in public/assets, without ".js" (e.g. "mech-work"). */
+  plate?: string;
 }
-const { title, description, pageKey, bodyClass, listing = false, noindex = false, jsonLd = [], rooted = false } = Astro.props;
+const { title, description, pageKey, bodyClass, listing = false, noindex = false, jsonLd = [], rooted = false, plate } = Astro.props;
 
-// One version per build: browsers fetch fresh scripts and styles after every deploy.
-const V = `?v=${BUILD_ID}`;
+// Every script address carries a version (a hash of the file): see src/lib/build.ts.
+// The home plate is mounted by boot.js; every other plate is its own module.
+const home = pageKey === "home";
+const plateEntry = home ? "engine3d.js" : plate ? `${plate}.js` : null;
+const preloads = plateEntry ? platePreloads(plateEntry) : [];
 const href = page(pageKey)?.href;
 const canonical = !noindex && href ? absolute(href) : null;
 const ogImage = site.url ? `${site.url}/og.png` : null;
-const importMap = JSON.stringify({ imports: { three: `./vendor/three/three.module.min.js${V}`, "three/addons/": "./vendor/three/addons/" } });
 ---
 <!doctype html>
 <html lang="en">
@@ -65,8 +70,11 @@ const importMap = JSON.stringify({ imports: { three: `./vendor/three/three.modul
 <link rel="manifest" href="site.webmanifest" />
 <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
 <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
-<script type="importmap" is:inline set:html={importMap}></script>
-<link rel="modulepreload" href={`assets/boot.js${V}`} />
+<script type="importmap" is:inline set:html={importMap()}></script>
+<!-- visitor preferences (ASCII on/off) applied before any plate starts -->
+<script is:inline src={asset("assets/prefs.js")}></script>
+{home && <link rel="modulepreload" href={asset("assets/boot.js")} />}
+{preloads.map((href) => <link rel="modulepreload" href={href} />)}
 {jsonLd.length > 0 && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd.length === 1 ? jsonLd[0] : jsonLd)} />}
 </head>
 <body class={bodyClass}>
@@ -79,10 +87,12 @@ const importMap = JSON.stringify({ imports: { three: `./vendor/three/three.modul
   </main>
   <slot name="after" />
   <Footer />
-  <script is:inline defer src={`vendor/lenis.min.js${V}`}></script>
-  <script is:inline defer src={`assets/shared.js${V}`}></script>
-  <script is:inline defer src={`assets/scroll.js${V}`}></script>
-  {listing && <script is:inline defer src={`assets/listing.js${V}`}></script>}
-  <script is:inline type="module" src={`assets/boot.js${V}`}></script>
+  <script is:inline defer src={asset("vendor/lenis.min.js")}></script>
+  <script is:inline defer src={asset("assets/shared.js")}></script>
+  <script is:inline defer src={asset("assets/scroll.js")}></script>
+  {listing && <script is:inline defer src={asset("assets/listing.js")}></script>}
+  {home && <script is:inline type="module" src={asset("assets/boot.js")}></script>}
+  {!home && plate && <script is:inline type="module" src={asset(`assets/${plate}.js`)}></script>}
+  <script is:inline type="module" src={asset("assets/eggs.js")}></script>
 </body>
 </html>

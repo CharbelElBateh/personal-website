@@ -6,11 +6,12 @@ import PlateSigils from "./PlateSigils.astro";
 interface Props { eyebrow: string; heading: string[]; sub: string }
 const { eyebrow, heading, sub } = Astro.props;
 ---
-<section class="entry entry--simple page-hero">
+<section class="entry entry--simple entry--pinned page-hero">
   <figure class="plate-wrap">
     <div class="ihead-panel stage">{Astro.slots.has("plate") && <slot name="plate" />}<PlateSigils /></div>
-    <figcaption class="plate-cap"><span class="code" aria-hidden="true">Plate</span><span>{eyebrow}</span></figcaption>
+    <figcaption class="plate-cap">{eyebrow}</figcaption>
   </figure>
+  <div class="pin-scrim" aria-hidden="true"></div>
   <div class="entry-text">
     <h1 class="page-title">{heading.map((line) => <span class="line-reveal hero-line"><span set:html={md(line)} /></span>)}</h1>
     <p class="page-sub rise" set:html={md(sub)} />

@@ -23,7 +23,7 @@ const dial = publications.items.map((p) => {
   return { id: p.id, year, month, status: p.arxiv ? "preprint" : "inprep", label: `${year ?? "PREP"}·${short}`, meta, title: p.title };
 });
 ---
-<Base title={publications.title} description={publications.description} pageKey="publications" jsonLd={[publicationsLd()]} listing>
+<Base title={publications.title} description={publications.description} pageKey="publications" jsonLd={[publicationsLd()]} listing plate="mech-publications">
   <PageHero pageKey="publications" hero={publications.hero}>
     <div slot="stage" class="pd" data-pubdial>
       <script type="application/json" is:inline data-pubdial-data set:html={JSON.stringify(dial)}></script>
@@ -49,5 +49,4 @@ const dial = publications.items.map((p) => {
   </PageHero>
   <Listing items={publications.items} code={page("publications")?.greek} />
   <ListingModals slot="after" items={publications.items} />
-  <script is:inline type="module" src="assets/mech-publications.js"></script>
 </Base>

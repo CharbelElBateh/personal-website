@@ -19,7 +19,7 @@
    Still at a chosen age for checking: /thanks?sn=1.2 (seconds after the flash).
    ========================================================================== */
 import * as THREE from "three";
-import { createMechanism, REDUCE } from "./mech3d.js";
+import { createMechanism, REDUCE, rawRes, onGlyphsResize, lagging } from "./mech3d.js";
 import { fitTo } from "./specimen.js";
 
 const host = document.querySelector("[data-home-gear]");
@@ -194,7 +194,8 @@ if (host) {
   const marchScene = new THREE.Scene(); marchScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), marchMat));
   const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   let base = 256, quality = 1, slow = 0, stillFrames = 0;
-  const sizeRt = () => { const n = Math.round(base * quality); if (rt.width !== n) rt.setSize(n, n); stillFrames = 0; };
+  const sizeRt = () => { const n = Math.round(base * quality * rawRes(1.5)); if (rt.width !== n) rt.setSize(n, n); stillFrames = 0; };   // finer with the glyphs off
+  onGlyphsResize(() => { quality = 1; slow = 0; sizeRt(); });   // a step-down earned by the finer plain render must not outlive it
   const fitPts = [];
   let yaw = 0, pitch = 0;
 
@@ -209,6 +210,7 @@ if (host) {
     const k = (RING + 0.1) / VIEW;
     for (let i = 0; i < 48; i++) { const a = (i / 48) * Math.PI * 2; fitPts.push(new THREE.Vector3(Math.cos(a) * k, Math.sin(a) * k, 0)); }
   }, {
+    warm: [[marchScene, ortho, rt]],                                   // its trace shader compiles before the first frame, off the main thread
     grow: false,                                                     // the explosion is the entrance
     onSpin: (y, p) => { yaw = y; pitch = p; },                       // orbit the camera inside the march
     onResize: ({ W, H, camera }) => {
@@ -247,7 +249,7 @@ if (host) {
           if (replay <= 0) { age = -0.85; fade = 1; }
         } else if (started) age += dt;
         // drop the march resolution if frames run long (weak GPUs); never below about one texel per cell
-        if (quality > 0.5) { slow = dt > 1 / 38 ? slow + 1 : Math.max(0, slow - 2); if (slow > 45) { quality = Math.max(0.5, quality * 0.8); slow = 0; sizeRt(); } }
+        if (quality > 0.5) { slow = lagging(dt) ? slow + 1 : Math.max(0, slow - 2); if (slow > 45) { quality = Math.max(0.5, quality * 0.8); slow = 0; sizeRt(); } }
       }
       uniforms.uAge.value = age; uniforms.uFade.value = fade;
       uniforms.uTime.value = frozen ? 0 : clock;
