@@ -1,11 +1,17 @@
 ---
 import { site, page, md } from "../lib/content";
+import editionData from "../data/editions.json";
 
 const { person, links, footer } = site;
 const contact = page("contact");
 const group = (keys: string[]) => keys.map(page).filter((p) => p !== undefined);
 const read = group(footer.read);
 const wander = group(footer.wander);
+// The edition mark in the base line is the quiet door to editions.html; the list feeds public/assets/eggs.js.
+const editionsJson = JSON.stringify({
+  current: editionData.current,
+  editions: editionData.editions.map(({ n, slug, word, name, date, description }) => ({ n, slug, word, name, date, description })),
+}).replace(/</g, "\\u003c");
 ---
 <footer class="site-footer"><div>
   <a class="footer-cta" href={contact ? contact.href : `mailto:${person.email}`}><Fragment set:html={md(footer.cta)} /> <svg class="arrow-big" width="0.62em" height="0.62em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 19L19 5M8 5h11v11"/></svg></a>
@@ -26,5 +32,6 @@ const wander = group(footer.wander);
     {read.length > 0 && <div><h2>Read</h2>{read.map((p) => <a href={p.href}>{p.label}</a>)}</div>}
     {wander.length > 0 && <div><h2>Wander</h2>{wander.map((p) => <a href={p.href}>{p.label}</a>)}</div>}
   </div>
-  <div class="footer-base"><span>{person.name} · {person.role}</span><span>{footer.base}</span></div>
+  <div class="footer-base"><span>{person.name} · {person.role}</span><span>{footer.base} · <a class="ed-mark" href="editions.html" aria-label={`Ed. ${editionData.current.n}: earlier editions of this site`}>Ed. {editionData.current.n}</a></span></div>
+  <script type="application/json" id="editions-data" is:inline set:html={editionsJson}></script>
 </div></footer>

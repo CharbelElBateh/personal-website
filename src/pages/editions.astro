@@ -1,0 +1,41 @@
+---
+import Base from "../layouts/Base.astro";
+import data from "../data/editions.json";
+import "../styles/pages/editions.css";
+/* Unlisted: not in the menu, the footer lists or the sitemap, and marked noindex.
+   The ways in are the easter eggs (public/assets/eggs.js) and the edition mark in the footer.
+   The editions themselves are built by scripts/build-editions.mjs from src/data/editions.json. */
+const { current, editions } = data;
+const newestFirst = [...editions].reverse();
+const ed = (n: number) => `Ed. ${String(n).padStart(2, "0")}`;
+---
+<Base title="Earlier editions — Charbel Al Bateh" description="Deaccessioned: the earlier designs of this site, kept whole." pageKey="editions" noindex bodyClass="pg-editions">
+  <section class="ed-head wrap">
+    <p class="code rise">Deaccessioned · {editions.length} editions in storage</p>
+    <h1 class="entry-title"><span class="line-reveal hero-line"><span>Earlier <em>editions</em></span></span></h1>
+    <p class="entry-sub rise">This site has been redrawn {editions.length} times. Nothing was thrown away: each earlier design is kept whole, as it was last shown, and still runs.</p>
+  </section>
+  <section class="ed-list wrap" aria-label="Editions">
+    <ol class="rows" reversed>
+      <li>
+        <a class="row" href="index.html" aria-current="true">
+          <span class="idx">{ed(current.n)}</span>
+          <span class="title">{current.name}<span class="sub">Bone white on true black, a cosmos in glyphs on every plate. The one you are in.</span></span>
+          <span class="date">On view</span>
+          <span class="chevron" aria-hidden="true"><svg width="16" height="10" viewBox="0 0 16 10" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1 5h14M11 1l4 4-4 4"/></svg></span>
+        </a>
+      </li>
+      {newestFirst.map((e) => (
+        <li id={e.slug}>
+          <a class="row" href={`editions/${e.slug}/index.html`}>
+            <span class="idx">{ed(e.n)}</span>
+            <span class="title">{e.name}<span class="sub">{e.description}</span><span class="ed-medium">{e.medium}</span></span>
+            <time class="date" datetime={e.iso}>{e.date}</time>
+            <span class="chevron" aria-hidden="true"><svg width="16" height="10" viewBox="0 0 16 10" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1 5h14M11 1l4 4-4 4"/></svg></span>
+          </a>
+        </li>
+      ))}
+    </ol>
+    <p class="ed-note">Each one opens with a small note in the corner that leads back here. There is more than one door into this room.</p>
+  </section>
+</Base>
