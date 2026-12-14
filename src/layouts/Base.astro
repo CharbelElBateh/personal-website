@@ -8,6 +8,7 @@ import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/500.css";
 import "../styles/catalogue.css"; // minified and content-hashed by the build
 import "../styles/eggs.css"; // easter eggs and the editions drawer (owned by the eggs work)
+import "../styles/eggs-more.css"; // the second set of eggs (public/assets/eggs-more.js)
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import NextPage from "../components/NextPage.astro";
@@ -94,5 +95,6 @@ const ogImage = site.url ? `${site.url}/og.png` : null;
   {home && <script is:inline type="module" src={asset("assets/boot.js")}></script>}
   {!home && plate && <script is:inline type="module" src={asset(`assets/${plate}.js`)}></script>}
   <script is:inline type="module" src={asset("assets/eggs.js")}></script>
+  <script is:inline type="module" src={asset("assets/eggs-more.js")}></script>
 </body>
 </html>
